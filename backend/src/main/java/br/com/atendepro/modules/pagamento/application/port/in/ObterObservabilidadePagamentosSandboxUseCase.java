@@ -11,6 +11,8 @@ public interface ObterObservabilidadePagamentosSandboxUseCase {
             String statusAssinatura,
             String eventoTipo,
             String tipoDivergencia,
-            String severidade
+            String severidade,
+            String dataInicio,
+            String dataFim
     );
 }

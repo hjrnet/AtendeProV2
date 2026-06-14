@@ -253,6 +253,8 @@ export type ReconciliacaoPagamentosSandboxRequest = {
   eventoTipo?: string;
   tipoDivergencia?: string;
   severidade?: string;
+  dataInicio?: string;
+  dataFim?: string;
   token?: string | null;
 };
 
@@ -323,6 +325,8 @@ export function consultarObservabilidadePagamentosSandbox(params: {
   eventoTipo?: string;
   tipoDivergencia?: string;
   severidade?: string;
+  dataInicio?: string;
+  dataFim?: string;
 }) {
   return adminApi.get<ObservabilidadePagamentosSandbox>("/api/admin-saas/pagamentos/observabilidade", {
     query: {
@@ -330,7 +334,9 @@ export function consultarObservabilidadePagamentosSandbox(params: {
       statusAssinatura: params.statusAssinatura || undefined,
       eventoTipo: params.eventoTipo || undefined,
       tipoDivergencia: params.tipoDivergencia || undefined,
-      severidade: params.severidade || undefined
+      severidade: params.severidade || undefined,
+      dataInicio: params.dataInicio || undefined,
+      dataFim: params.dataFim || undefined
     }
   });
 }
@@ -355,6 +361,8 @@ export async function exportarObservabilidadePagamentosSandboxCsv(params: {
   eventoTipo?: string;
   tipoDivergencia?: string;
   severidade?: string;
+  dataInicio?: string;
+  dataFim?: string;
 }) {
   const token = carregarSessaoAutenticada()?.accessToken;
   const query = new URLSearchParams({
@@ -362,7 +370,9 @@ export async function exportarObservabilidadePagamentosSandboxCsv(params: {
     statusAssinatura: params.statusAssinatura || "",
     eventoTipo: params.eventoTipo || "",
     tipoDivergencia: params.tipoDivergencia || "",
-    severidade: params.severidade || ""
+    severidade: params.severidade || "",
+    dataInicio: params.dataInicio || "",
+    dataFim: params.dataFim || ""
   });
 
   [...query.entries()].forEach(([chave, valor]) => {

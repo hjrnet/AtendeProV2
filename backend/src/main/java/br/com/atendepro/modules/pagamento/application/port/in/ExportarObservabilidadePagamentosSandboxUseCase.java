@@ -9,7 +9,8 @@ public interface ExportarObservabilidadePagamentosSandboxUseCase {
             String statusAssinatura,
             String eventoTipo,
             String tipoDivergencia,
-            String severidade
+            String severidade,
+            String dataInicio,
+            String dataFim
     );
 }
-

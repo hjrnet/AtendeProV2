@@ -144,9 +144,39 @@ class PagamentoServiceTest {
         var service = criarService("sandbox", "segredo");
         service.prepararCheckout(commandCheckout());
 
-        var result = service.consultarObservabilidadePagamentosSandbox(EMPRESA_ID, null, null, null, null);
+        var result = service.consultarObservabilidadePagamentosSandbox(EMPRESA_ID, null, null, null, null, null, null);
 
         assertThat(result.indicadores().totalCheckoutsPreparados()).isEqualTo(1);
+    }
+
+    @Test
+    void deveRejeitarDatasInvalidasNaObservabilidade() {
+        definirSuperAdmin();
+        var service = criarService("sandbox", "segredo");
+
+        assertThatThrownBy(() -> service.consultarObservabilidadePagamentosSandbox(
+                EMPRESA_ID,
+                null,
+                null,
+                null,
+                null,
+                "2026/06/14",
+                null
+        ))
+                .isInstanceOf(BusinessException.class)
+                .hasMessage("Parametro dataInicio deve ser informado no formato yyyy-MM-dd.");
+
+        assertThatThrownBy(() -> service.consultarObservabilidadePagamentosSandbox(
+                EMPRESA_ID,
+                null,
+                null,
+                null,
+                null,
+                "2026-06-20",
+                "2026-06-10"
+        ))
+                .isInstanceOf(BusinessException.class)
+                .hasMessage("A data de inicio nao pode ser posterior a data fim.");
     }
 
     @Test
@@ -157,6 +187,8 @@ class PagamentoServiceTest {
 
         byte[] conteudoCsv = service.exportarObservabilidadePagamentosSandboxCsv(
                 EMPRESA_ID,
+                null,
+                null,
                 null,
                 null,
                 null,
@@ -255,6 +287,8 @@ class PagamentoServiceTest {
                 new ReconciliarDivergenciasPagamentosSandboxCommand(
                         "segredo",
                         EMPRESA_ID,
+                        null,
+                        null,
                         null,
                         null,
                         null,
@@ -491,7 +525,7 @@ class PagamentoServiceTest {
         }
     }
 
-    private static class FakeObservabilidadePort implements ObterObservabilidadePagamentosSandboxPort {
+        private static class FakeObservabilidadePort implements ObterObservabilidadePagamentosSandboxPort {
         private final List<ObservabilidadePagamentosSandboxDivergenciaResult> divergencias;
 
         private FakeObservabilidadePort() {
@@ -524,7 +558,9 @@ class PagamentoServiceTest {
                 String statusAssinatura,
                 String eventoTipo,
                 String tipoDivergencia,
-                String severidade
+                String severidade,
+                java.time.LocalDate dataInicio,
+                java.time.LocalDate dataFim
         ) {
             return new br.com.atendepro.modules.pagamento.application.result.PagamentosSandboxObservabilidadeResult(
                     new ObservabilidadePagamentosSandboxIndicadorResult(

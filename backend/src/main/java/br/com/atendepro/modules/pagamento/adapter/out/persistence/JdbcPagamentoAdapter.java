@@ -5,6 +5,7 @@ import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.Optional;
 import java.util.UUID;
+import java.time.LocalDate;
 
 import org.springframework.context.annotation.Profile;
 import org.springframework.dao.EmptyResultDataAccessException;
@@ -354,7 +355,9 @@ public class JdbcPagamentoAdapter implements
             String statusAssinatura,
             String eventoTipo,
             String tipoDivergencia,
-            String severidade
+            String severidade,
+            LocalDate dataInicio,
+            LocalDate dataFim
     ) {
         var filtros = new ArrayList<String>();
         var parametros = new ArrayList<>();
@@ -366,6 +369,14 @@ public class JdbcPagamentoAdapter implements
         if (statusAssinatura != null && !statusAssinatura.isBlank()) {
             filtros.add("pa.status = ?");
             parametros.add(statusAssinatura.trim().toUpperCase());
+        }
+        if (dataInicio != null) {
+            filtros.add("pa.criado_em >= ?");
+            parametros.add(Timestamp.valueOf(dataInicio.atStartOfDay()));
+        }
+        if (dataFim != null) {
+            filtros.add("pa.criado_em < ?");
+            parametros.add(Timestamp.valueOf(dataFim.plusDays(1).atStartOfDay()));
         }
         String where = "where " + String.join(" and ", filtros);
 

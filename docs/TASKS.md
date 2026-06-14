@@ -373,3 +373,9 @@ Cada TASK é uma AI Work Order oficial. O agente só pode executar tasks listada
 | Task | Nome | Descrição | Status |
 | --- | --- | --- | --- |
 | TASK-R34-001 | Exportar observabilidade de pagamentos sandbox em CSV | Implementar exportação de observabilidade em CSV com filtros e integração no painel de pagamentos do Admin SaaS. | CONCLUIDA |
+
+## R35 — Consulta temporal da observabilidade de pagamentos sandbox
+
+| Task | Nome | Descrição | Status |
+| --- | --- | --- | --- |
+| TASK-R35-001 | Filtrar observabilidade de pagamentos sandbox por período | Adicionar filtros de data início/data fim na consulta e exportação da observabilidade, refletidos no frontend e validados no backend. | CONCLUIDA |

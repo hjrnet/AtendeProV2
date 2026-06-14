@@ -447,3 +447,21 @@ Entregas planejadas:
 Tasks:
 
 - TASK-R34-001: Exportar observabilidade de pagamentos sandbox em CSV — CONCLUIDA.
+
+## R35 — Consulta temporal da observabilidade de pagamentos sandbox
+
+Status: CONCLUIDA em 2026-06-14.
+
+Objetivo: permitir que a consulta e exportação da observabilidade de pagamentos sandbox aceitem filtros de período (data início/data fim), facilitando investigações operacionais e análise de regressões em janelas específicas.
+
+Entregas planejadas:
+
+- Estender `GET /api/admin-saas/pagamentos/observabilidade` com filtros `dataInicio` e `dataFim` no padrão `yyyy-MM-dd`.
+- Estender `GET /api/admin-saas/pagamentos/observabilidade/exportar.csv` com os mesmos filtros de período.
+- Validar consistência de datas (formato e ordenação) no backend antes de consulta.
+- Adicionar filtros de período no componente de Admin SaaS `Pagamentos R31`, com reaproveitamento dos mesmos parâmetros para consulta e exportação.
+- Atualizar governança oficial da release.
+
+Tasks:
+
+- TASK-R35-001: Filtrar observabilidade de pagamentos sandbox por período — CONCLUIDA.

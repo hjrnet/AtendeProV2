@@ -65,6 +65,8 @@ export function AdminSaasPagamentosR31View({ empresaId }: AdminSaasPagamentosR31
   const [filtroEventoTipo, setFiltroEventoTipo] = useState("");
   const [filtroTipoDivergencia, setFiltroTipoDivergencia] = useState("");
   const [filtroSeveridade, setFiltroSeveridade] = useState("");
+  const [filtroDataInicio, setFiltroDataInicio] = useState("");
+  const [filtroDataFim, setFiltroDataFim] = useState("");
 
   const planosQuery = useQuery({
     queryKey: ["admin-planos", "r31-pagamentos"],
@@ -84,14 +86,18 @@ export function AdminSaasPagamentosR31View({ empresaId }: AdminSaasPagamentosR31
       filtroStatusAssinatura,
       filtroEventoTipo,
       filtroTipoDivergencia,
-      filtroSeveridade
+      filtroSeveridade,
+      filtroDataInicio,
+      filtroDataFim
     ],
     queryFn: () => consultarObservabilidadePagamentosSandbox({
       empresaId,
       statusAssinatura: filtroStatusAssinatura || undefined,
       eventoTipo: filtroEventoTipo || undefined,
       tipoDivergencia: filtroTipoDivergencia || undefined,
-      severidade: filtroSeveridade || undefined
+      severidade: filtroSeveridade || undefined,
+      dataInicio: filtroDataInicio || undefined,
+      dataFim: filtroDataFim || undefined
     }),
     enabled: Boolean(empresaId)
   });
@@ -184,6 +190,8 @@ export function AdminSaasPagamentosR31View({ empresaId }: AdminSaasPagamentosR31
       eventoTipo: filtroEventoTipo || undefined,
       tipoDivergencia: filtroTipoDivergencia || undefined,
       severidade: filtroSeveridade || undefined,
+      dataInicio: filtroDataInicio || undefined,
+      dataFim: filtroDataFim || undefined,
       token: webhookToken || undefined
     }),
     onSuccess: async () => {
@@ -197,11 +205,13 @@ export function AdminSaasPagamentosR31View({ empresaId }: AdminSaasPagamentosR31
     mutationFn: async () => {
       const blob = await exportarObservabilidadePagamentosSandboxCsv({
         empresaId,
-        statusAssinatura: filtroStatusAssinatura || undefined,
-        eventoTipo: filtroEventoTipo || undefined,
-        tipoDivergencia: filtroTipoDivergencia || undefined,
-        severidade: filtroSeveridade || undefined
-      });
+      statusAssinatura: filtroStatusAssinatura || undefined,
+      eventoTipo: filtroEventoTipo || undefined,
+      tipoDivergencia: filtroTipoDivergencia || undefined,
+      severidade: filtroSeveridade || undefined,
+      dataInicio: filtroDataInicio || undefined,
+      dataFim: filtroDataFim || undefined
+    });
       const dataArquivo = new Date().toISOString().slice(0, 10);
       const nomeArquivo = `observabilidade-pagamentos-${dataArquivo}.csv`;
       const url = window.URL.createObjectURL(blob);
@@ -256,6 +266,8 @@ export function AdminSaasPagamentosR31View({ empresaId }: AdminSaasPagamentosR31
                 setFiltroEventoTipo("");
                 setFiltroTipoDivergencia("");
                 setFiltroSeveridade("");
+                setFiltroDataInicio("");
+                setFiltroDataFim("");
               }}
               className="inline-flex h-9 items-center gap-2 rounded-md border border-white/20 bg-background px-3 text-xs font-semibold text-card-foreground transition-colors hover:border-primary/50"
             >
@@ -346,7 +358,7 @@ export function AdminSaasPagamentosR31View({ empresaId }: AdminSaasPagamentosR31
             <IndicadorPlano titulo="Divergencias" valor={indicadores?.totalDivergencias ?? 0} />
           </div>
 
-          <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+          <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-6">
             <IndicadorPlano titulo="Cobrancas pendentes" valor={indicadores?.totalCobrancasPendentes ?? 0} />
             <IndicadorPlano titulo="Cobrancas vencidas" valor={indicadores?.totalCobrancasVencidas ?? 0} />
             <IndicadorPlano titulo="Nao processados" valor={indicadores?.totalWebhooksNaoProcessados ?? 0} />
@@ -387,6 +399,8 @@ export function AdminSaasPagamentosR31View({ empresaId }: AdminSaasPagamentosR31
             <FiltroCampo label="Evento do webhook" value={filtroEventoTipo} onChange={setFiltroEventoTipo} options={opcoesEventoTipo} />
             <FiltroCampo label="Tipo divergencia" value={filtroTipoDivergencia} onChange={setFiltroTipoDivergencia} options={opcoesTipoDivergencia} />
             <FiltroCampo label="Severidade" value={filtroSeveridade} onChange={setFiltroSeveridade} options={opcoesSeveridade} />
+            <FiltroCampoData label="Data início" value={filtroDataInicio} onChange={setFiltroDataInicio} />
+            <FiltroCampoData label="Data fim" value={filtroDataFim} onChange={setFiltroDataFim} />
           </div>
 
           <div className="grid gap-3">
@@ -486,6 +500,28 @@ function FiltroCampo({
           </option>
         ))}
       </select>
+    </label>
+  );
+}
+
+function FiltroCampoData({
+  label,
+  value,
+  onChange
+}: {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  return (
+    <label className="grid gap-1 text-sm">
+      <span className="font-medium text-card-foreground">{label}</span>
+      <input
+        type="date"
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        className="h-10 rounded-md border bg-background px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      />
     </label>
   );
 }

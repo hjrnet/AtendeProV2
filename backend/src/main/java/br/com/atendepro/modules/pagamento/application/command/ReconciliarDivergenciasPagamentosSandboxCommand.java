@@ -8,6 +8,8 @@ public record ReconciliarDivergenciasPagamentosSandboxCommand(
         String statusAssinatura,
         String eventoTipo,
         String tipoDivergencia,
-        String severidade
+        String severidade,
+        String dataInicio,
+        String dataFim
 ) {
 }

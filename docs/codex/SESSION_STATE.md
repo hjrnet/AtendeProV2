@@ -4,10 +4,10 @@
 AtendePro — SaaS profissional completo.
 
 ## Release atual
-R34 — Concluída.
+R35 — Concluída.
 
 ## Última task concluída
-TASK-R34-001 — Exportar observabilidade de pagamentos sandbox em CSV.
+TASK-R35-001 — Filtrar observabilidade de pagamentos sandbox por período.
 
 ## Próxima task recomendada
 A_DEFINIR.
@@ -847,5 +847,33 @@ autopilot release para concluir tasks pendentes de uma release com limite contro
   - `docs/codex/tasks/TASK-R34-001.md`
   - `docs/releases/R34.md`
 - Ultima task concluida: TASK-R34-001.
+- Proxima release recomendada: A_DEFINIR.
+- Proxima task recomendada: A_DEFINIR.
+
+## Atualizacao R35 planejamento - 2026-06-14
+
+- Release R35 iniciada em modo desenvolvimento.
+- Objetivo: adicionar filtros por período (início/fim) na observabilidade de pagamentos sandbox, para consulta e exportação alinhadas por janela.
+- TASK-R35-001 definida para sincronizar backend, frontend e validações de data.
+- Proxima task: TASK-R35-001.
+
+## Atualizacao R35 conclusao - 2026-06-14
+
+- Release R35 concluída em modo autopilot multiagente.
+- TASK-R35-001 implementou filtros `dataInicio` e `dataFim` em:
+  - `GET /api/admin-saas/pagamentos/observabilidade`
+  - `GET /api/admin-saas/pagamentos/observabilidade/exportar.csv`
+- A validação de período no backend agora rejeita:
+  - formato inválido (`yyyy-MM-dd` esperado);
+  - intervalo com início posterior ao fim.
+- O painel `Pagamentos R31` passou a suportar filtros de período para consulta e exportação.
+- Evidências atualizadas em documentação oficial:
+  - `docs/RELEASE_STATUS.yaml`
+  - `docs/TASKS.md`
+  - `docs/ROADMAP_RELEASES.md`
+  - `docs/codex/tasks/TASK-R35-001.md`
+  - `docs/releases/R35.md`
+  - `backend/src/test/java/.../PagamentoServiceTest.java`
+- Ultima task concluída: TASK-R35-001.
 - Proxima release recomendada: A_DEFINIR.
 - Proxima task recomendada: A_DEFINIR.

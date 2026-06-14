@@ -9,7 +9,9 @@ public record ReconciliarDivergenciasPagamentosSandboxRequest(
         String statusAssinatura,
         String eventoTipo,
         String tipoDivergencia,
-        String severidade
+        String severidade,
+        String dataInicio,
+        String dataFim
 ) {
 
     public ReconciliarDivergenciasPagamentosSandboxCommand paraCommand(String token) {
@@ -19,7 +21,9 @@ public record ReconciliarDivergenciasPagamentosSandboxRequest(
                 statusAssinatura,
                 eventoTipo,
                 tipoDivergencia,
-                severidade
+                severidade,
+                dataInicio,
+                dataFim
         );
     }
 }

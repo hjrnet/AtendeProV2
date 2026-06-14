@@ -71,15 +71,19 @@ public class PagamentoController {
             @RequestParam(required = false) String statusAssinatura,
             @RequestParam(required = false) String eventoTipo,
             @RequestParam(required = false) String tipoDivergencia,
-            @RequestParam(required = false) String severidade
+            @RequestParam(required = false) String severidade,
+            @RequestParam(required = false) String dataInicio,
+            @RequestParam(required = false) String dataFim
     ) {
         return ResponseEntity.ok(PagamentosSandboxObservabilidadeResponse.de(
                 obterObservabilidadePagamentosSandboxUseCase.consultarObservabilidadePagamentosSandbox(
-                empresaId,
-                statusAssinatura,
-                eventoTipo,
-                tipoDivergencia,
-                severidade
+                        empresaId,
+                        statusAssinatura,
+                        eventoTipo,
+                        tipoDivergencia,
+                        severidade,
+                        dataInicio,
+                        dataFim
                 )
         ));
     }
@@ -90,14 +94,18 @@ public class PagamentoController {
             @RequestParam(required = false) String statusAssinatura,
             @RequestParam(required = false) String eventoTipo,
             @RequestParam(required = false) String tipoDivergencia,
-            @RequestParam(required = false) String severidade
+            @RequestParam(required = false) String severidade,
+            @RequestParam(required = false) String dataInicio,
+            @RequestParam(required = false) String dataFim
     ) {
         byte[] conteudo = exportarObservabilidadePagamentosSandboxUseCase.exportarObservabilidadePagamentosSandboxCsv(
                 empresaId,
                 statusAssinatura,
                 eventoTipo,
                 tipoDivergencia,
-                severidade
+                severidade,
+                dataInicio,
+                dataFim
         );
 
         return ResponseEntity.ok()

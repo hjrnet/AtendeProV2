@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.Map;
 import java.util.List;
 import java.util.UUID;
+import java.time.format.DateTimeParseException;
 
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Profile;
@@ -141,16 +142,21 @@ public class PagamentoService implements
             String statusAssinatura,
             String eventoTipo,
             String tipoDivergencia,
-            String severidade
+            String severidade,
+            String dataInicio,
+            String dataFim
     ) {
         validarAcessoAdminSaas();
         validarAmbienteSeguro();
+        LocalDate[] intervalo = resolverIntervaloDatasObservabilidade(dataInicio, dataFim);
         return obterObservabilidadePagamentosSandboxPort.consultarObservabilidadePagamentosSandbox(
                 empresaId,
                 statusAssinatura,
                 eventoTipo,
                 tipoDivergencia,
-                severidade
+                severidade,
+                intervalo[0],
+                intervalo[1]
         );
     }
 
@@ -160,14 +166,18 @@ public class PagamentoService implements
             String statusAssinatura,
             String eventoTipo,
             String tipoDivergencia,
-            String severidade
+            String severidade,
+            String dataInicio,
+            String dataFim
     ) {
         PagamentosSandboxObservabilidadeResult observabilidade = consultarObservabilidadePagamentosSandbox(
                 empresaId,
                 statusAssinatura,
                 eventoTipo,
                 tipoDivergencia,
-                severidade
+                severidade,
+                dataInicio,
+                dataFim
         );
 
         var csv = new StringBuilder();
@@ -213,13 +223,16 @@ public class PagamentoService implements
     ) {
         validarAcessoAdminSaas();
         validarAmbienteSeguro();
+        resolverIntervaloDatasObservabilidade(command.dataInicio(), command.dataFim());
 
         PagamentosSandboxObservabilidadeResult observabilidade = consultarObservabilidadePagamentosSandbox(
                 command.empresaId(),
                 command.statusAssinatura(),
                 command.eventoTipo(),
                 command.tipoDivergencia(),
-                command.severidade()
+                command.severidade(),
+                command.dataInicio(),
+                command.dataFim()
         );
 
         List<ReconciliacaoDivergenciaPagamentosSandboxItemResult> itens = new ArrayList<>();
@@ -476,6 +489,34 @@ public class PagamentoService implements
         String esperado = properties.asaasWebhookToken();
         if (esperado != null && !esperado.isBlank() && !esperado.equals(token)) {
             throw new BusinessException("PAGAMENTO_WEBHOOK_TOKEN_INVALIDO", "Token de webhook invalido.");
+        }
+    }
+
+    private LocalDate[] resolverIntervaloDatasObservabilidade(String dataInicio, String dataFim) {
+        LocalDate inicio = normalizarDataFiltro(dataInicio, "dataInicio");
+        LocalDate fim = normalizarDataFiltro(dataFim, "dataFim");
+
+        if (inicio != null && fim != null && inicio.isAfter(fim)) {
+            throw new BusinessException(
+                    "PAGAMENTOS_DATA_INVALIDA",
+                    "A data de inicio nao pode ser posterior a data fim."
+            );
+        }
+
+        return new LocalDate[]{inicio, fim};
+    }
+
+    private LocalDate normalizarDataFiltro(String valor, String parametro) {
+        if (valor == null || valor.isBlank()) {
+            return null;
+        }
+        try {
+            return LocalDate.parse(valor);
+        } catch (DateTimeParseException exception) {
+            throw new BusinessException(
+                    "PAGAMENTOS_DATA_FORMATO_INVALIDO",
+                    String.format("Parametro %s deve ser informado no formato yyyy-MM-dd.", parametro)
+            );
         }
     }
 
