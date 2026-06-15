@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -22,15 +22,50 @@ import { cn } from "@/lib/utils";
 import { direcoesVisuais, previewLabels, type DirecaoVisual, type PreviewKey } from "@/features/design-directions/data/direcoes-visuais";
 
 const previewKeys: PreviewKey[] = ["landing", "planos", "login", "app"];
+const TEMA_VISUAL_STORAGE_KEY = "atendepro.design.theme.v1";
+const TEMA_VISUAL_COOKIE_NAME = "atendepro_design_theme";
+const TEMA_VISUAL_QUERY_PARAM = "tema";
+const TEMA_PADRAO: DirecaoVisual["id"] = "beauty-comercial";
 
 export function DesignDirectionsView() {
-  const [direcaoAtivaId, setDirecaoAtivaId] = useState<DirecaoVisual["id"]>("beauty-comercial");
-  const [direcaoEscolhidaId, setDirecaoEscolhidaId] = useState<DirecaoVisual["id"] | null>(null);
+  const [direcaoAtivaId, setDirecaoAtivaId] = useState<DirecaoVisual["id"]>(TEMA_PADRAO);
+  const [temaGravadoId, setTemaGravadoId] = useState<DirecaoVisual["id"]>(TEMA_PADRAO);
   const [previewAtivo, setPreviewAtivo] = useState<PreviewKey>("landing");
+  const [temaCarregado, setTemaCarregado] = useState(false);
   const direcaoAtiva = useMemo(
     () => direcoesVisuais.find((direcao) => direcao.id === direcaoAtivaId) ?? direcoesVisuais[0],
     [direcaoAtivaId]
   );
+  const temaGravado = useMemo(
+    () => direcoesVisuais.find((direcao) => direcao.id === temaGravadoId) ?? direcoesVisuais[0],
+    [temaGravadoId]
+  );
+
+  useEffect(() => {
+    const temaValido = resolverTemaSalvo();
+
+    setDirecaoAtivaId(temaValido);
+    setTemaGravadoId(temaValido);
+    setTemaCarregado(true);
+  }, []);
+
+  useEffect(() => {
+    if (!temaCarregado) {
+      return;
+    }
+
+    setTemaGravadoId(direcaoAtivaId);
+    persistirTemaVisual(direcaoAtivaId);
+  }, [direcaoAtivaId, temaCarregado]);
+
+  function selecionarTema(direcaoId: DirecaoVisual["id"]) {
+    setDirecaoAtivaId(direcaoId);
+  }
+
+  function restaurarTemaPadrao() {
+    selecionarTema(TEMA_PADRAO);
+    setPreviewAtivo("landing");
+  }
 
   return (
     <main className={cn("min-h-screen", direcaoAtiva.tokens.page)}>
@@ -70,20 +105,27 @@ export function DesignDirectionsView() {
                 paginas publicas e shell logado.
               </p>
             </div>
-            <DirectionSummary direcao={direcaoAtiva} />
+            <DirectionSummary direcao={direcaoAtiva} temaGravado={temaGravado} temaCarregado={temaCarregado} />
           </div>
         </div>
       </section>
 
       <section className={cn("border-b", direcaoAtiva.tokens.border, direcaoAtiva.tokens.surface)}>
         <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+          <ThemeMenu
+            direcao={direcaoAtiva}
+            temaGravado={temaGravado}
+            onSelect={selecionarTema}
+            onReset={restaurarTemaPadrao}
+          />
           <div className="grid gap-3 lg:grid-cols-3">
             {direcoesVisuais.map((direcao) => (
               <DirectionOption
                 key={direcao.id}
                 direcao={direcao}
                 ativa={direcao.id === direcaoAtiva.id}
-                onSelect={() => setDirecaoAtivaId(direcao.id)}
+                gravada={direcao.id === temaGravadoId}
+                onSelect={() => selecionarTema(direcao.id)}
               />
             ))}
           </div>
@@ -145,10 +187,9 @@ export function DesignDirectionsView() {
           <DecisionPanel direcao={direcaoAtiva} />
           <NextStepPanel
             direcao={direcaoAtiva}
-            escolhida={direcaoEscolhidaId === direcaoAtiva.id}
-            onEscolher={() => setDirecaoEscolhidaId(direcaoAtiva.id)}
+            temaGravado={temaGravado}
+            onSalvar={() => selecionarTema(direcaoAtiva.id)}
             onComparar={() => {
-              setDirecaoEscolhidaId(null);
               setPreviewAtivo("landing");
             }}
           />
@@ -158,7 +199,61 @@ export function DesignDirectionsView() {
   );
 }
 
-function DirectionSummary({ direcao }: { direcao: DirecaoVisual }) {
+function resolverTemaSalvo(): DirecaoVisual["id"] {
+  const temaUrl = new URLSearchParams(window.location.search).get(TEMA_VISUAL_QUERY_PARAM);
+  const temaLocal = lerTemaLocalStorage();
+  const temaCookie = lerTemaCookie();
+
+  return validarTemaVisual(temaUrl) ?? validarTemaVisual(temaLocal) ?? validarTemaVisual(temaCookie) ?? TEMA_PADRAO;
+}
+
+function persistirTemaVisual(direcaoId: DirecaoVisual["id"]) {
+  try {
+    window.localStorage.setItem(TEMA_VISUAL_STORAGE_KEY, direcaoId);
+  } catch {
+    // Cookie mantem a preferencia quando storage local nao estiver disponivel.
+  }
+
+  document.cookie = `${TEMA_VISUAL_COOKIE_NAME}=${direcaoId}; path=/; max-age=31536000; SameSite=Lax`;
+  atualizarTemaNaUrl(direcaoId);
+}
+
+function lerTemaLocalStorage() {
+  try {
+    return window.localStorage.getItem(TEMA_VISUAL_STORAGE_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function lerTemaCookie() {
+  return document.cookie
+    .split(";")
+    .map((item) => item.trim())
+    .find((item) => item.startsWith(`${TEMA_VISUAL_COOKIE_NAME}=`))
+    ?.split("=")
+    .at(1);
+}
+
+function validarTemaVisual(valor?: string | null): DirecaoVisual["id"] | null {
+  return direcoesVisuais.find((direcao) => direcao.id === valor)?.id ?? null;
+}
+
+function atualizarTemaNaUrl(direcaoId: DirecaoVisual["id"]) {
+  const url = new URL(window.location.href);
+  url.searchParams.set(TEMA_VISUAL_QUERY_PARAM, direcaoId);
+  window.history.replaceState(null, "", `${url.pathname}?${url.searchParams.toString()}`);
+}
+
+function DirectionSummary({
+  direcao,
+  temaGravado,
+  temaCarregado
+}: {
+  direcao: DirecaoVisual;
+  temaGravado: DirecaoVisual;
+  temaCarregado: boolean;
+}) {
   const Icon = direcao.icone;
 
   return (
@@ -173,6 +268,9 @@ function DirectionSummary({ direcao }: { direcao: DirecaoVisual }) {
         </span>
       </div>
       <p className={cn("mt-4 text-sm leading-6", direcao.tokens.muted)}>{direcao.promessa}</p>
+      <div className={cn("mt-4 rounded-md border px-4 py-3 text-sm font-semibold", direcao.tokens.border, direcao.tokens.statusGood)}>
+        Tema gravado: {temaCarregado ? temaGravado.nome : "carregando preferencia"}
+      </div>
       <div className="mt-5 grid gap-3 sm:grid-cols-3">
         {direcao.metricas.map((metrica) => (
           <div key={metrica.rotulo} className={cn("rounded-md border p-3", direcao.tokens.border, direcao.tokens.surfaceAlt)}>
@@ -186,7 +284,67 @@ function DirectionSummary({ direcao }: { direcao: DirecaoVisual }) {
   );
 }
 
-function DirectionOption({ direcao, ativa, onSelect }: { direcao: DirecaoVisual; ativa: boolean; onSelect: () => void }) {
+function ThemeMenu({
+  direcao,
+  temaGravado,
+  onSelect,
+  onReset
+}: {
+  direcao: DirecaoVisual;
+  temaGravado: DirecaoVisual;
+  onSelect: (direcaoId: DirecaoVisual["id"]) => void;
+  onReset: () => void;
+}) {
+  return (
+    <div className={cn("mb-4 rounded-lg border p-4 shadow-sm", direcao.tokens.border, direcao.tokens.surfaceAlt)}>
+      <div className="grid gap-4 lg:grid-cols-[1fr_auto] lg:items-end">
+        <label className="grid gap-2">
+          <span className={cn("text-sm font-semibold uppercase", direcao.tokens.eyebrow)}>Menu de tema</span>
+          <select
+            value={temaGravado.id}
+            onChange={(event) => onSelect(event.target.value as DirecaoVisual["id"])}
+            className={cn(
+              "h-11 rounded-md border px-3 text-sm font-semibold outline-none transition focus:ring-2",
+              direcao.tokens.border,
+              direcao.tokens.surface,
+              direcao.tokens.text
+            )}
+            aria-label="Tema visual gravado"
+          >
+            {direcoesVisuais.map((opcao) => (
+              <option key={opcao.id} value={opcao.id}>
+                {opcao.nome}
+              </option>
+            ))}
+          </select>
+        </label>
+        <div className="flex flex-col gap-2 sm:flex-row lg:justify-end">
+          <span className={cn("inline-flex h-11 items-center rounded-md border px-3 text-sm font-semibold", direcao.tokens.border, direcao.tokens.statusGood)}>
+            Gravado no link
+          </span>
+          <Button type="button" variant="outline" className={direcao.tokens.secondaryButton} onClick={onReset}>
+            Restaurar Beauty IA
+          </Button>
+        </div>
+      </div>
+      <p className={cn("mt-3 text-sm leading-6", direcao.tokens.muted)}>
+        Ao escolher um tema, a preferencia fica no link da tela e tambem e salva neste navegador quando o ambiente permitir.
+      </p>
+    </div>
+  );
+}
+
+function DirectionOption({
+  direcao,
+  ativa,
+  gravada,
+  onSelect
+}: {
+  direcao: DirecaoVisual;
+  ativa: boolean;
+  gravada: boolean;
+  onSelect: () => void;
+}) {
   const Icon = direcao.icone;
 
   return (
@@ -210,7 +368,7 @@ function DirectionOption({ direcao, ativa, onSelect }: { direcao: DirecaoVisual;
       </div>
       <p className={cn("mt-4 text-sm leading-6", direcao.tokens.muted)}>{direcao.subtitulo}</p>
       <span className={cn("mt-5 inline-flex rounded-md px-3 py-1 text-xs font-semibold", ativa ? direcao.tokens.statusGood : direcao.tokens.statusWarn)}>
-        {ativa ? "Em preview" : "Comparar"}
+        {gravada ? "Tema gravado" : "Escolher tema"}
       </span>
     </button>
   );
@@ -474,32 +632,34 @@ function DecisionPanel({ direcao }: { direcao: DirecaoVisual }) {
 
 function NextStepPanel({
   direcao,
-  escolhida,
-  onEscolher,
+  temaGravado,
+  onSalvar,
   onComparar
 }: {
   direcao: DirecaoVisual;
-  escolhida: boolean;
-  onEscolher: () => void;
+  temaGravado: DirecaoVisual;
+  onSalvar: () => void;
   onComparar: () => void;
 }) {
+  const temaAtualGravado = temaGravado.id === direcao.id;
+
   return (
     <article className={cn("rounded-lg border p-5 shadow-sm", direcao.tokens.card)}>
       <p className={cn("text-sm font-semibold uppercase", direcao.tokens.eyebrow)}>Recomendacao tecnica</p>
       <h2 className={cn("mt-2 text-2xl font-semibold", direcao.tokens.text)}>Decidir antes da R40</h2>
       <p className={cn("mt-4 text-sm leading-6", direcao.tokens.muted)}>{direcao.recomendacao}</p>
-      {escolhida ? (
+      {temaAtualGravado ? (
         <div className={cn("mt-5 rounded-md border px-4 py-3 text-sm font-semibold", direcao.tokens.border, direcao.tokens.statusGood)}>
-          Direcao marcada para decisao: {direcao.nome}
+          Tema atual gravado: {direcao.nome}
         </div>
       ) : null}
       <div className="mt-5 flex flex-col gap-3 sm:flex-row">
-        <Button className={direcao.tokens.primaryButton} onClick={onEscolher}>
-          Escolher direcao
+        <Button className={direcao.tokens.primaryButton} onClick={onSalvar}>
+          Salvar tema atual
           <BadgeCheck className="h-4 w-4" aria-hidden="true" />
         </Button>
         <Button variant="outline" className={direcao.tokens.secondaryButton} onClick={onComparar}>
-          Comparar outra
+          Voltar para landing
           <BarChart3 className="h-4 w-4" aria-hidden="true" />
         </Button>
       </div>

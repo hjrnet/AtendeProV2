@@ -31,6 +31,34 @@ A rota apresenta tres direcoes navegaveis com o mesmo conteudo-base:
 - login;
 - shell/app.
 
+## Menu de tema
+
+A rota `/design-directions` tambem possui um menu de tema persistente.
+
+Temas disponiveis:
+
+- Clinico Premium.
+- Beauty IA Comercial.
+- SaaS Executivo.
+
+A escolha fica salva no navegador com a chave:
+
+```text
+atendepro.design.theme.v1
+```
+
+E tambem fica refletida na URL, por exemplo:
+
+```text
+/design-directions?tema=clinico-premium
+/design-directions?tema=beauty-comercial
+/design-directions?tema=saas-executivo
+```
+
+Esse parametro permite recarregar, favoritar ou compartilhar a tela ja com o tema escolhido.
+
+Nesta etapa, a persistencia vale apenas para a tela de decisao visual. Ela ainda nao altera globalmente `/`, `/planos`, `/login` ou `/app`.
+
 ## Direcao 1 - Clinico Premium
 
 Proposta:
@@ -120,3 +148,13 @@ Escolher uma das opcoes:
 4. Hibrido recomendado: Clinico Premium no app, Beauty IA Comercial no comercial e SaaS Executivo no Admin.
 
 Depois da escolha, abrir uma task de aplicacao visual oficial antes da R40.
+
+## Proxima task candidata
+
+Depois da escolha do tema ou aprovacao do hibrido, criar uma task para aplicar a direcao visual oficial no produto real:
+
+- paginas publicas;
+- login;
+- shell logado;
+- componentes comuns;
+- Admin SaaS quando fizer sentido.

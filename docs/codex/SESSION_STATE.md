@@ -1027,3 +1027,11 @@ autopilot release para concluir tasks pendentes de uma release com limite contro
 - A task nao alterou o design oficial das telas principais e nao iniciou R40.
 - Validacao confirmou `corepack pnpm typecheck`, `corepack pnpm lint`, `corepack pnpm build`, auditoria documental strict e Browser mobile/desktop sem overflow horizontal.
 - Proxima decisao esperada: escolher a direcao visual oficial ou aprovar a recomendacao hibrida.
+
+## Atualizacao Design Theme Menu - 2026-06-15
+
+- TASK-DESIGN-002 concluida.
+- `/design-directions` ganhou menu de tema persistente com Clinico Premium, Beauty IA Comercial e SaaS Executivo.
+- A escolha fica refletida na URL via `?tema=...` e tambem tenta gravar no navegador via `localStorage` na chave `atendepro.design.theme.v1`.
+- A persistencia ainda e local da tela de decisao visual; nao foi aplicada globalmente em `/`, `/planos`, `/login` ou `/app`.
+- Proxima decisao esperada: aprovar se a escolha de tema vira preferencia global do usuario ou se seguiremos com a aplicacao hibrida recomendada.

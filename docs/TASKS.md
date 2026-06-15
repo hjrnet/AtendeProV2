@@ -426,3 +426,4 @@ Cada TASK é uma AI Work Order oficial. O agente só pode executar tasks listada
 | Task | Nome | Descricao | Status |
 | --- | --- | --- | --- |
 | TASK-DESIGN-001 | Direcao visual oficial AtendePro | Criar rota navegavel com tres direcoes visuais para escolher a identidade oficial antes da R40. | CONCLUIDA |
+| TASK-DESIGN-002 | Menu de tema persistente | Transformar as tres direcoes em um menu de tema na rota de design e gravar a escolha no navegador. | CONCLUIDA |
