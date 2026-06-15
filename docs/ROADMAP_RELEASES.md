@@ -527,7 +527,7 @@ Tasks:
 - TASK-R38-004: Cadastro rapido de produto e custo — CONCLUIDA.
 - TASK-R38-005: Kit simplificado por procedimento — CONCLUIDA.
 - TASK-R38-006: Resultado de lucro real e relatorio — CONCLUIDA.
-- TASK-R38-007: Empty states acionaveis do Lucro Real — PENDENTE.
+- TASK-R38-007: Empty states acionaveis do Lucro Real — CONCLUIDA.
 - TASK-R38-008: Avaliar importacao CSV simples — PENDENTE.
 
 ## Roadmap futuro planejado Beauty IA

@@ -7,10 +7,10 @@ AtendePro — SaaS profissional completo.
 R38 — Em andamento.
 
 ## Última task concluída
-TASK-R38-006 — Resultado de lucro real e relatorio.
+TASK-R38-007 — Empty states acionaveis do Lucro Real.
 
 ## Próxima task recomendada
-TASK-R38-007 — Empty states acionaveis do Lucro Real.
+TASK-R38-008 — Avaliar importacao CSV simples.
 
 ## Modo recomendado
 multiagente para arquitetura e fundamentos.
@@ -972,3 +972,9 @@ autopilot release para concluir tasks pendentes de uma release com limite contro
 - Resultado exibe custo real, preco minimo, preco recomendado, lucro atual, lucro recomendado, margem atual e margem alvo.
 - CTA `Relatorio/PDF` abre relatorio imprimivel em nova aba a partir do rascunho local.
 - A proxima task recomendada e TASK-R38-007 para empty states acionaveis.
+
+## Atualizacao R38 empty states - 2026-06-15
+
+- TASK-R38-007 concluida com empty state acionavel no Mapa de Lucro Beauty.
+- O CTA `Calcular meu primeiro procedimento` leva o usuario diretamente ao Wizard Beauty IA.
+- A proxima task recomendada e TASK-R38-008 para avaliar importacao CSV simples.

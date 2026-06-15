@@ -138,7 +138,7 @@ export function BeautyIaOnboardingWizard({ simulacoes }: { simulacoes: Simulacao
   }
 
   return (
-    <section className="rounded-lg border border-rose-200 bg-white p-4 shadow-sm">
+    <section id="beauty-ia-wizard" className="scroll-mt-6 rounded-lg border border-rose-200 bg-white p-4 shadow-sm">
       <div className="flex flex-col gap-3 border-b border-rose-100 pb-4 lg:flex-row lg:items-start lg:justify-between">
         <div className="min-w-0">
           <p className="text-sm font-semibold text-rose-900">Wizard Beauty IA</p>
