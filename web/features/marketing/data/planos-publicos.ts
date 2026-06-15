@@ -38,6 +38,33 @@ export const planosPublicos: PlanoPublico[] = [
     recursos: ["Dashboard", "Documentos", "Precificação", "Relatórios iniciais"]
   },
   {
+    codigo: "beauty-ia-start",
+    nome: "Beauty IA Start",
+    preco: "Piloto",
+    publico: "Para profissional Beauty validar lucro real em ate 10 minutos.",
+    destaque: "Hipotese comercial R39 para piloto assistido.",
+    limites: ["1 usuario", "1 unidade Beauty", "Onboarding guiado"],
+    recursos: ["Wizard Beauty IA", "Lucro real por procedimento", "Relatorio executivo", "Copiloto financeiro seguro"]
+  },
+  {
+    codigo: "beauty-ia-pro",
+    nome: "Beauty IA Pro",
+    preco: "Piloto",
+    publico: "Para estudios e clinicas pequenas com procedimentos, pacotes e estoque.",
+    recomendado: true,
+    destaque: "Oferta candidata para os primeiros pilotos pagos.",
+    limites: ["Equipe enxuta", "Procedimentos e pacotes", "Estoque e validade"],
+    recursos: ["Painel de Lucro Real", "Alertas de margem e prejuizo", "Relatorios vendaveis", "Demo comercial com reset"]
+  },
+  {
+    codigo: "beauty-ia-clinic",
+    nome: "Beauty IA Clinic",
+    preco: "Piloto",
+    publico: "Para clinicas Beauty que precisam padronizar preco, margem e recorrencia.",
+    limites: ["Multiusuario", "Rotina de pacote", "Indicadores de ativacao"],
+    recursos: ["Mapa de procedimentos", "Checklist de piloto", "Analytics de ativacao", "Preparado para assinatura futura"]
+  },
+  {
     codigo: "nutri-pro",
     nome: "Nutri Pro",
     preco: "R$ 149,90",

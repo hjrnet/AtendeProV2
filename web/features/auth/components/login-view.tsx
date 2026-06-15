@@ -11,6 +11,7 @@ import {
   LoaderCircle,
   Mail,
   ShieldCheck,
+  Sparkles,
   UserRound
 } from "lucide-react";
 
@@ -20,8 +21,13 @@ import { autenticarUsuario } from "@/features/auth/api/auth-client";
 import { salvarSessaoAutenticada } from "@/features/auth/lib/auth-storage";
 import { loginSchema, type LoginFormData } from "@/features/auth/lib/login-schema";
 
-const CREDENCIAIS_DEMO: LoginFormData = {
+const CREDENCIAIS_DEMO_ADMIN: LoginFormData = {
   email: "admin@atendepro.local",
+  senha: "AtendePro@123"
+};
+
+const CREDENCIAIS_DEMO_BEAUTY: LoginFormData = {
+  email: "ana.estetica@atendepro.local",
   senha: "AtendePro@123"
 };
 
@@ -75,9 +81,9 @@ export function LoginView({ redirectTo }: LoginViewProps) {
     }
   });
 
-  function preencherDemo() {
-    form.setValue("email", CREDENCIAIS_DEMO.email, { shouldDirty: true });
-    form.setValue("senha", CREDENCIAIS_DEMO.senha, { shouldDirty: true });
+  function preencherDemo(credenciais: LoginFormData) {
+    form.setValue("email", credenciais.email, { shouldDirty: true });
+    form.setValue("senha", credenciais.senha, { shouldDirty: true });
     form.clearErrors();
     setErroGeral(null);
   }
@@ -174,7 +180,7 @@ export function LoginView({ redirectTo }: LoginViewProps) {
               <div className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{erroGeral}</div>
             ) : null}
 
-            <div className="grid gap-3 sm:grid-cols-[1fr_auto]">
+            <div className="grid gap-3 sm:grid-cols-[1fr_auto_auto]">
               <Button type="submit" disabled={form.formState.isSubmitting}>
                 {form.formState.isSubmitting ? (
                   <LoaderCircle className="h-4 w-4 animate-spin" />
@@ -183,9 +189,13 @@ export function LoginView({ redirectTo }: LoginViewProps) {
                 )}
                 Entrar
               </Button>
-              <Button type="button" variant="secondary" onClick={preencherDemo}>
+              <Button type="button" variant="secondary" onClick={() => preencherDemo(CREDENCIAIS_DEMO_BEAUTY)}>
+                <Sparkles className="h-4 w-4" />
+                Demo Beauty
+              </Button>
+              <Button type="button" variant="secondary" onClick={() => preencherDemo(CREDENCIAIS_DEMO_ADMIN)}>
                 <UserRound className="h-4 w-4" />
-                Demo
+                Admin
               </Button>
             </div>
           </form>

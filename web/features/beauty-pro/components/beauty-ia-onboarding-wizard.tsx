@@ -9,6 +9,7 @@ import {
   ClipboardList,
   Download,
   FileText,
+  ShieldCheck,
   PackageCheck,
   Sparkles,
   Upload,
@@ -58,12 +59,15 @@ type ResultadoFinanceiroBeautyIa = {
   precoAtual: number;
   precoMinimo: number;
   precoRecomendado: number;
+  diferencaPreco: number;
   lucroAtual: number;
   lucroRecomendado: number;
   margemAtual: number;
   margemAlvo: number;
+  ganhoPotencialMensal: number;
   status: "PREJUIZO" | "AJUSTAR" | "SAUDAVEL";
   acao: string;
+  decisao: string;
 };
 
 const etapasWizardBeautyIa: EtapaWizardBeautyIaConfig[] = [
@@ -772,32 +776,46 @@ function ResultadoLucroWizardBeautyIa({
 }) {
   const [relatorioVisivel, setRelatorioVisivel] = useState(false);
   const resultado = calcularResultadoFinanceiroBeautyIa(procedimento, produto, kit);
-  const diferencaPreco = resultado.precoRecomendado - resultado.precoAtual;
+  const planoAcao = criarPlanoAcaoResultadoBeautyIa(resultado, produto);
 
   return (
     <div className="grid gap-4">
       <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
         <ResumoWizardBeautyIa rotulo="Custo real" valor={formatarMoedaWizardBeautyIa(resultado.custoRealSessao)} />
         <ResumoWizardBeautyIa rotulo="Preco minimo" valor={formatarMoedaWizardBeautyIa(resultado.precoMinimo)} />
-        <ResumoWizardBeautyIa rotulo="Preco recomendado" valor={formatarMoedaWizardBeautyIa(resultado.precoRecomendado)} destaque={diferencaPreco > 0} />
+        <ResumoWizardBeautyIa rotulo="Preco recomendado" valor={formatarMoedaWizardBeautyIa(resultado.precoRecomendado)} destaque={resultado.diferencaPreco > 0} />
         <ResumoWizardBeautyIa rotulo="Lucro recomendado" valor={formatarMoedaWizardBeautyIa(resultado.lucroRecomendado)} />
       </div>
 
-      <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_220px]">
+      <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_260px]">
         <div className={cn("rounded-md border p-3", classeResultadoBeautyIa(resultado.status))}>
           <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
             <div className="min-w-0">
               <p className="text-sm font-semibold text-card-foreground">{procedimento.nome}</p>
-              <p className="mt-1 text-xs leading-5 text-muted-foreground">{resultado.acao}</p>
+              <p className="mt-1 text-xs leading-5 text-muted-foreground">{resultado.decisao}</p>
             </div>
             <span className="w-fit rounded-md border bg-white px-2 py-1 text-xs font-semibold text-muted-foreground">
-              Margem {formatarNumeroWizardBeautyIa(resultado.margemAtual)}%
+              {rotuloStatusResultadoBeautyIa(resultado.status)}
             </span>
           </div>
           <div className="mt-3 grid gap-2 sm:grid-cols-3">
             <ResumoWizardBeautyIa rotulo="Preco atual" valor={formatarMoedaWizardBeautyIa(resultado.precoAtual)} />
             <ResumoWizardBeautyIa rotulo="Lucro atual" valor={formatarMoedaWizardBeautyIa(resultado.lucroAtual)} destaque={resultado.lucroAtual < 0} />
-            <ResumoWizardBeautyIa rotulo="Margem alvo" valor={`${formatarNumeroWizardBeautyIa(resultado.margemAlvo)}%`} />
+            <ResumoWizardBeautyIa rotulo="Margem atual/alvo" valor={`${formatarNumeroWizardBeautyIa(resultado.margemAtual)}% / ${formatarNumeroWizardBeautyIa(resultado.margemAlvo)}%`} texto />
+          </div>
+          <div className="mt-3 grid gap-2 sm:grid-cols-2">
+            <ResumoWizardBeautyIa
+              rotulo="Diferenca de preco"
+              valor={resultado.diferencaPreco > 0 ? `+ ${formatarMoedaWizardBeautyIa(resultado.diferencaPreco)}` : "Sem reajuste"}
+              texto
+              destaque={resultado.diferencaPreco > 0}
+            />
+            <ResumoWizardBeautyIa
+              rotulo="Ganho em 20 sessoes"
+              valor={formatarMoedaWizardBeautyIa(resultado.ganhoPotencialMensal)}
+              texto
+              destaque={resultado.ganhoPotencialMensal > 0}
+            />
           </div>
         </div>
 
@@ -810,6 +828,9 @@ function ResultadoLucroWizardBeautyIa({
             <FileText className="h-4 w-4" />
             Relatorio/PDF
           </button>
+          <div className="rounded-md border bg-white px-3 py-2 text-xs leading-5 text-muted-foreground">
+            <span className="font-semibold text-card-foreground">Proxima acao:</span> {resultado.acao}
+          </div>
           {simulacaoBase ? (
             <p className="text-xs leading-5 text-muted-foreground">
               Base atual: {formatarMoedaWizardBeautyIa(simulacaoBase.precoVenda)} com margem de {formatarNumeroWizardBeautyIa(simulacaoBase.margemRealPercentual)}%.
@@ -817,6 +838,25 @@ function ResultadoLucroWizardBeautyIa({
           ) : (
             <p className="text-xs leading-5 text-muted-foreground">Rascunho pronto para validar com a cliente antes de cadastrar o catalogo completo.</p>
           )}
+        </div>
+      </div>
+
+      <div className="grid gap-2 rounded-md border border-rose-100 bg-rose-50/40 p-3">
+        <div className="flex items-start gap-2">
+          <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-rose-900" />
+          <div>
+            <p className="text-sm font-semibold text-card-foreground">Copiloto seguro para decisao financeira</p>
+            <p className="mt-1 text-xs leading-5 text-muted-foreground">
+              A recomendacao usa apenas custo, preco, kit e margem. Ela nao faz diagnostico, prescricao ou decisao clinica automatica.
+            </p>
+          </div>
+        </div>
+        <div className="grid gap-2 sm:grid-cols-3">
+          {planoAcao.map((item) => (
+            <div key={item} className="rounded-md border bg-white px-3 py-2 text-xs font-medium leading-5 text-muted-foreground">
+              {item}
+            </div>
+          ))}
         </div>
       </div>
 
@@ -839,13 +879,16 @@ function RelatorioPreviewBeautyIa({
   resultado: ResultadoFinanceiroBeautyIa;
 }) {
   const custoKit = calcularCustoKitBeautyIa(produto, kit);
+  const planoAcao = criarPlanoAcaoResultadoBeautyIa(resultado, produto);
 
   return (
     <article className="rounded-md border bg-white p-4">
       <div className="flex flex-col gap-3 border-b pb-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <p className="text-sm font-semibold text-card-foreground">Relatorio Beauty IA</p>
-          <p className="mt-1 text-xs leading-5 text-muted-foreground">{procedimento.nome}</p>
+          <p className="text-sm font-semibold text-card-foreground">Relatorio executivo Beauty IA</p>
+          <p className="mt-1 text-xs leading-5 text-muted-foreground">
+            {procedimento.nome} - {rotuloStatusResultadoBeautyIa(resultado.status)}
+          </p>
         </div>
         <div className="flex flex-col gap-2 sm:flex-row">
           <button
@@ -874,6 +917,11 @@ function RelatorioPreviewBeautyIa({
         <ResumoWizardBeautyIa rotulo="Lucro recomendado" valor={formatarMoedaWizardBeautyIa(resultado.lucroRecomendado)} />
       </div>
 
+      <div className="mt-3 rounded-md border border-rose-100 bg-rose-50 px-3 py-2">
+        <p className="text-sm font-semibold text-rose-950">Resumo executivo</p>
+        <p className="mt-1 text-sm leading-6 text-rose-950">{resultado.decisao}</p>
+      </div>
+
       <div className="mt-3 grid gap-3 lg:grid-cols-2">
         <div className="rounded-md border bg-background p-3 text-sm">
           <p className="font-semibold text-card-foreground">Procedimento</p>
@@ -896,8 +944,19 @@ function RelatorioPreviewBeautyIa({
         </div>
       </div>
 
-      <p className="mt-3 rounded-md border border-rose-100 bg-rose-50 px-3 py-2 text-sm font-medium text-rose-950">
-        {resultado.acao}
+      <div className="mt-3 grid gap-2 rounded-md border bg-background p-3">
+        <p className="text-sm font-semibold text-card-foreground">Plano de acao</p>
+        <div className="grid gap-2 sm:grid-cols-3">
+          {planoAcao.map((item) => (
+            <p key={item} className="rounded-md border bg-white px-3 py-2 text-xs leading-5 text-muted-foreground">
+              {item}
+            </p>
+          ))}
+        </div>
+      </div>
+
+      <p className="mt-3 rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-xs leading-5 text-muted-foreground">
+        Limite de uso: este relatorio e financeiro/operacional. Ele nao substitui avaliacao profissional, nao sugere conduta clinica e exige aprovacao humana antes de qualquer alteracao comercial.
       </p>
     </article>
   );
@@ -1031,9 +1090,11 @@ function calcularResultadoFinanceiroBeautyIa(
   const margemAlvo = Math.min(Math.max(numeroWizardBeautyIa(procedimento.margemAlvoPercentual), 1), 95);
   const precoMinimo = custoRealSessao / (1 - margemAlvo / 100);
   const precoRecomendado = arredondarPrecoBeautyIa(Math.max(precoAtual, precoMinimo));
+  const diferencaPreco = Math.max(precoRecomendado - precoAtual, 0);
   const lucroAtual = precoAtual - custoRealSessao;
   const lucroRecomendado = precoRecomendado - custoRealSessao;
   const margemAtual = precoAtual > 0 ? (lucroAtual / precoAtual) * 100 : 0;
+  const ganhoPotencialMensal = diferencaPreco * 20;
   const status: ResultadoFinanceiroBeautyIa["status"] = lucroAtual < 0 ? "PREJUIZO" : margemAtual < margemAlvo ? "AJUSTAR" : "SAUDAVEL";
   const acao =
     status === "PREJUIZO"
@@ -1041,19 +1102,62 @@ function calcularResultadoFinanceiroBeautyIa(
       : status === "AJUSTAR"
         ? `Margem abaixo do alvo. Ajuste preco para ${formatarMoedaWizardBeautyIa(precoRecomendado)} ou revise o kit.`
         : "Procedimento saudavel para vender, acompanhar custo de insumos e revisar mensalmente.";
+  const decisao =
+    status === "PREJUIZO"
+      ? `O preco atual nao cobre o custo real do procedimento. O preco recomendado protege a margem alvo e evita repetir vendas com prejuizo.`
+      : status === "AJUSTAR"
+        ? `O procedimento vende acima do custo, mas ainda abaixo da margem alvo. O reajuste sugerido melhora lucro sem alterar a logica do kit.`
+        : "O procedimento esta saudavel para venda. A recomendacao principal e manter preco, monitorar insumos e transformar recorrencia em pacote.";
 
   return {
     custoRealSessao,
     precoAtual,
     precoMinimo,
     precoRecomendado,
+    diferencaPreco,
     lucroAtual,
     lucroRecomendado,
     margemAtual,
     margemAlvo,
+    ganhoPotencialMensal,
     status,
-    acao
+    acao,
+    decisao
   };
+}
+
+function rotuloStatusResultadoBeautyIa(status: ResultadoFinanceiroBeautyIa["status"]) {
+  if (status === "PREJUIZO") {
+    return "Prejuizo";
+  }
+  if (status === "AJUSTAR") {
+    return "Reajuste recomendado";
+  }
+  return "Saudavel";
+}
+
+function criarPlanoAcaoResultadoBeautyIa(resultado: ResultadoFinanceiroBeautyIa, produto: FormularioProdutoBeautyIa) {
+  if (resultado.status === "PREJUIZO") {
+    return [
+      "Pausar campanha ate revisar preco e kit.",
+      `Usar preco minimo de ${formatarMoedaWizardBeautyIa(resultado.precoMinimo)} como piso comercial.`,
+      `Revisar consumo de ${produto.nome} e perdas antes de ofertar pacote.`
+    ];
+  }
+
+  if (resultado.status === "AJUSTAR") {
+    return [
+      `Testar preco recomendado de ${formatarMoedaWizardBeautyIa(resultado.precoRecomendado)} em novas vendas.`,
+      "Comparar aceite do cliente com margem alvo por 20 sessoes.",
+      "Revisar compra, validade e descartaveis se o reajuste nao for viavel."
+    ];
+  }
+
+  return [
+    "Manter preco atual e revisar mensalmente.",
+    "Transformar em pacote, combo ou campanha de recorrencia.",
+    `Monitorar custo de ${produto.nome} para nao perder margem.`
+  ];
 }
 
 function classeResultadoBeautyIa(status: ResultadoFinanceiroBeautyIa["status"]) {
@@ -1096,18 +1200,25 @@ function criarHtmlRelatorioBeautyIa(
     .metric { border: 1px solid #e5e7eb; border-radius: 8px; padding: 12px; }
     .metric span { color: #6b7280; display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; }
     .metric strong { display: block; font-size: 18px; margin-top: 4px; }
+    .callout { border: 1px solid #fecdd3; background: #fff1f2; border-radius: 8px; padding: 12px; margin-top: 16px; }
+    .muted { color: #6b7280; font-size: 12px; }
     @media print { body { margin: 18mm; } button { display: none; } }
   </style>
 </head>
 <body>
-  <h1>Relatorio Beauty IA</h1>
-  <span class="badge">${escaparHtmlBeautyIa(resultado.status)}</span>
+  <h1>Relatorio executivo Beauty IA</h1>
+  <span class="badge">${escaparHtmlBeautyIa(rotuloStatusResultadoBeautyIa(resultado.status))}</span>
   <p>Gerado em ${escaparHtmlBeautyIa(geradoEm)} para o procedimento ${escaparHtmlBeautyIa(procedimento.nome)}.</p>
   <div class="grid">
     <div class="metric"><span>Custo real</span><strong>${formatarMoedaWizardBeautyIa(resultado.custoRealSessao)}</strong></div>
     <div class="metric"><span>Preco minimo</span><strong>${formatarMoedaWizardBeautyIa(resultado.precoMinimo)}</strong></div>
     <div class="metric"><span>Preco recomendado</span><strong>${formatarMoedaWizardBeautyIa(resultado.precoRecomendado)}</strong></div>
     <div class="metric"><span>Lucro recomendado</span><strong>${formatarMoedaWizardBeautyIa(resultado.lucroRecomendado)}</strong></div>
+  </div>
+  <div class="callout">
+    <strong>Resumo executivo</strong>
+    <p>${escaparHtmlBeautyIa(resultado.decisao)}</p>
+    <p>Diferenca sugerida: ${resultado.diferencaPreco > 0 ? `+ ${formatarMoedaWizardBeautyIa(resultado.diferencaPreco)}` : "sem reajuste"} | Ganho potencial em 20 sessoes: ${formatarMoedaWizardBeautyIa(resultado.ganhoPotencialMensal)}</p>
   </div>
   <h2>Procedimento</h2>
   <table>
@@ -1127,6 +1238,12 @@ function criarHtmlRelatorioBeautyIa(
   </table>
   <h2>Acao recomendada</h2>
   <p>${escaparHtmlBeautyIa(resultado.acao)}</p>
+  <h2>Plano de acao</h2>
+  <table>
+    <tr><th>Passo</th><th>Orientacao</th></tr>
+    ${criarPlanoAcaoResultadoBeautyIa(resultado, produto).map((item, index) => `<tr><td>${index + 1}</td><td>${escaparHtmlBeautyIa(item)}</td></tr>`).join("")}
+  </table>
+  <p class="muted">Limite de uso: relatorio financeiro/operacional, sem diagnostico, prescricao ou decisao clinica automatica. Qualquer acao comercial exige aprovacao humana.</p>
 </body>
 </html>`;
 }

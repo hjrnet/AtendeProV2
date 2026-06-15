@@ -43,6 +43,7 @@ const pilaresBeautyIa = [
 const indicadores = [
   { rotulo: "Primeiro foco", valor: "Beauty IA", detalhe: "produto inicial mais vendavel" },
   { rotulo: "Promessa", valor: "Lucro real", detalhe: "por procedimento estetico" },
+  { rotulo: "Piloto", valor: "3 a 5", detalhe: "clientes Beauty acompanhados" },
   { rotulo: "IA", valor: "Segura", detalhe: "recomenda, explica e pede aprovacao" }
 ];
 
@@ -104,6 +105,13 @@ export function LandingPagePublica() {
               Calcular lucro agora
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
+            <Link
+              href="/contato"
+              className="inline-flex h-11 items-center justify-center gap-2 rounded-md border border-[#a8cbc4] bg-white px-5 text-sm font-semibold text-[#123c3a] shadow-sm transition hover:bg-[#f8fcfb] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0f766e]"
+            >
+              Entrar no piloto Beauty
+              <BadgeCheck className="h-4 w-4" aria-hidden="true" />
+            </Link>
           </div>
 
           <div className="mt-7 grid gap-3 lg:grid-cols-3">
@@ -157,10 +165,18 @@ export function LandingPagePublica() {
             <h2 className="mt-3 text-3xl font-semibold text-[#102524]">Comece pelo procedimento que mais vende.</h2>
             <p className="mt-3 max-w-2xl text-base leading-7 text-[#536b67]">
               A demo local ja mostra nucleo operacional, Beauty Pro, precificacao, estoque e recomendacoes financeiras seguras para avaliacao profissional.
+              O piloto R39 e assistido, com foco em validar valor antes de pagamento real e producao ampla.
             </p>
           </div>
           <Link
-            href="/login"
+            href="/contato"
+            className="inline-flex h-11 items-center justify-center gap-2 rounded-md border border-[#b9475d] bg-white px-5 text-sm font-semibold text-[#9f3d51] shadow-sm transition hover:bg-[#fff8f9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b9475d]"
+          >
+            Quero piloto Beauty
+            <BadgeCheck className="h-4 w-4" aria-hidden="true" />
+          </Link>
+          <Link
+            href="/login?redirectTo=%2Fapp%3Fsecao%3Dbeauty-lucro"
             className="inline-flex h-11 items-center justify-center gap-2 rounded-md bg-[#b9475d] px-5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#9f3d51] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b9475d]"
           >
             Ver demo Beauty IA
@@ -198,7 +214,7 @@ function HeroSection() {
               Calculadora
             </Link>
             <Link
-              href="/login"
+              href="/login?redirectTo=%2Fapp%3Fsecao%3Dbeauty-lucro"
               className="inline-flex h-10 items-center justify-center gap-2 rounded-md border border-[#a8cbc4] bg-white px-4 text-sm font-semibold text-[#123c3a] shadow-sm hover:bg-[#f8fcfb] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0f766e]"
             >
               Entrar
@@ -228,7 +244,7 @@ function HeroSection() {
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
               <Link
-                href="/login"
+              href="/login?redirectTo=%2Fapp%3Fsecao%3Dbeauty-lucro"
                 className="inline-flex h-12 items-center justify-center gap-2 rounded-md border border-[#a8cbc4] bg-white/95 px-5 text-sm font-semibold text-[#123c3a] shadow-sm transition hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0f766e]"
               >
                 Ver demo Beauty IA

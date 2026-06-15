@@ -2,7 +2,7 @@
 
 Data: 2026-06-15  
 Release oficial: R39  
-Status: EM_ANDAMENTO
+Status: CONCLUIDA
 
 ## Objetivo
 
@@ -47,16 +47,16 @@ O profissional de estetica compra clareza financeira antes de comprar automacao 
 | Task | Nome | Status |
 | --- | --- | --- |
 | TASK-R39-001 | Formalizar R39 e dividir backlog pos-R38 | CONCLUIDA |
-| TASK-R39-002 | Auditar jornada principal Beauty IA | PENDENTE |
-| TASK-R39-003 | Reforcar resultado de lucro real como momento de valor | PENDENTE |
-| TASK-R39-004 | Transformar relatorio em material vendavel | PENDENTE |
-| TASK-R39-005 | Ajustar Painel de Lucro Real pos-onboarding | PENDENTE |
-| TASK-R39-006 | Formalizar Copiloto de Lucro seguro | PENDENTE |
-| TASK-R39-007 | Blindar demo comercial Beauty IA | PENDENTE |
-| TASK-R39-008 | Ajustar landing e promessa comercial Beauty IA | PENDENTE |
-| TASK-R39-009 | Definir planos comerciais Beauty | PENDENTE |
-| TASK-R39-010 | Definir analytics de ativacao e uso | PENDENTE |
-| TASK-R39-011 | Criar checklist de piloto pago e fechar R39 | PENDENTE |
+| TASK-R39-002 | Auditar jornada principal Beauty IA | CONCLUIDA |
+| TASK-R39-003 | Reforcar resultado de lucro real como momento de valor | CONCLUIDA |
+| TASK-R39-004 | Transformar relatorio em material vendavel | CONCLUIDA |
+| TASK-R39-005 | Ajustar Painel de Lucro Real pos-onboarding | CONCLUIDA |
+| TASK-R39-006 | Formalizar Copiloto de Lucro seguro | CONCLUIDA |
+| TASK-R39-007 | Blindar demo comercial Beauty IA | CONCLUIDA |
+| TASK-R39-008 | Ajustar landing e promessa comercial Beauty IA | CONCLUIDA |
+| TASK-R39-009 | Definir planos comerciais Beauty | CONCLUIDA |
+| TASK-R39-010 | Definir analytics de ativacao e uso | CONCLUIDA |
+| TASK-R39-011 | Criar checklist de piloto pago e fechar R39 | CONCLUIDA |
 
 ## Criterios de aceite da release
 

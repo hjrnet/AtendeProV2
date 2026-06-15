@@ -335,6 +335,16 @@ type MargemProcedimentoBeauty = {
   alerta: boolean;
 };
 
+type AcaoPosOnboardingBeautyIa = {
+  titulo: string;
+  descricao: string;
+  metrica: string;
+  cta: string;
+  destinoId: string;
+  criticidade: "ALTA" | "MEDIA" | "BAIXA";
+  Icone: Icone;
+};
+
 const tiposProtocolo: Array<{ value: TipoProtocoloBeautyPro; label: string }> = [
   { value: "FACIAL", label: "Facial" },
   { value: "CORPORAL", label: "Corporal" },
@@ -626,6 +636,7 @@ function PainelLucroRealBeautyIa({
     : 0;
   const procedimentosEmRisco = simulacoes.filter((simulacao) => simulacao.alerta || simulacao.statusMargem !== "SAUDAVEL").length;
   const recomendacoes = gerarRecomendacoesLucroBeautyIa(simulacoes);
+  const acoesPosOnboarding = gerarAcoesPosOnboardingBeautyIa(simulacoes, integracoes);
 
   if (carregando) {
     return (
@@ -665,8 +676,14 @@ function PainelLucroRealBeautyIa({
         <ResumoFichaBeauty rotulo="Procedimentos em risco" valor={procedimentosEmRisco} destaque={procedimentosEmRisco > 0} />
       </div>
 
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        {acoesPosOnboarding.map((acao) => (
+          <CardAcaoPosOnboardingBeautyIa key={acao.titulo} acao={acao} />
+        ))}
+      </div>
+
       <div className="grid min-w-0 gap-4 xl:grid-cols-[minmax(0,1fr)_380px]">
-        <section className="rounded-lg border bg-white p-4 shadow-sm">
+        <section id="mapa-lucro-beauty" className="scroll-mt-6 rounded-lg border bg-white p-4 shadow-sm">
           <div className="flex flex-col gap-2 border-b pb-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <p className="text-sm font-semibold text-card-foreground">Mapa de lucro Beauty</p>
@@ -782,6 +799,46 @@ function EmptyStateLucroRealBeautyIa() {
         Calcular meu primeiro procedimento
       </button>
     </div>
+  );
+}
+
+function CardAcaoPosOnboardingBeautyIa({ acao }: { acao: AcaoPosOnboardingBeautyIa }) {
+  function navegar() {
+    document.getElementById(acao.destinoId)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  const Icon = acao.Icone;
+
+  return (
+    <article
+      className={cn(
+        "grid min-h-[190px] gap-3 rounded-lg border bg-white p-4 shadow-sm",
+        acao.criticidade === "ALTA"
+          ? "border-red-200 bg-red-50/45"
+          : acao.criticidade === "MEDIA"
+            ? "border-amber-200 bg-amber-50/45"
+            : "border-emerald-200 bg-emerald-50/35"
+      )}
+    >
+      <div className="flex items-start justify-between gap-3">
+        <span className="flex h-10 w-10 items-center justify-center rounded-md border bg-white text-rose-900">
+          <Icon className="h-5 w-5" />
+        </span>
+        <span className="rounded-md border bg-white px-2 py-1 text-xs font-semibold text-muted-foreground">{acao.metrica}</span>
+      </div>
+      <div className="min-w-0">
+        <p className="text-sm font-semibold text-card-foreground">{acao.titulo}</p>
+        <p className="mt-1 text-xs leading-5 text-muted-foreground">{acao.descricao}</p>
+      </div>
+      <button
+        type="button"
+        onClick={navegar}
+        className="mt-auto inline-flex h-9 w-fit items-center justify-center gap-2 rounded-md border bg-white px-3 text-xs font-semibold text-card-foreground transition hover:border-rose-200"
+      >
+        {acao.cta}
+        <ChevronRight className="h-4 w-4" />
+      </button>
+    </article>
   );
 }
 
@@ -3053,6 +3110,63 @@ function gerarRecomendacoesLucroBeautyIa(simulacoes: SimulacaoBeautyPro[]) {
       descricao: "Mesmo procedimentos saudaveis podem perder margem quando insumos, sala ou comissao mudam.",
       acao: "Reprocessar simulacoes antes de campanhas e reajustes de tabela.",
       prioridade: "BAIXA" as const
+    }
+  ];
+}
+
+function gerarAcoesPosOnboardingBeautyIa(
+  simulacoes: SimulacaoBeautyPro[],
+  integracoes: IntegracoesOperacionaisBeautyPro | undefined
+): AcaoPosOnboardingBeautyIa[] {
+  const procedimentosComPrejuizo = simulacoes.filter((simulacao) => simulacao.statusMargem === "PREJUIZO");
+  const procedimentosMargemBaixa = simulacoes.filter((simulacao) => simulacao.statusMargem === "MARGEM_BAIXA" || simulacao.statusMargem === "EQUILIBRIO");
+  const procedimentosSaudaveis = simulacoes.filter((simulacao) => simulacao.statusMargem === "SAUDAVEL");
+  const procedimentoMaisLucrativo = [...simulacoes].sort((a, b) => b.lucroEstimado - a.lucroEstimado)[0];
+  const servicosAtivos = integracoes?.servicos.filter((servico) => servico.ativo).length ?? 0;
+  const agendaProxima = integracoes?.agenda.length ?? 0;
+
+  return [
+    {
+      titulo: procedimentosComPrejuizo.length ? "Revisar prejuizo antes da proxima venda" : "Prejuizo sob controle",
+      descricao: procedimentosComPrejuizo.length
+        ? "Procedimentos com lucro negativo precisam de novo preco, ajuste de kit ou pausa comercial."
+        : "Nenhum procedimento da amostra esta negativo. Mantenha a revisao de custo antes de campanhas.",
+      metrica: `${procedimentosComPrejuizo.length} em prejuizo`,
+      cta: procedimentosComPrejuizo.length ? "Ver mapa" : "Acompanhar",
+      destinoId: "mapa-lucro-beauty",
+      criticidade: procedimentosComPrejuizo.length ? "ALTA" : "BAIXA",
+      Icone: AlertTriangle
+    },
+    {
+      titulo: procedimentosMargemBaixa.length ? "Aprovar reajuste de margem" : "Margem saudavel na amostra",
+      descricao: procedimentosMargemBaixa.length
+        ? "Use o preco recomendado para proteger a margem alvo sem depender de feeling."
+        : "A margem media esta defensavel; o proximo ganho tende a vir de pacote e recorrencia.",
+      metrica: `${procedimentosMargemBaixa.length} revisar`,
+      cta: "Comparar preco",
+      destinoId: "mapa-lucro-beauty",
+      criticidade: procedimentosMargemBaixa.length ? "MEDIA" : "BAIXA",
+      Icone: Gauge
+    },
+    {
+      titulo: "Conectar estoque e validade ao calculo",
+      descricao: "Produtos, descartaveis e validade devem entrar no kit antes de escalar procedimentos de maior volume.",
+      metrica: `${servicosAtivos} servicos`,
+      cta: "Ir ao wizard",
+      destinoId: "beauty-ia-wizard",
+      criticidade: "MEDIA",
+      Icone: PackageCheck
+    },
+    {
+      titulo: procedimentoMaisLucrativo ? "Transformar melhor margem em pacote" : "Escolher procedimento para pacote",
+      descricao: procedimentoMaisLucrativo
+        ? `${procedimentoMaisLucrativo.nomeProcedimento} e o melhor candidato atual para recorrencia, combo ou campanha.`
+        : "Depois do primeiro calculo, escolha o procedimento saudavel para criar pacote e retorno.",
+      metrica: `${procedimentosSaudaveis.length} saudaveis`,
+      cta: agendaProxima ? "Priorizar agenda" : "Criar base",
+      destinoId: simulacoes.length ? "mapa-lucro-beauty" : "beauty-ia-wizard",
+      criticidade: "BAIXA",
+      Icone: CalendarDays
     }
   ];
 }

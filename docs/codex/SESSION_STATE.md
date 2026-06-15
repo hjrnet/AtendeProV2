@@ -4,13 +4,13 @@
 AtendePro — SaaS profissional completo.
 
 ## Release atual
-R39 — Em andamento.
+R39 — Concluida.
 
 ## Última task concluída
-TASK-R39-001 — Formalizar R39 e dividir backlog pos-R38.
+TASK-R39-011 — Criar checklist de piloto pago e fechar R39.
 
 ## Próxima task recomendada
-TASK-R39-002 — Auditar jornada principal Beauty IA.
+A_DEFINIR — Formalizar proxima release antes de executar.
 
 ## Modo recomendado
 multiagente para arquitetura e fundamentos.
@@ -1005,3 +1005,16 @@ autopilot release para concluir tasks pendentes de uma release com limite contro
 - Horizonte candidato pos-R39 registrado como R40-R44, sem cadastro oficial ainda para evitar divergencia documental.
 - Ultima task concluida: TASK-R39-001.
 - Proxima task recomendada: TASK-R39-002.
+
+## Atualizacao R39 conclusao - 2026-06-15
+
+- Release R39 concluida em modo autopilot multiagente.
+- Jornada Beauty IA foi reforcada do login ate o painel de lucro real: demo Beauty explicita, deep link para `beauty-lucro` e shell abrindo Lucro Real por padrao para perfil Beauty em piloto.
+- Wizard Beauty IA passou a destacar decisao financeira, diferenca de preco, ganho potencial em 20 sessoes, plano de acao e limite de uso sem IA clinica.
+- Relatorio Beauty IA virou material executivo com resumo, detalhamento de kit, recomendacao e disclaimer financeiro/operacional.
+- Painel de Lucro Real ganhou cards acionaveis para prejuizo, margem, estoque/validade e pacote/recorrencia.
+- Landing e planos passaram a apresentar Beauty IA como piloto comercial controlado, com CTA para piloto e hipoteses Beauty IA Start, Pro e Clinic.
+- Documentos complementares criados para Copiloto de Lucro, planos comerciais, analytics de ativacao e checklist de piloto pago.
+- Ultima task concluida: TASK-R39-011.
+- Proxima release recomendada: A_DEFINIR.
+- Proxima task recomendada: A_DEFINIR.

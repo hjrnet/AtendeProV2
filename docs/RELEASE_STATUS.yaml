@@ -1,8 +1,8 @@
 ﻿project: AtendePro
 strategy: professional_complete
 current_release: R39
-last_completed_task: TASK-R39-001
-next_task: TASK-R39-002
+last_completed_task: TASK-R39-011
+next_task: A_DEFINIR
 releases:
   R0:
     name: "R0 — Fundação técnica profissional"
@@ -373,16 +373,16 @@ releases:
       TASK-R38-008: CONCLUIDA
   R39:
     name: "R39 — Homologacao Comercial Beauty IA"
-    status: EM_ANDAMENTO
+    status: CONCLUIDA
     tasks:
       TASK-R39-001: CONCLUIDA
-      TASK-R39-002: PENDENTE
-      TASK-R39-003: PENDENTE
-      TASK-R39-004: PENDENTE
-      TASK-R39-005: PENDENTE
-      TASK-R39-006: PENDENTE
-      TASK-R39-007: PENDENTE
-      TASK-R39-008: PENDENTE
-      TASK-R39-009: PENDENTE
-      TASK-R39-010: PENDENTE
-      TASK-R39-011: PENDENTE
+      TASK-R39-002: CONCLUIDA
+      TASK-R39-003: CONCLUIDA
+      TASK-R39-004: CONCLUIDA
+      TASK-R39-005: CONCLUIDA
+      TASK-R39-006: CONCLUIDA
+      TASK-R39-007: CONCLUIDA
+      TASK-R39-008: CONCLUIDA
+      TASK-R39-009: CONCLUIDA
+      TASK-R39-010: CONCLUIDA
+      TASK-R39-011: CONCLUIDA

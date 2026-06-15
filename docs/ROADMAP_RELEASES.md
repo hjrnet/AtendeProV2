@@ -532,7 +532,7 @@ Tasks:
 
 ## R39 — Homologacao Comercial Beauty IA
 
-Status: EM_ANDAMENTO em 2026-06-15.
+Status: CONCLUIDA em 2026-06-15.
 
 Objetivo: transformar o fluxo entregue na R38 em uma experiencia comercialmente defensavel para demonstracao, validacao e piloto assistido.
 
@@ -552,16 +552,16 @@ Entregas planejadas:
 Tasks:
 
 - TASK-R39-001: Formalizar R39 e dividir backlog pos-R38 — CONCLUIDA.
-- TASK-R39-002: Auditar jornada principal Beauty IA — PENDENTE.
-- TASK-R39-003: Reforcar resultado de lucro real como momento de valor — PENDENTE.
-- TASK-R39-004: Transformar relatorio em material vendavel — PENDENTE.
-- TASK-R39-005: Ajustar Painel de Lucro Real pos-onboarding — PENDENTE.
-- TASK-R39-006: Formalizar Copiloto de Lucro seguro — PENDENTE.
-- TASK-R39-007: Blindar demo comercial Beauty IA — PENDENTE.
-- TASK-R39-008: Ajustar landing e promessa comercial Beauty IA — PENDENTE.
-- TASK-R39-009: Definir planos comerciais Beauty — PENDENTE.
-- TASK-R39-010: Definir analytics de ativacao e uso — PENDENTE.
-- TASK-R39-011: Criar checklist de piloto pago e fechar R39 — PENDENTE.
+- TASK-R39-002: Auditar jornada principal Beauty IA — CONCLUIDA.
+- TASK-R39-003: Reforcar resultado de lucro real como momento de valor — CONCLUIDA.
+- TASK-R39-004: Transformar relatorio em material vendavel — CONCLUIDA.
+- TASK-R39-005: Ajustar Painel de Lucro Real pos-onboarding — CONCLUIDA.
+- TASK-R39-006: Formalizar Copiloto de Lucro seguro — CONCLUIDA.
+- TASK-R39-007: Blindar demo comercial Beauty IA — CONCLUIDA.
+- TASK-R39-008: Ajustar landing e promessa comercial Beauty IA — CONCLUIDA.
+- TASK-R39-009: Definir planos comerciais Beauty — CONCLUIDA.
+- TASK-R39-010: Definir analytics de ativacao e uso — CONCLUIDA.
+- TASK-R39-011: Criar checklist de piloto pago e fechar R39 — CONCLUIDA.
 
 ## Roadmap futuro candidato Beauty IA pos-R39
 

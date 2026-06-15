@@ -27,7 +27,7 @@ export function PaginaPlanosPublica() {
             </div>
             <div className="mt-4 rounded-lg border border-[#d5e5e0] bg-[#123c3a] p-4 text-white">
               <p className="text-sm text-[#b9ded6]">Comparação ativa</p>
-              <p className="mt-2 text-3xl font-semibold">10 planos</p>
+              <p className="mt-2 text-3xl font-semibold">{planosPublicos.length} planos</p>
               <p className="mt-2 text-xs text-[#cce8e1]">Entrada acessível, verticais Pro e operação para equipes.</p>
             </div>
           </div>
@@ -52,7 +52,7 @@ export function PaginaPlanosPublica() {
           <div className="max-w-3xl py-12 lg:min-h-[62svh] lg:py-20">
             <p className="inline-flex items-center gap-2 rounded-full border border-[#b9d8d1] bg-white/80 px-3 py-1 text-sm font-semibold text-[#0f766e] shadow-sm">
               <Sparkles className="h-4 w-4" aria-hidden="true" />
-              Trial de 30 dias nos planos comerciais
+              Beauty IA em piloto comercial controlado
             </p>
             <h1 className="mt-6 text-5xl font-semibold leading-[1.02] text-[#102524] sm:text-6xl lg:text-7xl">
               Planos AtendePro

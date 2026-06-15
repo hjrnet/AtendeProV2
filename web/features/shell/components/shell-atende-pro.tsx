@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import {
   Apple,
@@ -354,6 +354,7 @@ const secoesBeautyIaPilot: SecaoPrincipalConfig[] = [
 
 export function ShellAtendePro({ sessao }: ShellAtendeProProps) {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const workspaceProfissional = resolverWorkspacePorPerfil(sessao.usuario);
   const secoesDisponiveis = useMemo(() => {
     if (workspaceProfissional?.tipo === "NUTRI_PRO") {
@@ -365,7 +366,11 @@ export function ShellAtendePro({ sessao }: ShellAtendeProProps) {
     return secoesPrincipais;
   }, [workspaceProfissional?.tipo]);
 
-  const [secaoAtiva, definirSecaoAtiva] = useState<SecaoPrincipal>(() => secoesDisponiveis[0].id);
+  const secaoInicial = useMemo(
+    () => resolverSecaoInicial(secoesDisponiveis, searchParams.get("secao"), workspaceProfissional?.tipo),
+    [searchParams, secoesDisponiveis, workspaceProfissional?.tipo]
+  );
+  const [secaoAtiva, definirSecaoAtiva] = useState<SecaoPrincipal>(() => secaoInicial);
   const [empresaSelecionadaId, setEmpresaSelecionadaId] = useState(sessao.usuario.empresaId ?? "");
 
   const perfilPrincipal = useMemo(() => normalizarPerfil(sessao.usuario.perfis.at(0)), [sessao]);
@@ -385,9 +390,16 @@ export function ShellAtendePro({ sessao }: ShellAtendeProProps) {
 
   useEffect(() => {
     if (!secoesDisponiveis.some((secao) => secao.id === secaoAtiva)) {
-      definirSecaoAtiva(secoesDisponiveis[0].id);
+      definirSecaoAtiva(secaoInicial);
     }
-  }, [secaoAtiva, secoesDisponiveis]);
+  }, [secaoAtiva, secaoInicial, secoesDisponiveis]);
+
+  useEffect(() => {
+    const secaoQuery = searchParams.get("secao");
+    if (secaoQuery && secoesDisponiveis.some((secao) => secao.id === secaoQuery) && secaoQuery !== secaoAtiva) {
+      definirSecaoAtiva(secaoQuery as SecaoPrincipal);
+    }
+  }, [searchParams, secaoAtiva, secoesDisponiveis]);
 
   const empresaAtivaId = sessao.usuario.empresaId ?? empresaSelecionadaId;
   const empresas = empresasQuery.data?.itens ?? [];
@@ -438,6 +450,28 @@ export function ShellAtendePro({ sessao }: ShellAtendeProProps) {
       <NavegacaoMobile secoes={secoesDisponiveis} secaoAtiva={secaoAtiva} definirSecaoAtiva={definirSecaoAtiva} />
     </main>
   );
+}
+
+function resolverSecaoInicial(
+  secoesDisponiveis: SecaoPrincipalConfig[],
+  secaoQuery: string | null,
+  tipoWorkspace: string | undefined
+): SecaoPrincipal {
+  const secaoPorQuery = secoesDisponiveis.find((secao) => secao.id === secaoQuery);
+
+  if (secaoPorQuery) {
+    return secaoPorQuery.id;
+  }
+
+  if (tipoWorkspace === "BEAUTY_PRO" && featureFlagsAtendePro.beautyIaPilot) {
+    const lucroReal = secoesDisponiveis.find((secao) => secao.id === "beauty-lucro");
+
+    if (lucroReal) {
+      return lucroReal.id;
+    }
+  }
+
+  return secoesDisponiveis[0].id;
 }
 
 function normalizarPerfil(perfil?: string) {
