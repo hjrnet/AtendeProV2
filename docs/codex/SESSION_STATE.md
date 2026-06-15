@@ -1018,3 +1018,12 @@ autopilot release para concluir tasks pendentes de uma release com limite contro
 - Ultima task concluida: TASK-R39-011.
 - Proxima release recomendada: A_DEFINIR.
 - Proxima task recomendada: A_DEFINIR.
+
+## Atualizacao Design Pre-R40 - 2026-06-15
+
+- TASK-DESIGN-001 concluida.
+- Rota `/design-directions` criada para comparar Clinico Premium, Beauty IA Comercial e SaaS Executivo.
+- A rota inclui previews de landing, planos, login e app, com alternancia de direcao, alternancia de preview e marcacao local de escolha.
+- A task nao alterou o design oficial das telas principais e nao iniciou R40.
+- Validacao confirmou `corepack pnpm typecheck`, `corepack pnpm lint`, `corepack pnpm build`, auditoria documental strict e Browser mobile/desktop sem overflow horizontal.
+- Proxima decisao esperada: escolher a direcao visual oficial ou aprovar a recomendacao hibrida.

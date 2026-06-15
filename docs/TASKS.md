@@ -420,3 +420,9 @@ Cada TASK é uma AI Work Order oficial. O agente só pode executar tasks listada
 | TASK-R39-009 | Definir planos comerciais Beauty | Documentar Beauty Start, Beauty Pro e Beauty Clinic como hipoteses comerciais para piloto, sem travar preco final. | CONCLUIDA |
 | TASK-R39-010 | Definir analytics de ativacao e uso | Planejar eventos e metricas de ativacao, valor percebido, retencao inicial, conversao e metrica norte. | CONCLUIDA |
 | TASK-R39-011 | Criar checklist de piloto pago e fechar R39 | Consolidar criterios para 3 a 5 pilotos Beauty, perguntas de validacao, riscos e fechamento documental da release. | CONCLUIDA |
+
+## Design Pre-R40
+
+| Task | Nome | Descricao | Status |
+| --- | --- | --- | --- |
+| TASK-DESIGN-001 | Direcao visual oficial AtendePro | Criar rota navegavel com tres direcoes visuais para escolher a identidade oficial antes da R40. | CONCLUIDA |
