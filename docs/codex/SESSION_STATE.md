@@ -4,13 +4,13 @@
 AtendePro — SaaS profissional completo.
 
 ## Release atual
-R38 — Concluida.
+R39 — Em andamento.
 
 ## Última task concluída
-TASK-R38-008 — Avaliar importacao CSV simples.
+TASK-R39-001 — Formalizar R39 e dividir backlog pos-R38.
 
 ## Próxima task recomendada
-A_DEFINIR — Formalizar proxima release antes de executar.
+TASK-R39-002 — Auditar jornada principal Beauty IA.
 
 ## Modo recomendado
 multiagente para arquitetura e fundamentos.
@@ -985,3 +985,23 @@ autopilot release para concluir tasks pendentes de uma release com limite contro
 - CSV preenche procedimento, produto e kit no Wizard Beauty IA sem persistir dados automaticamente.
 - R38 marcada como concluida em `docs/RELEASE_STATUS.yaml`, `docs/TASKS.md`, `docs/releases/R38.md` e `docs/ROADMAP_RELEASES.md`.
 - Proxima release permanece A_DEFINIR ate formalizacao oficial para evitar divergencia documental.
+
+## Atualizacao R39 planejamento - 2026-06-15
+
+- Release R39 iniciada em modo governanca a partir do anexo pos-R38 `ATENDEPRO_POS_R38_AJUSTES_PRODUCAO_VENDA_BEAUTY_IA.md`.
+- Objetivo: homologar comercialmente o Beauty IA antes de producao controlada e piloto pago.
+- TASK-R39-001 concluida para cadastrar R39, dividir backlog pos-R38 e atualizar roadmap oficial.
+- Backlog oficial da R39 definido:
+  - TASK-R39-002: Auditar jornada principal Beauty IA.
+  - TASK-R39-003: Reforcar resultado de lucro real como momento de valor.
+  - TASK-R39-004: Transformar relatorio em material vendavel.
+  - TASK-R39-005: Ajustar Painel de Lucro Real pos-onboarding.
+  - TASK-R39-006: Formalizar Copiloto de Lucro seguro.
+  - TASK-R39-007: Blindar demo comercial Beauty IA.
+  - TASK-R39-008: Ajustar landing e promessa comercial Beauty IA.
+  - TASK-R39-009: Definir planos comerciais Beauty.
+  - TASK-R39-010: Definir analytics de ativacao e uso.
+  - TASK-R39-011: Criar checklist de piloto pago e fechar R39.
+- Horizonte candidato pos-R39 registrado como R40-R44, sem cadastro oficial ainda para evitar divergencia documental.
+- Ultima task concluida: TASK-R39-001.
+- Proxima task recomendada: TASK-R39-002.

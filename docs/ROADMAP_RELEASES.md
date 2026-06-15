@@ -530,13 +530,46 @@ Tasks:
 - TASK-R38-007: Empty states acionaveis do Lucro Real — CONCLUIDA.
 - TASK-R38-008: Avaliar importacao CSV simples — CONCLUIDA.
 
-## Roadmap futuro planejado Beauty IA
+## R39 — Homologacao Comercial Beauty IA
 
-Estas etapas sao candidatas futuras derivadas da direcao estrategica Beauty IA. Elas ainda nao estao cadastradas em `docs/RELEASE_STATUS.yaml`; antes de qualquer execucao, a release correspondente deve ser formalizada em governanca para evitar divergencia documental.
+Status: EM_ANDAMENTO em 2026-06-15.
 
-### R39 candidata — Producao, LGPD e seguranca
+Objetivo: transformar o fluxo entregue na R38 em uma experiencia comercialmente defensavel para demonstracao, validacao e piloto assistido.
 
-Objetivo: preparar piloto real com dados reais.
+Entregas planejadas:
+
+- Auditar a jornada principal Beauty IA de login ate relatorio.
+- Reforcar resultado de lucro real como momento de valor.
+- Transformar relatorio em material vendavel.
+- Ajustar Painel de Lucro Real pos-onboarding.
+- Formalizar Copiloto de Lucro seguro, financeiro e operacional.
+- Blindar demo comercial Beauty IA.
+- Ajustar landing e promessa comercial Beauty IA.
+- Definir planos comerciais Beauty como hipoteses de piloto.
+- Definir analytics de ativacao e uso.
+- Criar checklist de piloto pago e fechar R39.
+
+Tasks:
+
+- TASK-R39-001: Formalizar R39 e dividir backlog pos-R38 — CONCLUIDA.
+- TASK-R39-002: Auditar jornada principal Beauty IA — PENDENTE.
+- TASK-R39-003: Reforcar resultado de lucro real como momento de valor — PENDENTE.
+- TASK-R39-004: Transformar relatorio em material vendavel — PENDENTE.
+- TASK-R39-005: Ajustar Painel de Lucro Real pos-onboarding — PENDENTE.
+- TASK-R39-006: Formalizar Copiloto de Lucro seguro — PENDENTE.
+- TASK-R39-007: Blindar demo comercial Beauty IA — PENDENTE.
+- TASK-R39-008: Ajustar landing e promessa comercial Beauty IA — PENDENTE.
+- TASK-R39-009: Definir planos comerciais Beauty — PENDENTE.
+- TASK-R39-010: Definir analytics de ativacao e uso — PENDENTE.
+- TASK-R39-011: Criar checklist de piloto pago e fechar R39 — PENDENTE.
+
+## Roadmap futuro candidato Beauty IA pos-R39
+
+Estas etapas sao candidatas futuras derivadas do anexo pos-R38. Elas ainda nao estao cadastradas em `docs/RELEASE_STATUS.yaml`; antes de qualquer execucao, a release correspondente deve ser formalizada em governanca para evitar divergencia documental.
+
+### R40 candidata — Producao Controlada, LGPD e Seguranca
+
+Objetivo: permitir uso com dados reais em piloto controlado.
 
 Escopo planejado:
 
@@ -549,7 +582,21 @@ Escopo planejado:
 - separacao rigida de dados demo e producao;
 - politica de IA com minimizacao de dados sensiveis.
 
-### R40 candidata — Pagamento real e operacao SaaS
+### R41 candidata — Piloto Pago Beauty
+
+Objetivo: 3 a 5 clientes reais usando Beauty IA com acompanhamento proximo.
+
+Escopo planejado:
+
+- onboarding assistido;
+- metricas de ativacao;
+- funil calculadora -> demo -> piloto -> pago;
+- relatorio de ROI;
+- feedback semanal;
+- ajustes criticos de UX;
+- estudo de caso ou depoimento se houver resultado.
+
+### R42 candidata — Pagamento Real e Comercializacao Self-Service
 
 Objetivo: sair do sandbox para venda controlada.
 
@@ -564,37 +611,20 @@ Escopo planejado:
 - extrato por empresa;
 - logs financeiros e auditoria.
 
-### R41 candidata — Copiloto de Lucro IA real
+### R43 candidata — Retencao, Comunicacao e Pos-venda Beauty
 
-Objetivo: ativar IA com seguranca e valor financeiro, sem IA clinica.
-
-Escopo planejado:
-
-- backend de insights deterministicos;
-- DTO de entrada/saida do Copiloto;
-- integracao LLM apenas para explicacao/recomendacao;
-- prompts versionados;
-- logs de geracao;
-- avaliacao de output;
-- feedback util/nao util;
-- botao `aprovar acao`;
-- bloqueio explicito de diagnostico, prescricao, analise clinica ou decisao automatica.
-
-### R42 candidata — Piloto pago e metricas reais
-
-Objetivo: 3 a 5 clientes reais usando Beauty IA.
+Objetivo: aumentar recorrencia e valor percebido depois do primeiro calculo de lucro.
 
 Escopo planejado:
 
-- onboarding assistido;
-- metricas de ativacao;
-- funil calculadora -> demo -> piloto -> pago;
-- relatorio de ROI;
-- feedback semanal;
-- ajustes criticos de UX;
-- estudo de caso ou depoimento se houver resultado.
+- retorno recomendado;
+- reativacao de clientes sem procedimento recente;
+- comunicacao WhatsApp-ready;
+- renovacao de pacotes;
+- alertas de estoque, validade e margem por procedimento;
+- oportunidades comerciais baseadas em agenda, pacotes e consumo.
 
-### R43+ candidata — Nutri IA depois
+### R44 candidata — Nutri como segunda vertical comercial
 
 Objetivo: retomar Nutri somente depois de Beauty IA validar valor real.
 
