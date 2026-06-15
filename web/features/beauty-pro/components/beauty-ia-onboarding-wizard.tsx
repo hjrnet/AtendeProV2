@@ -41,6 +41,14 @@ type FormularioProdutoBeautyIa = {
   validade: string;
 };
 
+type FormularioKitBeautyIa = {
+  consumoProdutoPrincipal: string;
+  descartavelNome: string;
+  descartavelCustoUnitario: string;
+  descartavelConsumo: string;
+  taxaPerdaPercentual: string;
+};
+
 const etapasWizardBeautyIa: EtapaWizardBeautyIaConfig[] = [
   {
     id: "negocio",
@@ -86,9 +94,11 @@ export function BeautyIaOnboardingWizard({ simulacoes }: { simulacoes: Simulacao
     criarFormularioProcedimentoInicial(simulacaoBase)
   );
   const [formularioProduto, setFormularioProduto] = useState<FormularioProdutoBeautyIa>(() => criarFormularioProdutoInicial(simulacaoBase));
+  const [formularioKit, setFormularioKit] = useState<FormularioKitBeautyIa>(() => criarFormularioKitInicial());
   const progresso = Math.round(((indiceEtapaAtiva + 1) / etapasWizardBeautyIa.length) * 100);
   const procedimentoValido = validarFormularioProcedimentoBeautyIa(formularioProcedimento);
   const produtoValido = validarFormularioProdutoBeautyIa(formularioProduto);
+  const kitValido = validarFormularioKitBeautyIa(formularioKit);
 
   useEffect(() => {
     if (!procedimentoEditadoManualmente && simulacaoBase) {
@@ -101,6 +111,9 @@ export function BeautyIaOnboardingWizard({ simulacoes }: { simulacoes: Simulacao
       return;
     }
     if (etapaAtiva.id === "produto" && !produtoValido) {
+      return;
+    }
+    if (etapaAtiva.id === "kit" && !kitValido) {
       return;
     }
     setIndiceEtapaAtiva((atual) => Math.min(atual + 1, etapasWizardBeautyIa.length - 1));
@@ -178,14 +191,17 @@ export function BeautyIaOnboardingWizard({ simulacoes }: { simulacoes: Simulacao
               etapa={etapaAtiva.id}
               formularioProcedimento={formularioProcedimento}
               formularioProduto={formularioProduto}
+              formularioKit={formularioKit}
               procedimentoValido={procedimentoValido}
               produtoValido={produtoValido}
+              kitValido={kitValido}
               simulacaoBase={simulacaoBase}
               onAtualizarProcedimento={(campo, valor) => {
                 setProcedimentoEditadoManualmente(true);
                 setFormularioProcedimento((atual) => ({ ...atual, [campo]: valor }));
               }}
               onAtualizarProduto={(campo, valor) => setFormularioProduto((atual) => ({ ...atual, [campo]: valor }))}
+              onAtualizarKit={(campo, valor) => setFormularioKit((atual) => ({ ...atual, [campo]: valor }))}
             />
           </div>
 
@@ -205,7 +221,8 @@ export function BeautyIaOnboardingWizard({ simulacoes }: { simulacoes: Simulacao
               disabled={
                 indiceEtapaAtiva === etapasWizardBeautyIa.length - 1 ||
                 (etapaAtiva.id === "procedimento" && !procedimentoValido) ||
-                (etapaAtiva.id === "produto" && !produtoValido)
+                (etapaAtiva.id === "produto" && !produtoValido) ||
+                (etapaAtiva.id === "kit" && !kitValido)
               }
               className="inline-flex h-10 items-center justify-center gap-2 rounded-md bg-rose-900 px-4 text-sm font-semibold text-white transition hover:bg-rose-950 disabled:cursor-not-allowed disabled:opacity-50"
             >
@@ -223,19 +240,25 @@ function ConteudoEtapaWizardBeautyIa({
   etapa,
   formularioProcedimento,
   formularioProduto,
+  formularioKit,
   procedimentoValido,
   produtoValido,
+  kitValido,
   onAtualizarProcedimento,
   onAtualizarProduto,
+  onAtualizarKit,
   simulacaoBase
 }: {
   etapa: EtapaWizardBeautyIa;
   formularioProcedimento: FormularioProcedimentoBeautyIa;
   formularioProduto: FormularioProdutoBeautyIa;
+  formularioKit: FormularioKitBeautyIa;
   procedimentoValido: boolean;
   produtoValido: boolean;
+  kitValido: boolean;
   onAtualizarProcedimento: (campo: keyof FormularioProcedimentoBeautyIa, valor: string) => void;
   onAtualizarProduto: (campo: keyof FormularioProdutoBeautyIa, valor: string) => void;
+  onAtualizarKit: (campo: keyof FormularioKitBeautyIa, valor: string) => void;
   simulacaoBase: SimulacaoBeautyPro | null;
 }) {
   if (etapa === "negocio") {
@@ -287,11 +310,14 @@ function ConteudoEtapaWizardBeautyIa({
       <div className="grid gap-3">
         <p className="text-sm font-semibold text-card-foreground">Kit simplificado por procedimento</p>
         <p className="text-sm leading-6 text-muted-foreground">
-          A etapa de kit vai reunir produtos e descartaveis usados por sessao para calcular custo real antes da recomendacao de preco.
+          Vincule o produto principal ao procedimento e some um descartavel por sessao para chegar ao custo real antes da recomendacao de preco.
         </p>
-        <div className="rounded-md border bg-background p-3 text-sm leading-6 text-muted-foreground">
-          Preparado para receber composicao e consumo por sessao na TASK-R38-005.
-        </div>
+        <FormularioKitWizardBeautyIa
+          formulario={formularioKit}
+          produto={formularioProduto}
+          valido={kitValido}
+          onAtualizar={onAtualizarKit}
+        />
       </div>
     );
   }
@@ -509,6 +535,97 @@ function FormularioProdutoWizardBeautyIa({
   );
 }
 
+function FormularioKitWizardBeautyIa({
+  formulario,
+  produto,
+  valido,
+  onAtualizar
+}: {
+  formulario: FormularioKitBeautyIa;
+  produto: FormularioProdutoBeautyIa;
+  valido: boolean;
+  onAtualizar: (campo: keyof FormularioKitBeautyIa, valor: string) => void;
+}) {
+  const custoKit = calcularCustoKitBeautyIa(produto, formulario);
+
+  return (
+    <div className="grid gap-4">
+      <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-5">
+        <CampoFormularioWizardBeautyIa label={`Consumo de ${produto.nome || "produto"}`}>
+          <input
+            type="number"
+            min="0"
+            step="0.001"
+            value={formulario.consumoProdutoPrincipal}
+            onChange={(event) => onAtualizar("consumoProdutoPrincipal", event.target.value)}
+            className="h-10 rounded-md border bg-background px-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-ring"
+            placeholder="1"
+          />
+        </CampoFormularioWizardBeautyIa>
+
+        <CampoFormularioWizardBeautyIa label="Descartavel" className="xl:col-span-2">
+          <input
+            value={formulario.descartavelNome}
+            onChange={(event) => onAtualizar("descartavelNome", event.target.value)}
+            className="h-10 rounded-md border bg-background px-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-ring"
+            placeholder="Ex.: luva, algodao, espatula"
+          />
+        </CampoFormularioWizardBeautyIa>
+
+        <CampoFormularioWizardBeautyIa label="Custo descartavel">
+          <input
+            type="number"
+            min="0"
+            step="0.01"
+            value={formulario.descartavelCustoUnitario}
+            onChange={(event) => onAtualizar("descartavelCustoUnitario", event.target.value)}
+            className="h-10 rounded-md border bg-background px-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-ring"
+            placeholder="6"
+          />
+        </CampoFormularioWizardBeautyIa>
+
+        <CampoFormularioWizardBeautyIa label="Consumo descartavel">
+          <input
+            type="number"
+            min="0"
+            step="0.001"
+            value={formulario.descartavelConsumo}
+            onChange={(event) => onAtualizar("descartavelConsumo", event.target.value)}
+            className="h-10 rounded-md border bg-background px-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-ring"
+            placeholder="1"
+          />
+        </CampoFormularioWizardBeautyIa>
+
+        <CampoFormularioWizardBeautyIa label="Perda operacional">
+          <input
+            type="number"
+            min="0"
+            max="50"
+            step="1"
+            value={formulario.taxaPerdaPercentual}
+            onChange={(event) => onAtualizar("taxaPerdaPercentual", event.target.value)}
+            className="h-10 rounded-md border bg-background px-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-ring"
+            placeholder="5"
+          />
+        </CampoFormularioWizardBeautyIa>
+      </div>
+
+      {!valido ? (
+        <div className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm leading-6 text-amber-900">
+          Informe consumo do produto, descartavel, custo, consumo e perda operacional entre 0% e 50%.
+        </div>
+      ) : null}
+
+      <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
+        <ResumoWizardBeautyIa rotulo="Produto por sessao" valor={formatarMoedaWizardBeautyIa(custoKit.custoProdutoPrincipal)} />
+        <ResumoWizardBeautyIa rotulo="Descartavel" valor={formatarMoedaWizardBeautyIa(custoKit.custoDescartavel)} />
+        <ResumoWizardBeautyIa rotulo="Perda" valor={formatarMoedaWizardBeautyIa(custoKit.custoPerda)} />
+        <ResumoWizardBeautyIa rotulo="Custo real sessao" valor={formatarMoedaWizardBeautyIa(custoKit.custoRealSessao)} destaque={custoKit.custoRealSessao <= 0} />
+      </div>
+    </div>
+  );
+}
+
 function ProcedimentoBaseWizardBeautyIa({
   formulario,
   simulacaoBase,
@@ -597,6 +714,16 @@ function criarFormularioProdutoInicial(simulacaoBase: SimulacaoBeautyPro | null)
   };
 }
 
+function criarFormularioKitInicial(): FormularioKitBeautyIa {
+  return {
+    consumoProdutoPrincipal: "1",
+    descartavelNome: "Kit descartavel",
+    descartavelCustoUnitario: "6",
+    descartavelConsumo: "1",
+    taxaPerdaPercentual: "5"
+  };
+}
+
 function validarFormularioProcedimentoBeautyIa(formulario: FormularioProcedimentoBeautyIa) {
   const margem = numeroWizardBeautyIa(formulario.margemAlvoPercentual);
   return (
@@ -616,6 +743,31 @@ function validarFormularioProdutoBeautyIa(formulario: FormularioProdutoBeautyIa)
     numeroWizardBeautyIa(formulario.quantidadeAtual) >= 0 &&
     numeroWizardBeautyIa(formulario.estoqueMinimo) >= 0
   );
+}
+
+function validarFormularioKitBeautyIa(formulario: FormularioKitBeautyIa) {
+  const taxaPerda = numeroWizardBeautyIa(formulario.taxaPerdaPercentual);
+  return (
+    numeroWizardBeautyIa(formulario.consumoProdutoPrincipal) > 0 &&
+    formulario.descartavelNome.trim().length >= 2 &&
+    numeroWizardBeautyIa(formulario.descartavelCustoUnitario) >= 0 &&
+    numeroWizardBeautyIa(formulario.descartavelConsumo) >= 0 &&
+    taxaPerda >= 0 &&
+    taxaPerda <= 50
+  );
+}
+
+function calcularCustoKitBeautyIa(produto: FormularioProdutoBeautyIa, kit: FormularioKitBeautyIa) {
+  const custoProdutoPrincipal = numeroWizardBeautyIa(produto.custoUnitario) * numeroWizardBeautyIa(kit.consumoProdutoPrincipal);
+  const custoDescartavel = numeroWizardBeautyIa(kit.descartavelCustoUnitario) * numeroWizardBeautyIa(kit.descartavelConsumo);
+  const subtotal = custoProdutoPrincipal + custoDescartavel;
+  const custoPerda = subtotal * (numeroWizardBeautyIa(kit.taxaPerdaPercentual) / 100);
+  return {
+    custoProdutoPrincipal,
+    custoDescartavel,
+    custoPerda,
+    custoRealSessao: subtotal + custoPerda
+  };
 }
 
 function numeroWizardBeautyIa(valor: string) {

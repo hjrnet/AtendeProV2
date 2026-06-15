@@ -525,7 +525,7 @@ Tasks:
 - TASK-R38-002: Criar Wizard Beauty IA — CONCLUIDA.
 - TASK-R38-003: Cadastro rapido de procedimento — CONCLUIDA.
 - TASK-R38-004: Cadastro rapido de produto e custo — CONCLUIDA.
-- TASK-R38-005: Kit simplificado por procedimento — PENDENTE.
+- TASK-R38-005: Kit simplificado por procedimento — CONCLUIDA.
 - TASK-R38-006: Resultado de lucro real e relatorio — PENDENTE.
 - TASK-R38-007: Empty states acionaveis do Lucro Real — PENDENTE.
 - TASK-R38-008: Avaliar importacao CSV simples — PENDENTE.

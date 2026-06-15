@@ -7,10 +7,10 @@ AtendePro — SaaS profissional completo.
 R38 — Em andamento.
 
 ## Última task concluída
-TASK-R38-004 — Cadastro rapido de produto e custo.
+TASK-R38-005 — Kit simplificado por procedimento.
 
 ## Próxima task recomendada
-TASK-R38-005 — Kit simplificado por procedimento.
+TASK-R38-006 — Resultado de lucro real e relatorio.
 
 ## Modo recomendado
 multiagente para arquitetura e fundamentos.
@@ -958,3 +958,10 @@ autopilot release para concluir tasks pendentes de uma release com limite contro
 - Campos entregues: produto, unidade, custo unitario, quantidade, estoque minimo e validade opcional.
 - A etapa mostra custo parado, alerta de estoque minimo e alerta de validade em ate 30 dias.
 - A proxima task recomendada e TASK-R38-005 para montar kit simplificado por procedimento.
+
+## Atualizacao R38 kit - 2026-06-15
+
+- TASK-R38-005 concluida com kit simplificado por procedimento dentro do Wizard Beauty IA.
+- O kit soma consumo do produto principal, descartavel e perda operacional.
+- A etapa calcula custo real por sessao de forma visual.
+- A proxima task recomendada e TASK-R38-006 para resultado financeiro e relatorio.
