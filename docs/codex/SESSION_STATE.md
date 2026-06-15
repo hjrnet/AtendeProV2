@@ -4,13 +4,13 @@
 AtendePro — SaaS profissional completo.
 
 ## Release atual
-R38 — Em andamento.
+R38 — Concluida.
 
 ## Última task concluída
-TASK-R38-007 — Empty states acionaveis do Lucro Real.
+TASK-R38-008 — Avaliar importacao CSV simples.
 
 ## Próxima task recomendada
-TASK-R38-008 — Avaliar importacao CSV simples.
+A_DEFINIR — Formalizar proxima release antes de executar.
 
 ## Modo recomendado
 multiagente para arquitetura e fundamentos.
@@ -970,7 +970,7 @@ autopilot release para concluir tasks pendentes de uma release com limite contro
 
 - TASK-R38-006 concluida com resultado de lucro real no Wizard Beauty IA.
 - Resultado exibe custo real, preco minimo, preco recomendado, lucro atual, lucro recomendado, margem atual e margem alvo.
-- CTA `Relatorio/PDF` abre relatorio imprimivel em nova aba a partir do rascunho local.
+- CTA `Relatorio/PDF` exibe pre-visualizacao imprimivel dentro do wizard a partir do rascunho local.
 - A proxima task recomendada e TASK-R38-007 para empty states acionaveis.
 
 ## Atualizacao R38 empty states - 2026-06-15
@@ -978,3 +978,10 @@ autopilot release para concluir tasks pendentes de uma release com limite contro
 - TASK-R38-007 concluida com empty state acionavel no Mapa de Lucro Beauty.
 - O CTA `Calcular meu primeiro procedimento` leva o usuario diretamente ao Wizard Beauty IA.
 - A proxima task recomendada e TASK-R38-008 para avaliar importacao CSV simples.
+
+## Atualizacao R38 conclusao - 2026-06-15
+
+- TASK-R38-008 concluida com importacao CSV simples em rascunho local.
+- CSV preenche procedimento, produto e kit no Wizard Beauty IA sem persistir dados automaticamente.
+- R38 marcada como concluida em `docs/RELEASE_STATUS.yaml`, `docs/TASKS.md`, `docs/releases/R38.md` e `docs/ROADMAP_RELEASES.md`.
+- Proxima release permanece A_DEFINIR ate formalizacao oficial para evitar divergencia documental.

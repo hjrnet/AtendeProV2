@@ -7,13 +7,16 @@ import {
   Building2,
   CheckCircle2,
   ClipboardList,
+  Download,
   FileText,
   PackageCheck,
   Sparkles,
+  Upload,
   WandSparkles
 } from "lucide-react";
 
 import type { SimulacaoBeautyPro } from "@/features/beauty-pro/api/beauty-pro-client";
+import { importarBeautyIaCsv, modeloBeautyIaCsv } from "@/features/beauty-pro/lib/beauty-ia-csv-parser";
 import { cn } from "@/lib/utils";
 
 type EtapaWizardBeautyIa = "negocio" | "procedimento" | "produto" | "kit" | "resultado";
@@ -102,6 +105,7 @@ const unidadesProdutoBeautyIa = ["UN", "ML", "G", "AMPOLA", "KIT"];
 export function BeautyIaOnboardingWizard({ simulacoes }: { simulacoes: SimulacaoBeautyPro[] }) {
   const [indiceEtapaAtiva, setIndiceEtapaAtiva] = useState(0);
   const [procedimentoEditadoManualmente, setProcedimentoEditadoManualmente] = useState(false);
+  const [mensagemCsv, setMensagemCsv] = useState<string | null>(null);
   const etapaAtiva = etapasWizardBeautyIa[indiceEtapaAtiva] ?? etapasWizardBeautyIa[0];
   const simulacaoBase = useMemo(() => simulacoes[0] ?? null, [simulacoes]);
   const [formularioProcedimento, setFormularioProcedimento] = useState<FormularioProcedimentoBeautyIa>(() =>
@@ -135,6 +139,56 @@ export function BeautyIaOnboardingWizard({ simulacoes }: { simulacoes: Simulacao
 
   function voltar() {
     setIndiceEtapaAtiva((atual) => Math.max(atual - 1, 0));
+  }
+
+  async function importarCsv(file: File | null) {
+    if (!file) {
+      return;
+    }
+
+    try {
+      const resultado = importarBeautyIaCsv(await file.text());
+      const camposImportados = Object.keys(resultado.campos).length;
+
+      if (!camposImportados) {
+        setMensagemCsv(resultado.avisos[0] ?? "Nenhum campo reconhecido no CSV.");
+        return;
+      }
+
+      setProcedimentoEditadoManualmente(true);
+      setFormularioProcedimento((atual) => ({
+        ...atual,
+        nome: resultado.campos.procedimento_nome || atual.nome,
+        categoria: resultado.campos.procedimento_categoria || atual.categoria,
+        duracaoMinutos: resultado.campos.procedimento_duracao_minutos || atual.duracaoMinutos,
+        precoAtual: resultado.campos.procedimento_preco_atual || atual.precoAtual,
+        margemAlvoPercentual: resultado.campos.procedimento_margem_alvo_percentual || atual.margemAlvoPercentual
+      }));
+      setFormularioProduto((atual) => ({
+        ...atual,
+        nome: resultado.campos.produto_nome || atual.nome,
+        unidade: resultado.campos.produto_unidade || atual.unidade,
+        custoUnitario: resultado.campos.produto_custo_unitario || atual.custoUnitario,
+        quantidadeAtual: resultado.campos.produto_quantidade_atual || atual.quantidadeAtual,
+        estoqueMinimo: resultado.campos.produto_estoque_minimo || atual.estoqueMinimo,
+        validade: resultado.campos.produto_validade || atual.validade
+      }));
+      setFormularioKit((atual) => ({
+        ...atual,
+        consumoProdutoPrincipal: resultado.campos.kit_consumo_produto_principal || atual.consumoProdutoPrincipal,
+        descartavelNome: resultado.campos.kit_descartavel_nome || atual.descartavelNome,
+        descartavelCustoUnitario: resultado.campos.kit_descartavel_custo_unitario || atual.descartavelCustoUnitario,
+        descartavelConsumo: resultado.campos.kit_descartavel_consumo || atual.descartavelConsumo,
+        taxaPerdaPercentual: resultado.campos.kit_taxa_perda_percentual || atual.taxaPerdaPercentual
+      }));
+      setMensagemCsv(
+        resultado.avisos.length
+          ? `CSV importado com ${camposImportados} campos. ${resultado.avisos[0]}`
+          : `CSV importado com ${camposImportados} campos.`
+      );
+    } catch {
+      setMensagemCsv("Nao foi possivel ler o CSV. Confira o modelo e tente novamente.");
+    }
   }
 
   return (
@@ -206,6 +260,7 @@ export function BeautyIaOnboardingWizard({ simulacoes }: { simulacoes: Simulacao
               formularioProcedimento={formularioProcedimento}
               formularioProduto={formularioProduto}
               formularioKit={formularioKit}
+              mensagemCsv={mensagemCsv}
               procedimentoValido={procedimentoValido}
               produtoValido={produtoValido}
               kitValido={kitValido}
@@ -216,6 +271,7 @@ export function BeautyIaOnboardingWizard({ simulacoes }: { simulacoes: Simulacao
               }}
               onAtualizarProduto={(campo, valor) => setFormularioProduto((atual) => ({ ...atual, [campo]: valor }))}
               onAtualizarKit={(campo, valor) => setFormularioKit((atual) => ({ ...atual, [campo]: valor }))}
+              onImportarCsv={importarCsv}
             />
           </div>
 
@@ -255,24 +311,28 @@ function ConteudoEtapaWizardBeautyIa({
   formularioProcedimento,
   formularioProduto,
   formularioKit,
+  mensagemCsv,
   procedimentoValido,
   produtoValido,
   kitValido,
   onAtualizarProcedimento,
   onAtualizarProduto,
   onAtualizarKit,
+  onImportarCsv,
   simulacaoBase
 }: {
   etapa: EtapaWizardBeautyIa;
   formularioProcedimento: FormularioProcedimentoBeautyIa;
   formularioProduto: FormularioProdutoBeautyIa;
   formularioKit: FormularioKitBeautyIa;
+  mensagemCsv: string | null;
   procedimentoValido: boolean;
   produtoValido: boolean;
   kitValido: boolean;
   onAtualizarProcedimento: (campo: keyof FormularioProcedimentoBeautyIa, valor: string) => void;
   onAtualizarProduto: (campo: keyof FormularioProdutoBeautyIa, valor: string) => void;
   onAtualizarKit: (campo: keyof FormularioKitBeautyIa, valor: string) => void;
+  onImportarCsv: (file: File | null) => Promise<void>;
   simulacaoBase: SimulacaoBeautyPro | null;
 }) {
   if (etapa === "negocio") {
@@ -287,6 +347,7 @@ function ConteudoEtapaWizardBeautyIa({
           <ResumoWizardBeautyIa rotulo="Foco" valor="1 procedimento" />
           <ResumoWizardBeautyIa rotulo="Saida" valor="Lucro real" />
         </div>
+        <ImportacaoCsvWizardBeautyIa mensagem={mensagemCsv} onImportar={onImportarCsv} />
       </div>
     );
   }
@@ -348,6 +409,59 @@ function ConteudoEtapaWizardBeautyIa({
         kit={formularioKit}
         simulacaoBase={simulacaoBase}
       />
+    </div>
+  );
+}
+
+function ImportacaoCsvWizardBeautyIa({
+  mensagem,
+  onImportar
+}: {
+  mensagem: string | null;
+  onImportar: (file: File | null) => Promise<void>;
+}) {
+  function baixarModelo() {
+    const blob = new Blob([modeloBeautyIaCsv], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "modelo-beauty-ia.csv";
+    link.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 10_000);
+  }
+
+  return (
+    <div className="grid gap-3 rounded-md border bg-background p-3">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <p className="text-sm font-semibold text-card-foreground">Importacao CSV simples</p>
+          <p className="mt-1 text-xs leading-5 text-muted-foreground">Preenche procedimento, produto e kit em rascunho local.</p>
+        </div>
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <label className="inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-md bg-rose-900 px-4 text-sm font-semibold text-white transition hover:bg-rose-950">
+            <Upload className="h-4 w-4" />
+            Importar CSV
+            <input
+              type="file"
+              accept=".csv,text/csv"
+              className="sr-only"
+              onChange={(event) => {
+                void onImportar(event.target.files?.[0] ?? null);
+                event.currentTarget.value = "";
+              }}
+            />
+          </label>
+          <button
+            type="button"
+            onClick={baixarModelo}
+            className="inline-flex h-10 items-center justify-center gap-2 rounded-md border bg-white px-4 text-sm font-semibold text-card-foreground transition hover:border-rose-200"
+          >
+            <Download className="h-4 w-4" />
+            Modelo
+          </button>
+        </div>
+      </div>
+      {mensagem ? <p className="rounded-md border bg-white px-3 py-2 text-xs leading-5 text-muted-foreground">{mensagem}</p> : null}
     </div>
   );
 }
@@ -656,6 +770,7 @@ function ResultadoLucroWizardBeautyIa({
   kit: FormularioKitBeautyIa;
   simulacaoBase: SimulacaoBeautyPro | null;
 }) {
+  const [relatorioVisivel, setRelatorioVisivel] = useState(false);
   const resultado = calcularResultadoFinanceiroBeautyIa(procedimento, produto, kit);
   const diferencaPreco = resultado.precoRecomendado - resultado.precoAtual;
 
@@ -689,7 +804,7 @@ function ResultadoLucroWizardBeautyIa({
         <div className="grid gap-2 rounded-md border bg-background p-3">
           <button
             type="button"
-            onClick={() => abrirRelatorioPdfBeautyIa(procedimento, produto, kit, resultado)}
+            onClick={() => setRelatorioVisivel((atual) => !atual)}
             className="inline-flex h-10 items-center justify-center gap-2 rounded-md bg-rose-900 px-4 text-sm font-semibold text-white transition hover:bg-rose-950"
           >
             <FileText className="h-4 w-4" />
@@ -704,7 +819,87 @@ function ResultadoLucroWizardBeautyIa({
           )}
         </div>
       </div>
+
+      {relatorioVisivel ? (
+        <RelatorioPreviewBeautyIa procedimento={procedimento} produto={produto} kit={kit} resultado={resultado} />
+      ) : null}
     </div>
+  );
+}
+
+function RelatorioPreviewBeautyIa({
+  procedimento,
+  produto,
+  kit,
+  resultado
+}: {
+  procedimento: FormularioProcedimentoBeautyIa;
+  produto: FormularioProdutoBeautyIa;
+  kit: FormularioKitBeautyIa;
+  resultado: ResultadoFinanceiroBeautyIa;
+}) {
+  const custoKit = calcularCustoKitBeautyIa(produto, kit);
+
+  return (
+    <article className="rounded-md border bg-white p-4">
+      <div className="flex flex-col gap-3 border-b pb-3 sm:flex-row sm:items-start sm:justify-between">
+        <div>
+          <p className="text-sm font-semibold text-card-foreground">Relatorio Beauty IA</p>
+          <p className="mt-1 text-xs leading-5 text-muted-foreground">{procedimento.nome}</p>
+        </div>
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <button
+            type="button"
+            onClick={() => window.print()}
+            className="inline-flex h-9 items-center justify-center gap-2 rounded-md border bg-background px-3 text-xs font-semibold text-card-foreground transition hover:border-rose-200"
+          >
+            <FileText className="h-4 w-4" />
+            Imprimir/PDF
+          </button>
+          <button
+            type="button"
+            onClick={() => baixarRelatorioHtmlBeautyIa(criarHtmlRelatorioBeautyIa(procedimento, produto, kit, resultado))}
+            className="inline-flex h-9 items-center justify-center gap-2 rounded-md border bg-background px-3 text-xs font-semibold text-card-foreground transition hover:border-rose-200"
+          >
+            <Download className="h-4 w-4" />
+            Baixar HTML
+          </button>
+        </div>
+      </div>
+
+      <div className="mt-3 grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
+        <ResumoWizardBeautyIa rotulo="Custo real" valor={formatarMoedaWizardBeautyIa(resultado.custoRealSessao)} />
+        <ResumoWizardBeautyIa rotulo="Preco minimo" valor={formatarMoedaWizardBeautyIa(resultado.precoMinimo)} />
+        <ResumoWizardBeautyIa rotulo="Preco recomendado" valor={formatarMoedaWizardBeautyIa(resultado.precoRecomendado)} />
+        <ResumoWizardBeautyIa rotulo="Lucro recomendado" valor={formatarMoedaWizardBeautyIa(resultado.lucroRecomendado)} />
+      </div>
+
+      <div className="mt-3 grid gap-3 lg:grid-cols-2">
+        <div className="rounded-md border bg-background p-3 text-sm">
+          <p className="font-semibold text-card-foreground">Procedimento</p>
+          <p className="mt-2 text-xs leading-5 text-muted-foreground">
+            {procedimento.categoria} - {procedimento.duracaoMinutos} min - preco atual {formatarMoedaWizardBeautyIa(resultado.precoAtual)}
+          </p>
+          <p className="mt-2 text-xs leading-5 text-muted-foreground">
+            Margem atual {formatarNumeroWizardBeautyIa(resultado.margemAtual)}% e alvo {formatarNumeroWizardBeautyIa(resultado.margemAlvo)}%.
+          </p>
+        </div>
+
+        <div className="rounded-md border bg-background p-3 text-sm">
+          <p className="font-semibold text-card-foreground">Kit por sessao</p>
+          <p className="mt-2 text-xs leading-5 text-muted-foreground">
+            {produto.nome}: {kit.consumoProdutoPrincipal} {produto.unidade} ({formatarMoedaWizardBeautyIa(custoKit.custoProdutoPrincipal)}).
+          </p>
+          <p className="mt-2 text-xs leading-5 text-muted-foreground">
+            {kit.descartavelNome}: {formatarMoedaWizardBeautyIa(custoKit.custoDescartavel)} + perda {formatarMoedaWizardBeautyIa(custoKit.custoPerda)}.
+          </p>
+        </div>
+      </div>
+
+      <p className="mt-3 rounded-md border border-rose-100 bg-rose-50 px-3 py-2 text-sm font-medium text-rose-950">
+        {resultado.acao}
+      </p>
+    </article>
   );
 }
 
@@ -871,19 +1066,6 @@ function classeResultadoBeautyIa(status: ResultadoFinanceiroBeautyIa["status"]) 
   return "border-emerald-200 bg-emerald-50";
 }
 
-function abrirRelatorioPdfBeautyIa(
-  procedimento: FormularioProcedimentoBeautyIa,
-  produto: FormularioProdutoBeautyIa,
-  kit: FormularioKitBeautyIa,
-  resultado: ResultadoFinanceiroBeautyIa
-) {
-  const relatorio = criarHtmlRelatorioBeautyIa(procedimento, produto, kit, resultado);
-  const blob = new Blob([relatorio], { type: "text/html;charset=utf-8" });
-  const url = URL.createObjectURL(blob);
-  window.open(url, "_blank", "noopener,noreferrer");
-  window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
-}
-
 function criarHtmlRelatorioBeautyIa(
   procedimento: FormularioProcedimentoBeautyIa,
   produto: FormularioProdutoBeautyIa,
@@ -956,6 +1138,16 @@ function escaparHtmlBeautyIa(valor: string) {
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;")
     .replaceAll("'", "&#039;");
+}
+
+function baixarRelatorioHtmlBeautyIa(relatorio: string) {
+  const blob = new Blob([relatorio], { type: "text/html;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "relatorio-beauty-ia.html";
+  link.click();
+  window.setTimeout(() => URL.revokeObjectURL(url), 10_000);
 }
 
 function arredondarPrecoBeautyIa(valor: number) {

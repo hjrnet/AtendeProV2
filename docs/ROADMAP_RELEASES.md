@@ -504,7 +504,7 @@ Tasks:
 
 ## R38 — Onboarding e ativacao Beauty IA
 
-Status: EM_ANDAMENTO em 2026-06-15.
+Status: CONCLUIDA em 2026-06-15.
 
 Objetivo: levar o usuario Beauty IA ao primeiro calculo util de lucro real em ate 10 minutos, com um fluxo guiado simples e vendavel.
 
@@ -528,7 +528,7 @@ Tasks:
 - TASK-R38-005: Kit simplificado por procedimento — CONCLUIDA.
 - TASK-R38-006: Resultado de lucro real e relatorio — CONCLUIDA.
 - TASK-R38-007: Empty states acionaveis do Lucro Real — CONCLUIDA.
-- TASK-R38-008: Avaliar importacao CSV simples — PENDENTE.
+- TASK-R38-008: Avaliar importacao CSV simples — CONCLUIDA.
 
 ## Roadmap futuro planejado Beauty IA
 

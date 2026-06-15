@@ -403,4 +403,4 @@ Cada TASK é uma AI Work Order oficial. O agente só pode executar tasks listada
 | TASK-R38-005 | Kit simplificado por procedimento | Permitir vincular produtos/descartaveis ao procedimento e calcular custo real por sessao. | CONCLUIDA |
 | TASK-R38-006 | Resultado de lucro real e relatorio | Exibir custo real, lucro, margem, preco minimo, preco recomendado e CTA para relatorio/PDF. | CONCLUIDA |
 | TASK-R38-007 | Empty states acionaveis do Lucro Real | Melhorar estados vazios com CTA `Calcular meu primeiro procedimento` e caminho para o wizard. | CONCLUIDA |
-| TASK-R38-008 | Avaliar importacao CSV simples | Definir viabilidade e, se couber no escopo, preparar importacao leve de procedimentos/produtos para acelerar onboarding. | PENDENTE |
+| TASK-R38-008 | Avaliar importacao CSV simples | Definir viabilidade e, se couber no escopo, preparar importacao leve de procedimentos/produtos para acelerar onboarding. | CONCLUIDA |
