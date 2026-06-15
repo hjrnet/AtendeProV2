@@ -4,10 +4,10 @@
 AtendePro — SaaS profissional completo.
 
 ## Release atual
-R36 — Concluída.
+R37 — Concluída.
 
 ## Última task concluída
-TASK-R36-001 — Exibir saúde operacional da observabilidade de pagamentos sandbox.
+TASK-R37-001 — Reposicionar Beauty IA como produto vendavel.
 
 ## Próxima task recomendada
 A_DEFINIR.
@@ -901,4 +901,22 @@ autopilot release para concluir tasks pendentes de uma release com limite contro
   - `backend/src/test/java/.../PagamentoServiceTest.java`
 - Ultima task concluída: TASK-R35-001.
 - Proxima release recomendada: A_DEFINIR.
+- Proxima task recomendada: A_DEFINIR.
+
+## Atualizacao R37 conclusao - 2026-06-14
+
+- Release R37 concluida em modo autopilot multiagente.
+- TASK-R37-001 reposicionou o caminho comercial para Beauty IA como produto inicial vendavel, mantendo AtendePro como plataforma multi-vertical.
+- A promessa central passou a ser lucro real por procedimento estetico, com calculo deterministico no backend/web e IA limitada a explicacao, recomendacao financeira e simulacao aprovavel pelo humano.
+- Documentos oficiais criados:
+  - `docs/product/R37_BEAUTY_IA_PRODUCT_DIRECTION.md`
+  - `docs/product/BEAUTY_IA_MATRIZ_FUNCIONAL_R37.md`
+  - `docs/ai/PROFIT_COPILOT_SPEC.md`
+  - `docs/production/BEAUTY_IA_PRODUCTION_READINESS.md`
+  - `docs/product/BEAUTY_IA_DEMO_ROTEIRO_R37.md`
+  - `docs/codex/tasks/TASK-R37-001.md`
+  - `docs/releases/R37.md`
+- Web recebeu primeira experiencia de foco Beauty IA com entrada de lucro real e reposicionamento publico para calculadora de lucro.
+- Ultima task concluida: TASK-R37-001.
+- Proxima release recomendada: A_DEFINIR. Candidata de produto: validacao comercial Beauty IA com onboarding, demo guiada e captura de leads qualificados, somente depois de cadastro oficial em `docs/RELEASE_STATUS.yaml`.
 - Proxima task recomendada: A_DEFINIR.

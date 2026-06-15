@@ -2,63 +2,63 @@ import Link from "next/link";
 import {
   ArrowRight,
   BadgeCheck,
+  Calculator,
   CalendarDays,
+  CheckCircle2,
   ClipboardList,
-  FileCheck2,
-  HeartPulse,
   LineChart,
   LockKeyhole,
+  PackageCheck,
   Sparkles,
-  Stethoscope,
   WalletCards
 } from "lucide-react";
-import { verticaisPublicas } from "@/features/marketing/data/verticais-publicas";
 
-const dores = [
+const doresBeauty = [
   {
-    titulo: "Rotina espalhada",
-    descricao: "Agenda, prontuário, custos e documentos ficam em ferramentas diferentes.",
-    icon: CalendarDays
-  },
-  {
-    titulo: "Preço sem clareza",
-    descricao: "Procedimentos são vendidos sem enxergar custo real, margem e risco de prejuízo.",
+    titulo: "Procedimento vendido no escuro",
+    descricao: "Preco, insumos, sala, tempo e comissao raramente aparecem juntos antes da venda.",
     icon: WalletCards
   },
   {
-    titulo: "Operação pouco profissional",
-    descricao: "A apresentação para o cliente não acompanha a qualidade do atendimento.",
-    icon: ClipboardList
+    titulo: "Margem some no estoque",
+    descricao: "Produtos, descartaveis e validade entram na operacao, mas nem sempre entram no calculo.",
+    icon: PackageCheck
+  },
+  {
+    titulo: "Agenda cheia sem lucro claro",
+    descricao: "O estudio cresce em atendimentos, mas a dona ainda nao sabe quais servicos realmente sustentam o negocio.",
+    icon: CalendarDays
   }
 ];
 
-const solucoes = [
-  "Agenda e clientes no núcleo comum",
-  "Precificação com custo real e alertas",
-  "Documentos com carimbo profissional",
-  "Verticais para Nutri Pro e Beauty Pro",
-  "Admin SaaS com planos e permissões",
-  "Base preparada para app do paciente"
+const pilaresBeautyIa = [
+  "Lucro real por procedimento",
+  "Preco recomendado com margem desejada",
+  "Alertas de margem baixa e prejuizo",
+  "Estoque conectado ao custo",
+  "Pacotes e recorrencia para procedimentos saudaveis",
+  "IA financeira explicavel, sem decisao clinica"
 ];
 
 const indicadores = [
-  { rotulo: "Simulações", valor: "15", detalhe: "cenários demo com margem e alerta" },
-  { rotulo: "Verticais", valor: "5", detalhe: "áreas profissionais conectadas" },
-  { rotulo: "Núcleo", valor: "360°", detalhe: "operação, custos e documentos" }
+  { rotulo: "Primeiro foco", valor: "Beauty IA", detalhe: "produto inicial mais vendavel" },
+  { rotulo: "Promessa", valor: "Lucro real", detalhe: "por procedimento estetico" },
+  { rotulo: "IA", valor: "Segura", detalhe: "recomenda, explica e pede aprovacao" }
 ];
 
 export function LandingPagePublica() {
   return (
-    <main className="min-h-screen bg-[#f5fbf8] text-[#112926]">
+    <main className="min-h-screen bg-[#f7fbfa] text-[#112926]">
       <HeroSection />
-      <section id="problema" className="border-y border-[#cddfda] bg-white">
+
+      <section id="problema" className="border-y border-[#d7e4df] bg-white">
         <div className="mx-auto grid max-w-6xl gap-5 px-4 py-10 sm:px-6 lg:grid-cols-3 lg:px-8">
-          {dores.map((dor) => {
+          {doresBeauty.map((dor) => {
             const Icon = dor.icon;
 
             return (
-              <article key={dor.titulo} className="rounded-lg border border-[#d7e5e1] bg-[#fbfdfc] p-5 shadow-sm">
-                <Icon className="h-5 w-5 text-[#0f766e]" aria-hidden="true" />
+              <article key={dor.titulo} className="rounded-lg border border-[#dce8e3] bg-[#fbfdfc] p-5 shadow-sm">
+                <Icon className="h-5 w-5 text-[#b9475d]" aria-hidden="true" />
                 <h2 className="mt-4 text-lg font-semibold text-[#102524]">{dor.titulo}</h2>
                 <p className="mt-2 text-sm leading-6 text-[#536b67]">{dor.descricao}</p>
               </article>
@@ -66,20 +66,21 @@ export function LandingPagePublica() {
           })}
         </div>
       </section>
+
       <section id="solucao" className="bg-[#eef7f3]">
         <div className="mx-auto grid max-w-6xl gap-8 px-4 py-12 sm:px-6 lg:grid-cols-[0.9fr_1.1fr] lg:px-8">
           <div>
-            <p className="text-sm font-semibold uppercase text-[#0f766e]">Solução operacional</p>
+            <p className="text-sm font-semibold uppercase text-[#b9475d]">Produto vendavel primeiro</p>
             <h2 className="mt-3 text-3xl font-semibold text-[#102524] sm:text-4xl">
-              Um SaaS para a rotina real de clínicas, consultórios e estúdios.
+              Beauty IA com uma promessa simples: saber se o procedimento da lucro.
             </h2>
             <p className="mt-4 text-base leading-7 text-[#4b625e]">
-              O AtendePro conecta atendimento, gestão e apresentação profissional em uma operação
-              multiempresa pronta para crescer por módulos.
+              O AtendePro continua multi-vertical, mas a entrada comercial da R37 e Beauty IA: uma experiencia para estetica,
+              beleza e studios enxergarem custo real, margem, preco recomendado e proximas acoes financeiras.
             </p>
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
-            {solucoes.map((item) => (
+            {pilaresBeautyIa.map((item) => (
               <article key={item} className="flex items-start gap-3 rounded-lg border border-[#cfe2dd] bg-white p-4 shadow-sm">
                 <BadgeCheck className="mt-0.5 h-5 w-5 text-[#0f766e]" aria-hidden="true" />
                 <p className="text-sm font-medium leading-6 text-[#203a36]">{item}</p>
@@ -88,36 +89,55 @@ export function LandingPagePublica() {
           </div>
         </div>
       </section>
+
       <section className="bg-white">
         <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
           <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <p className="text-sm font-semibold uppercase text-[#0f766e]">Verticais conectadas</p>
-              <h2 className="mt-3 text-3xl font-semibold text-[#102524]">Núcleo comum, operação especializada.</h2>
+              <p className="text-sm font-semibold uppercase text-[#0f766e]">Como vender a primeira demo</p>
+              <h2 className="mt-3 text-3xl font-semibold text-[#102524]">Da calculadora ao cockpit Beauty IA.</h2>
             </div>
             <Link
-              href="/login"
+              href="/calculadora-preco-ideal"
               className="inline-flex h-11 items-center justify-center gap-2 rounded-md bg-[#123c3a] px-5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#0f302f] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0f766e]"
             >
-              Entrar na demonstração
+              Calcular lucro agora
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
-          <div className="mt-7 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-            {verticaisPublicas.map((vertical) => (
-              <Link
-                key={vertical.slug}
-                href={`/verticais/${vertical.slug}`}
-                className="rounded-lg border border-[#d6e5e0] bg-[#f8fcfa] p-4 transition hover:-translate-y-0.5 hover:border-[#9fc8bf] hover:bg-white hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0f766e]"
-              >
-                <Stethoscope className="h-5 w-5 text-[#0f766e]" aria-hidden="true" />
-                <h3 className="mt-4 text-base font-semibold text-[#14302d]">{vertical.nome}</h3>
-                <p className="mt-2 text-sm leading-6 text-[#5a706c]">{vertical.categoria}</p>
-              </Link>
-            ))}
+
+          <div className="mt-7 grid gap-3 lg:grid-cols-3">
+            {[
+              {
+                titulo: "1. Diagnostico rapido",
+                descricao: "A calculadora mostra custo total, margem atual e preco recomendado em poucos campos.",
+                icon: Calculator
+              },
+              {
+                titulo: "2. Procedimentos em risco",
+                descricao: "O workspace destaca preco abaixo do recomendado, prejuizo e margem baixa.",
+                icon: LineChart
+              },
+              {
+                titulo: "3. Acao aprovada",
+                descricao: "O copiloto sugere ajuste de preco, revisao de custo ou pacote, sempre com aprovacao humana.",
+                icon: ClipboardList
+              }
+            ].map((item) => {
+              const Icon = item.icon;
+
+              return (
+                <article key={item.titulo} className="rounded-lg border border-[#d6e5e0] bg-[#f8fcfa] p-5 shadow-sm">
+                  <Icon className="h-5 w-5 text-[#0f766e]" aria-hidden="true" />
+                  <h3 className="mt-4 text-base font-semibold text-[#14302d]">{item.titulo}</h3>
+                  <p className="mt-2 text-sm leading-6 text-[#5a706c]">{item.descricao}</p>
+                </article>
+              );
+            })}
           </div>
         </div>
       </section>
+
       <section className="border-y border-[#d5e5e0] bg-[#102524] text-white">
         <div className="mx-auto grid max-w-6xl gap-4 px-4 py-9 sm:grid-cols-3 sm:px-6 lg:px-8">
           {indicadores.map((indicador) => (
@@ -129,21 +149,21 @@ export function LandingPagePublica() {
           ))}
         </div>
       </section>
-      <section className="bg-[#f5fbf8]">
+
+      <section className="bg-[#f7fbfa]">
         <div className="mx-auto flex max-w-6xl flex-col gap-5 px-4 py-12 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8">
           <div>
-            <p className="text-sm font-semibold uppercase text-[#0f766e]">AtendePro</p>
-            <h2 className="mt-3 text-3xl font-semibold text-[#102524]">Comece pela operação. Cresça por módulos.</h2>
+            <p className="text-sm font-semibold uppercase text-[#b9475d]">AtendePro Beauty IA</p>
+            <h2 className="mt-3 text-3xl font-semibold text-[#102524]">Comece pelo procedimento que mais vende.</h2>
             <p className="mt-3 max-w-2xl text-base leading-7 text-[#536b67]">
-              A demonstração local já mostra núcleo operacional, Nutri Pro, Beauty Pro, precificação e dados fictícios
-              para avaliação profissional.
+              A demo local ja mostra nucleo operacional, Beauty Pro, precificacao, estoque e recomendacoes financeiras seguras para avaliacao profissional.
             </p>
           </div>
           <Link
-            href="/contato"
-            className="inline-flex h-11 items-center justify-center gap-2 rounded-md bg-[#0f766e] px-5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#0d625c] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0f766e]"
+            href="/login"
+            className="inline-flex h-11 items-center justify-center gap-2 rounded-md bg-[#b9475d] px-5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#9f3d51] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b9475d]"
           >
-            Solicitar contato
+            Ver demo Beauty IA
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         </div>
@@ -154,33 +174,28 @@ export function LandingPagePublica() {
 
 function HeroSection() {
   return (
-    <section className="relative isolate overflow-hidden border-b border-[#cddfda] bg-[#edf7f3]">
-      <div className="mx-auto flex max-w-6xl flex-col px-4 pb-8 pt-5 sm:px-6 sm:pb-10 lg:min-h-[min(680px,74svh)] lg:px-8">
+    <section className="relative isolate overflow-hidden border-b border-[#d7e4df] bg-[#f4faf8]">
+      <HeroProductScene />
+      <div className="relative z-10 mx-auto flex min-h-[min(700px,78svh)] max-w-6xl flex-col px-4 pb-12 pt-5 sm:px-6 lg:px-8">
         <header className="flex items-center justify-between gap-4">
           <Link href="/" className="flex items-center gap-3 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0f766e]">
-            <span className="flex h-10 w-10 items-center justify-center rounded-md bg-[#0f766e] text-white">
-              <HeartPulse className="h-5 w-5" aria-hidden="true" />
+            <span className="flex h-10 w-10 items-center justify-center rounded-md bg-[#123c3a] text-white">
+              <Sparkles className="h-5 w-5" aria-hidden="true" />
             </span>
             <span className="text-lg font-semibold text-[#102524]">AtendePro</span>
           </Link>
-          <nav className="hidden items-center gap-2 sm:flex" aria-label="Navegação pública">
+          <nav className="hidden items-center gap-2 sm:flex" aria-label="Navegacao publica">
             <a href="#problema" className="rounded-md px-3 py-2 text-sm font-medium text-[#34504c] hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0f766e]">
               Problema
             </a>
             <a href="#solucao" className="rounded-md px-3 py-2 text-sm font-medium text-[#34504c] hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0f766e]">
-              Solução
+              Solucao
             </a>
-            <Link href="/planos" className="rounded-md px-3 py-2 text-sm font-medium text-[#34504c] hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0f766e]">
-              Planos
-            </Link>
             <Link
               href="/calculadora-preco-ideal"
               className="rounded-md px-3 py-2 text-sm font-medium text-[#34504c] hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0f766e]"
             >
               Calculadora
-            </Link>
-            <Link href="/contato" className="rounded-md px-3 py-2 text-sm font-medium text-[#34504c] hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0f766e]">
-              Contato
             </Link>
             <Link
               href="/login"
@@ -191,39 +206,36 @@ function HeroSection() {
             </Link>
           </nav>
         </header>
-        <div className="grid flex-1 items-center gap-8 py-7 sm:py-9 lg:py-10 xl:grid-cols-[0.76fr_1fr] xl:gap-10">
-          <div className="min-w-0 max-w-2xl">
-            <p className="inline-flex max-w-full items-start gap-2 rounded-full border border-[#b9d8d1] bg-white/80 px-3 py-1 text-xs font-semibold leading-5 text-[#0f766e] shadow-sm sm:items-center sm:text-sm">
+
+        <div className="flex flex-1 items-center py-12">
+          <div className="max-w-2xl">
+            <p className="inline-flex max-w-full items-start gap-2 rounded-full border border-[#e8b8c2] bg-white/90 px-3 py-1 text-xs font-semibold leading-5 text-[#b9475d] shadow-sm sm:items-center sm:text-sm">
               <Sparkles className="mt-0.5 h-4 w-4 shrink-0 sm:mt-0" aria-hidden="true" />
-              <span className="min-w-0 whitespace-normal">
-                SaaS multiárea para saúde, estética e espaços profissionais
-              </span>
+              <span className="min-w-0 whitespace-normal">Produto inicial: estetica, beleza e studios</span>
             </p>
             <h1 className="mt-6 text-5xl font-semibold leading-[1.02] text-[#102524] sm:text-6xl">
-              AtendePro
+              AtendePro Beauty IA
             </h1>
             <p className="mt-5 max-w-xl text-lg leading-8 text-[#405a56]">
-              Um SaaS profissional para organizar atendimento, pacientes, agenda, documentos, custos e preço real
-              em uma operação clara, premium e pronta para crescer.
+              Descubra se seus procedimentos de estetica realmente dao lucro antes de vender, repetir ou criar pacotes.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Link
-                href="/login"
-                className="inline-flex h-12 items-center justify-center gap-2 rounded-md bg-[#0f766e] px-5 text-sm font-semibold text-white shadow-lg shadow-[#0f766e]/20 transition hover:bg-[#0d625c] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0f766e]"
+                href="/calculadora-preco-ideal"
+                className="inline-flex h-12 items-center justify-center gap-2 rounded-md bg-[#b9475d] px-5 text-sm font-semibold text-white shadow-lg shadow-[#b9475d]/20 transition hover:bg-[#9f3d51] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b9475d]"
               >
-                Acessar demonstração
+                Calcular meu lucro agora
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
               <Link
-                href="/app"
-                className="inline-flex h-12 items-center justify-center gap-2 rounded-md border border-[#a8cbc4] bg-white/90 px-5 text-sm font-semibold text-[#123c3a] shadow-sm transition hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0f766e]"
+                href="/login"
+                className="inline-flex h-12 items-center justify-center gap-2 rounded-md border border-[#a8cbc4] bg-white/95 px-5 text-sm font-semibold text-[#123c3a] shadow-sm transition hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0f766e]"
               >
-                Ver painel local
+                Ver demo Beauty IA
                 <BadgeCheck className="h-4 w-4" aria-hidden="true" />
               </Link>
             </div>
           </div>
-          <HeroProductScene />
         </div>
       </div>
     </section>
@@ -232,55 +244,63 @@ function HeroSection() {
 
 function HeroProductScene() {
   return (
-    <div className="w-full min-w-0 justify-self-center xl:justify-self-end" aria-label="Prévia visual do painel AtendePro">
-      <div className="mx-auto max-w-3xl rounded-lg border border-[#bcd6d0] bg-white/95 p-3 shadow-2xl shadow-[#0f2f2b]/15 backdrop-blur sm:p-4">
-        <div className="grid min-w-0 gap-4 md:grid-cols-[1fr_0.78fr]">
-          <div className="min-w-0 rounded-lg border border-[#d5e5e0] bg-[#f9fcfb] p-4">
+    <div className="pointer-events-none absolute inset-y-20 right-[-160px] hidden w-[66%] min-w-[760px] opacity-95 lg:block" aria-hidden="true">
+      <div className="rounded-l-lg border border-[#cfe0dc] bg-white/95 p-4 shadow-2xl shadow-[#0f2f2b]/14">
+        <div className="grid min-w-0 gap-4 xl:grid-cols-[1fr_0.58fr]">
+          <div className="min-w-0 rounded-lg border border-[#d5e5e0] bg-[#fbfdfc] p-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <span className="text-xs font-semibold uppercase text-[#0f766e]">Painel operacional</span>
-              <span className="rounded-full bg-[#dff5ed] px-3 py-1 text-xs font-semibold text-[#0f5f59]">Online</span>
+              <span className="text-xs font-semibold uppercase text-[#b9475d]">Lucro real Beauty</span>
+              <span className="rounded-full bg-[#fce5ea] px-3 py-1 text-xs font-semibold text-[#a33f53]">2 alertas</span>
             </div>
             <div className="mt-5 grid gap-3 sm:grid-cols-3">
-              {["Agenda hoje", "Clientes ativos", "Alertas"].map((item, index) => (
-                <div key={item} className="rounded-md border border-[#d7e5e1] bg-white p-3">
-                  <p className="text-xs text-[#6a7f7a]">{item}</p>
-                  <p className="mt-2 text-2xl font-semibold text-[#102524]">{index === 0 ? "12" : index === 1 ? "86" : "3"}</p>
+              {[
+                ["Faturamento", "R$ 740"],
+                ["Lucro estimado", "R$ 246"],
+                ["Margem media", "31,4%"]
+              ].map(([rotulo, valor]) => (
+                <div key={rotulo} className="rounded-md border border-[#d7e5e1] bg-white p-3">
+                  <p className="text-xs text-[#6a7f7a]">{rotulo}</p>
+                  <p className="mt-2 text-2xl font-semibold text-[#102524]">{valor}</p>
                 </div>
               ))}
             </div>
             <div className="mt-5 space-y-3">
-              {["Consulta nutricional", "Limpeza de pele premium", "Sala estética por hora"].map((item, index) => (
-                <div key={item} className="flex flex-col gap-3 rounded-md border border-[#d8e7e2] bg-white px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+              {[
+                ["Limpeza de pele premium", "Preco recomendado R$ 214", "Saudavel"],
+                ["Peeling leve", "Subir R$ 38 para proteger margem", "Revisar"],
+                ["Design com henna", "Descartaveis acima do previsto", "Atencao"]
+              ].map(([nome, detalhe, status], index) => (
+                <div key={nome} className="flex flex-col gap-3 rounded-md border border-[#d8e7e2] bg-white px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
                   <div className="min-w-0">
-                    <p className="text-sm font-semibold text-[#153530]">{item}</p>
-                    <p className="text-xs text-[#667b77]">{index === 1 ? "Margem baixa detectada" : "Operação saudável"}</p>
+                    <p className="text-sm font-semibold text-[#153530]">{nome}</p>
+                    <p className="text-xs text-[#667b77]">{detalhe}</p>
                   </div>
                   <span
                     className={
-                      index === 1
-                        ? "w-fit rounded-full bg-[#fff3cd] px-3 py-1 text-xs font-semibold text-[#8a5a00]"
-                        : "w-fit rounded-full bg-[#e0f4ec] px-3 py-1 text-xs font-semibold text-[#0f6b55]"
+                      index === 0
+                        ? "w-fit rounded-full bg-[#e0f4ec] px-3 py-1 text-xs font-semibold text-[#0f6b55]"
+                        : "w-fit rounded-full bg-[#fff3cd] px-3 py-1 text-xs font-semibold text-[#8a5a00]"
                     }
                   >
-                    {index === 1 ? "Atenção" : "Saudável"}
+                    {status}
                   </span>
                 </div>
               ))}
             </div>
           </div>
-          <div className="grid min-w-0 gap-4 sm:grid-cols-2 md:grid-cols-1">
+          <div className="grid min-w-0 gap-4">
             <div className="rounded-lg border border-[#d5e5e0] bg-[#123c3a] p-4 text-white">
               <LineChart className="h-5 w-5 text-[#85e0cd]" aria-hidden="true" />
-              <p className="mt-4 text-sm text-[#b9ded6]">Preço recomendado</p>
-              <p className="mt-2 text-3xl font-semibold">R$ 157,14</p>
-              <p className="mt-2 text-xs text-[#cce8e1]">Cálculo com custo real e margem desejada.</p>
+              <p className="mt-4 text-sm text-[#b9ded6]">Preco recomendado</p>
+              <p className="mt-2 text-3xl font-semibold">R$ 214,30</p>
+              <p className="mt-2 text-xs text-[#cce8e1]">Custo real + margem desejada + taxa.</p>
             </div>
-            <div className="rounded-lg border border-[#d5e5e0] bg-white p-4">
-              <p className="text-xs font-semibold uppercase text-[#0f766e]">Documentos</p>
+            <div className="rounded-lg border border-[#f0d1d8] bg-[#fff8f9] p-4">
+              <p className="text-xs font-semibold uppercase text-[#b9475d]">Copiloto de Lucro</p>
               <div className="mt-4 space-y-2">
-                {["Plano alimentar", "Termo Beauty", "Solicitação de exames"].map((item) => (
-                  <div key={item} className="flex items-center gap-2 rounded-md bg-[#f1f8f5] px-3 py-2 text-sm text-[#1f3c38]">
-                    <FileCheck2 className="h-4 w-4 shrink-0 text-[#0f766e]" aria-hidden="true" />
+                {["Revisar custo do peeling", "Simular pacote com manutencao", "Aprovar reajuste antes da campanha"].map((item) => (
+                  <div key={item} className="flex items-center gap-2 rounded-md bg-white px-3 py-2 text-sm text-[#1f3c38]">
+                    <CheckCircle2 className="h-4 w-4 shrink-0 text-[#0f766e]" aria-hidden="true" />
                     <span className="min-w-0">{item}</span>
                   </div>
                 ))}

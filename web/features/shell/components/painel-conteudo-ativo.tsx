@@ -48,6 +48,7 @@ function renderizarSecaoAtiva(
     case "nutri-pos-venda":
       return <PosVendaOperacionalView empresaId={empresaId} area="NUTRI" />;
     case "beauty-inicio":
+    case "beauty-lucro":
     case "beauty-agenda":
     case "beauty-clientes":
     case "beauty-ficha":

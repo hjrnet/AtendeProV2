@@ -385,3 +385,9 @@ Cada TASK é uma AI Work Order oficial. O agente só pode executar tasks listada
 | Task | Nome | Descrição | Status |
 | --- | --- | --- | --- |
 | TASK-R36-001 | Exibir saúde operacional da observabilidade sandbox | Definir indicador de saúde (`SAUDAVEL`, `ATENCAO`, `CRITICO`) com thresholds, resumo e integração no painel do Admin SaaS. | CONCLUIDA |
+
+## R37 — Beauty IA rumo a produto vendavel
+
+| Task | Nome | Descricao | Status |
+| --- | --- | --- | --- |
+| TASK-R37-001 | Reposicionar Beauty IA como produto vendavel | Formalizar foco comercial Beauty IA, matriz funcional vendavel, copiloto financeiro seguro, roteiro demo e primeira experiencia web orientada a lucro real por procedimento. | CONCLUIDA |

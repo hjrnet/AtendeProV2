@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import { LandingPagePublica } from "@/features/marketing/components/landing-page-publica";
 
 export const metadata: Metadata = {
-  title: "AtendePro | SaaS profissional para clínicas, saúde e beleza",
+  title: "AtendePro Beauty IA | Lucro real para estetica",
   description:
-    "AtendePro organiza agenda, pacientes, custos, precificação, documentos e verticais profissionais em um SaaS premium multiempresa."
+    "AtendePro Beauty IA ajuda estudios de estetica e beleza a calcular custo real, margem, preco recomendado e lucro por procedimento."
 };
 
 export default function Home() {

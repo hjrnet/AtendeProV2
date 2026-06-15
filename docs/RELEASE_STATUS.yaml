@@ -1,7 +1,7 @@
 ﻿project: AtendePro
 strategy: professional_complete
-current_release: R36
-last_completed_task: TASK-R36-001
+current_release: R37
+last_completed_task: TASK-R37-001
 next_task: A_DEFINIR
 releases:
   R0:
@@ -354,3 +354,8 @@ releases:
     status: CONCLUIDA
     tasks:
       TASK-R36-001: CONCLUIDA
+  R37:
+    name: "R37 — Beauty IA rumo a produto vendavel"
+    status: CONCLUIDA
+    tasks:
+      TASK-R37-001: CONCLUIDA

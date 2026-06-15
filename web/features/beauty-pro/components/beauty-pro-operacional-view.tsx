@@ -71,6 +71,7 @@ type BeautyProOperacionalViewProps = {
 
 type FocoWorkspaceBeautyPro =
   | "beauty-inicio"
+  | "beauty-lucro"
   | "beauty-agenda"
   | "beauty-clientes"
   | "beauty-ficha"
@@ -394,7 +395,7 @@ export function BeautyProOperacionalView({ empresaId, focoWorkspace = "beauty-in
   const integracoesQuery = useQuery({
     queryKey: ["beauty-pro-integracoes", empresaId],
     queryFn: () => consultarIntegracoesOperacionaisBeautyPro(empresaId),
-    enabled: Boolean(empresaId && focoWorkspace === "beauty-inicio")
+    enabled: Boolean(empresaId && ["beauty-inicio", "beauty-lucro"].includes(focoWorkspace))
   });
 
   const clientes = clientesQuery.data?.itens ?? [];
@@ -446,6 +447,10 @@ export function BeautyProOperacionalView({ empresaId, focoWorkspace = "beauty-in
   }
 
   const visao = visaoQuery.data;
+
+  if (focoWorkspace === "beauty-lucro") {
+    return <PainelLucroRealBeautyIa integracoes={integracoesQuery.data} carregando={integracoesQuery.isLoading} />;
+  }
 
   if (focoWorkspace === "beauty-agenda") {
     return <IntegracoesOperacionaisBeautyPainel empresaId={empresaId} />;
@@ -597,6 +602,157 @@ function TelaInicioBeautyPro({
                 <LinhaClienteBeauty key={cliente.id} cliente={cliente} selecionado={cliente.id === clienteSelecionadoId} onSelecionar={() => onSelecionarCliente(cliente.id)} />
               ))}
               {!clientes.length ? <div className="rounded-md border bg-background p-3 text-sm text-muted-foreground">Nenhum cliente Beauty encontrado.</div> : null}
+            </div>
+          </section>
+        </aside>
+      </div>
+    </section>
+  );
+}
+
+function PainelLucroRealBeautyIa({
+  integracoes,
+  carregando
+}: {
+  integracoes: IntegracoesOperacionaisBeautyPro | undefined;
+  carregando: boolean;
+}) {
+  const simulacoes = integracoes?.simulacoes ?? [];
+  const faturamentoEstimado = simulacoes.reduce((total, simulacao) => total + simulacao.precoVenda, 0);
+  const lucroEstimado = simulacoes.reduce((total, simulacao) => total + simulacao.lucroEstimado, 0);
+  const margemMedia = simulacoes.length
+    ? simulacoes.reduce((total, simulacao) => total + simulacao.margemRealPercentual, 0) / simulacoes.length
+    : 0;
+  const procedimentosEmRisco = simulacoes.filter((simulacao) => simulacao.alerta || simulacao.statusMargem !== "SAUDAVEL").length;
+  const recomendacoes = gerarRecomendacoesLucroBeautyIa(simulacoes);
+
+  if (carregando) {
+    return (
+      <section className="rounded-lg border border-rose-200 bg-rose-50/45 p-4">
+        <div className="flex min-h-44 items-center justify-center text-sm font-medium text-rose-800">
+          <LoaderCircle className="mr-2 h-4 w-4 animate-spin" />
+          Calculando lucro real Beauty IA
+        </div>
+      </section>
+    );
+  }
+
+  return (
+    <section className="grid min-w-0 gap-4">
+      <div className="rounded-lg border border-rose-200 bg-white p-4 shadow-sm">
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
+          <div className="min-w-0">
+            <p className="text-sm font-semibold text-rose-900">AtendePro Beauty IA</p>
+            <h4 className="mt-1 text-xl font-semibold text-card-foreground">Lucro real por procedimento</h4>
+            <p className="mt-2 max-w-3xl text-sm leading-6 text-muted-foreground">
+              Visao financeira para estetica: custo, preco praticado, lucro, margem e ajuste recomendado antes de vender ou repetir um procedimento.
+            </p>
+          </div>
+          <span className="inline-flex w-fit items-center gap-2 rounded-md border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-900">
+            <Sparkles className="h-4 w-4" />
+            Copiloto financeiro beta
+          </span>
+        </div>
+      </div>
+
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <ResumoFichaBeauty rotulo="Faturamento estimado" valor={formatarMoeda(faturamentoEstimado)} texto />
+        <ResumoFichaBeauty rotulo="Lucro estimado" valor={formatarMoeda(lucroEstimado)} texto destaque={lucroEstimado < 0} />
+        <ResumoFichaBeauty rotulo="Margem media" valor={`${formatarNumero(Number(margemMedia.toFixed(1)))}%`} texto destaque={margemMedia < 25} />
+        <ResumoFichaBeauty rotulo="Procedimentos em risco" valor={procedimentosEmRisco} destaque={procedimentosEmRisco > 0} />
+      </div>
+
+      <div className="grid min-w-0 gap-4 xl:grid-cols-[minmax(0,1fr)_380px]">
+        <section className="rounded-lg border bg-white p-4 shadow-sm">
+          <div className="flex flex-col gap-2 border-b pb-4 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <p className="text-sm font-semibold text-card-foreground">Mapa de lucro Beauty</p>
+              <p className="text-sm leading-6 text-muted-foreground">Procedimentos ordenados para revisar preco, custo e margem com seguranca operacional.</p>
+            </div>
+            <span className="w-fit rounded-md border border-slate-200 bg-background px-2 py-1 text-xs font-semibold text-muted-foreground">
+              {simulacoes.length} procedimentos
+            </span>
+          </div>
+
+          {simulacoes.length ? (
+            <div className="mt-4 overflow-x-auto">
+              <table className="w-full min-w-[820px] text-left text-sm">
+                <thead className="text-xs uppercase text-muted-foreground">
+                  <tr className="border-b">
+                    <th className="px-3 py-2 font-semibold">Procedimento</th>
+                    <th className="px-3 py-2 font-semibold">Preco</th>
+                    <th className="px-3 py-2 font-semibold">Custo</th>
+                    <th className="px-3 py-2 font-semibold">Lucro</th>
+                    <th className="px-3 py-2 font-semibold">Margem</th>
+                    <th className="px-3 py-2 font-semibold">Recomendado</th>
+                    <th className="px-3 py-2 font-semibold">Status</th>
+                    <th className="px-3 py-2 font-semibold">Acao</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {simulacoes.map((simulacao) => {
+                    const diferencaPreco = simulacao.precoRecomendado - simulacao.precoVenda;
+                    return (
+                      <tr key={simulacao.id} className="border-b last:border-0">
+                        <td className="px-3 py-3 font-medium text-card-foreground">{simulacao.nomeProcedimento}</td>
+                        <td className="px-3 py-3 text-muted-foreground">{formatarMoeda(simulacao.precoVenda)}</td>
+                        <td className="px-3 py-3 text-muted-foreground">{formatarMoeda(simulacao.custoTotal)}</td>
+                        <td className={cn("px-3 py-3 font-semibold", simulacao.lucroEstimado < 0 ? "text-red-700" : "text-emerald-700")}>
+                          {formatarMoeda(simulacao.lucroEstimado)}
+                        </td>
+                        <td className="px-3 py-3 text-muted-foreground">{formatarNumero(simulacao.margemRealPercentual)}%</td>
+                        <td className="px-3 py-3 text-muted-foreground">{formatarMoeda(simulacao.precoRecomendado)}</td>
+                        <td className="px-3 py-3">
+                          <span className={cn("inline-flex rounded-md border px-2 py-1 text-xs font-semibold", classeStatusMargem(simulacao.statusMargem))}>
+                            {simulacao.statusRotulo}
+                          </span>
+                        </td>
+                        <td className="px-3 py-3 text-xs font-medium text-muted-foreground">
+                          {diferencaPreco > 0 ? `Subir ${formatarMoeda(diferencaPreco)}` : "Manter e acompanhar"}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <div className="mt-4 rounded-md border bg-background p-4 text-sm leading-6 text-muted-foreground">
+              Cadastre seu primeiro procedimento com custos, tempo e preco para a Beauty IA calcular lucro real e margem antes da venda.
+            </div>
+          )}
+        </section>
+
+        <aside className="grid gap-4">
+          <section className="rounded-lg border border-rose-200 bg-rose-50/35 p-4 shadow-sm">
+            <div className="border-b border-rose-100 pb-3">
+              <p className="text-sm font-semibold text-card-foreground">Copiloto de Lucro</p>
+              <p className="mt-1 text-xs leading-5 text-muted-foreground">Recomendacoes financeiras explicaveis. Nenhuma sugestao clinica e aplicada automaticamente.</p>
+            </div>
+            <div className="mt-3 grid gap-3">
+              {recomendacoes.map((recomendacao) => (
+                <article key={recomendacao.titulo} className="rounded-md border bg-white p-3">
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <p className="text-sm font-semibold text-card-foreground">{recomendacao.titulo}</p>
+                      <p className="mt-1 text-xs leading-5 text-muted-foreground">{recomendacao.descricao}</p>
+                    </div>
+                    <span
+                      className={cn(
+                        "shrink-0 rounded-md border px-2 py-1 text-xs font-semibold",
+                        recomendacao.prioridade === "ALTA"
+                          ? "border-red-200 bg-red-50 text-red-800"
+                          : recomendacao.prioridade === "MEDIA"
+                            ? "border-amber-200 bg-amber-50 text-amber-900"
+                            : "border-emerald-200 bg-emerald-50 text-emerald-800"
+                      )}
+                    >
+                      {recomendacao.prioridade}
+                    </span>
+                  </div>
+                  <p className="mt-2 text-xs font-medium text-rose-900">{recomendacao.acao}</p>
+                </article>
+              ))}
             </div>
           </section>
         </aside>
@@ -2811,6 +2967,70 @@ function classeStatusAgenda(status: string) {
     CANCELADO: "border-slate-200 bg-slate-50 text-slate-700"
   };
   return classes[status] ?? "border bg-background text-muted-foreground";
+}
+
+function gerarRecomendacoesLucroBeautyIa(simulacoes: SimulacaoBeautyPro[]) {
+  if (!simulacoes.length) {
+    return [
+      {
+        titulo: "Cadastrar procedimento piloto",
+        descricao: "Comece por um procedimento de alta demanda com preco, custo de insumos, tempo e margem desejada.",
+        acao: "Depois do cadastro, a Beauty IA calcula lucro real e preco recomendado.",
+        prioridade: "MEDIA" as const
+      }
+    ];
+  }
+
+  const simulacoesEmRisco = simulacoes
+    .filter((simulacao) => simulacao.alerta || simulacao.statusMargem !== "SAUDAVEL")
+    .sort((a, b) => a.margemRealPercentual - b.margemRealPercentual);
+
+  const recomendacoes = simulacoesEmRisco.slice(0, 3).map((simulacao) => {
+    if (simulacao.statusMargem === "PREJUIZO") {
+      return {
+        titulo: `Suspender revisao de ${simulacao.nomeProcedimento}`,
+        descricao: `O procedimento esta com lucro estimado de ${formatarMoeda(simulacao.lucroEstimado)} e margem de ${formatarNumero(simulacao.margemRealPercentual)}%.`,
+        acao: `Recalcular custo e aprovar preco minimo de ${formatarMoeda(simulacao.precoRecomendado)} antes de nova venda.`,
+        prioridade: "ALTA" as const
+      };
+    }
+
+    if (simulacao.statusMargem === "MARGEM_BAIXA") {
+      return {
+        titulo: `Ajustar preco de ${simulacao.nomeProcedimento}`,
+        descricao: `A margem esta abaixo do alvo e o preco praticado e ${formatarMoeda(simulacao.precoVenda)}.`,
+        acao: `Simular aumento ate ${formatarMoeda(simulacao.precoRecomendado)} ou reduzir insumos sem afetar a entrega.`,
+        prioridade: "MEDIA" as const
+      };
+    }
+
+    return {
+      titulo: `Monitorar ${simulacao.nomeProcedimento}`,
+      descricao: `A margem de ${formatarNumero(simulacao.margemRealPercentual)}% ainda pede acompanhamento antes de escalar a oferta.`,
+      acao: "Acompanhar custo de insumos, tempo de sala e comissao nas proximas sessoes.",
+      prioridade: "MEDIA" as const
+    };
+  });
+
+  if (recomendacoes.length) {
+    return recomendacoes;
+  }
+
+  const melhorProcedimento = [...simulacoes].sort((a, b) => b.lucroEstimado - a.lucroEstimado)[0];
+  return [
+    {
+      titulo: `Escalar ${melhorProcedimento.nomeProcedimento}`,
+      descricao: `Procedimento saudavel com lucro estimado de ${formatarMoeda(melhorProcedimento.lucroEstimado)} por atendimento.`,
+      acao: "Transformar em pacote, campanha de recorrencia ou combo com manutencao.",
+      prioridade: "BAIXA" as const
+    },
+    {
+      titulo: "Revisar catalogo mensal",
+      descricao: "Mesmo procedimentos saudaveis podem perder margem quando insumos, sala ou comissao mudam.",
+      acao: "Reprocessar simulacoes antes de campanhas e reajustes de tabela.",
+      prioridade: "BAIXA" as const
+    }
+  ];
 }
 
 function classeStatusMargem(status: string) {

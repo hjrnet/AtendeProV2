@@ -17,6 +17,7 @@ export type SecaoPrincipal =
   | "nutri-documentos"
   | "nutri-pos-venda"
   | "beauty-inicio"
+  | "beauty-lucro"
   | "beauty-agenda"
   | "beauty-clientes"
   | "beauty-ficha"

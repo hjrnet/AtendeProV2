@@ -12,6 +12,7 @@ import {
   Gauge,
   HeartHandshake,
   LayoutDashboard,
+  LineChart,
   PackageCheck,
   TrendingUp,
   UserRound,
@@ -28,6 +29,7 @@ import { MenuPrincipal } from "@/features/shell/components/menu-principal";
 import { NavegacaoMobile } from "@/features/shell/components/navegacao-mobile";
 import { PainelConteudoAtivo } from "@/features/shell/components/painel-conteudo-ativo";
 import type { SecaoPrincipal, SecaoPrincipalConfig } from "@/features/shell/types";
+import { featureFlagsAtendePro } from "@/features/workspace/lib/feature-flags";
 import { resolverWorkspacePorPerfil } from "@/features/workspace/lib/resolver-workspace-por-perfil";
 
 type ShellAtendeProProps = {
@@ -275,6 +277,81 @@ const secoesBeautyPro: SecaoPrincipalConfig[] = [
   }
 ];
 
+const secoesBeautyIaPilot: SecaoPrincipalConfig[] = [
+  {
+    id: "beauty-inicio",
+    label: "Beauty IA",
+    labelCurto: "Beauty IA",
+    titulo: "AtendePro Beauty IA",
+    descricao: "Workspace focado em lucro real, agenda, estoque e recorrencia para estetica.",
+    icon: Sparkles
+  },
+  {
+    id: "beauty-lucro",
+    label: "Lucro real",
+    labelCurto: "Lucro",
+    titulo: "Lucro real por procedimento",
+    descricao: "Margem, custo, preco recomendado e recomendacoes financeiras seguras por procedimento.",
+    icon: LineChart
+  },
+  {
+    id: "beauty-agenda",
+    label: "Agenda e precos",
+    labelCurto: "Agenda",
+    titulo: "Agenda e precos Beauty",
+    descricao: "Atendimentos, servicos e simulacoes operacionais da rotina Beauty IA.",
+    icon: CalendarDays
+  },
+  {
+    id: "beauty-estoque",
+    label: "Estoque",
+    labelCurto: "Estoque",
+    titulo: "Estoque Beauty",
+    descricao: "Produtos, lotes, validade, baixo estoque, baixas e kits por procedimento.",
+    icon: PackageCheck
+  },
+  {
+    id: "beauty-clientes",
+    label: "Clientes",
+    labelCurto: "Clientes",
+    titulo: "Clientes Beauty",
+    descricao: "Lista, busca e selecao de clientes para ficha, historico e recorrencia.",
+    icon: Users
+  },
+  {
+    id: "beauty-protocolos",
+    label: "Pacotes",
+    labelCurto: "Pacotes",
+    titulo: "Pacotes e sessoes",
+    descricao: "Protocolos esteticos, execucao de sessoes, evolucao e historico por cliente.",
+    icon: Sparkles
+  },
+  {
+    id: "beauty-pos-venda",
+    label: "Pos-venda",
+    labelCurto: "Pos",
+    titulo: "Pos-venda Beauty",
+    descricao: "Manutencao, retorno, pacotes, NPS, campanhas e recorrencia em estetica.",
+    icon: HeartHandshake
+  },
+  {
+    id: "beauty-termos",
+    label: "Seguranca",
+    labelCurto: "Seguro",
+    titulo: "Termos, evidencias e produtos",
+    descricao: "Consentimentos, evidencias seguras, produtos/lotes e rastreabilidade operacional.",
+    icon: FileText
+  },
+  {
+    id: "precificacao",
+    label: "Calculadora",
+    labelCurto: "Preco",
+    titulo: "Precificacao Beauty",
+    descricao: "Simulador de custo real e margem para estetica e beleza.",
+    icon: BadgeDollarSign
+  }
+];
+
 export function ShellAtendePro({ sessao }: ShellAtendeProProps) {
   const router = useRouter();
   const workspaceProfissional = resolverWorkspacePorPerfil(sessao.usuario);
@@ -283,7 +360,7 @@ export function ShellAtendePro({ sessao }: ShellAtendeProProps) {
       return secoesNutriPro;
     }
     if (workspaceProfissional?.tipo === "BEAUTY_PRO") {
-      return secoesBeautyPro;
+      return featureFlagsAtendePro.beautyIaPilot ? secoesBeautyIaPilot : secoesBeautyPro;
     }
     return secoesPrincipais;
   }, [workspaceProfissional?.tipo]);

@@ -483,3 +483,21 @@ Entregas planejadas:
 Tasks:
 
 - TASK-R36-001: Exibir saúde operacional da observabilidade sandbox — CONCLUIDA.
+
+## R37 — Beauty IA rumo a produto vendavel
+
+Status: CONCLUIDA em 2026-06-14.
+
+Objetivo: reposicionar a proxima etapa comercial do AtendePro para um produto inicial mais vendavel, com Beauty IA como porta de entrada e promessa clara de lucro real por procedimento estetico.
+
+Entregas planejadas:
+
+- Formalizar que a frente comercial prioritaria e Beauty IA, sem abandonar a arquitetura multi-vertical do AtendePro.
+- Separar o que pode ser vendido agora, o que entra como beta, o que fica apenas em demo e o que permanece futuro.
+- Definir o Copiloto de Lucro como IA financeira/operacional explicavel, sem recomendacao clinica autonoma.
+- Criar checklist de prontidao de producao e roteiro de demo para orientar validacao comercial.
+- Ajustar a experiencia web inicial para evidenciar lucro real, custo de procedimento e recomendacoes financeiras seguras.
+
+Tasks:
+
+- TASK-R37-001: Reposicionar Beauty IA como produto vendavel — CONCLUIDA.
