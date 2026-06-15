@@ -29,6 +29,7 @@ import br.com.atendepro.modules.pagamento.application.port.in.ListarPagamentosSa
 import br.com.atendepro.modules.pagamento.application.port.in.ReconciliarDivergenciasPagamentosSandboxUseCase;
 import br.com.atendepro.modules.pagamento.application.port.in.RegistrarWebhookAsaasUseCase;
 import br.com.atendepro.modules.pagamento.application.port.in.ExportarObservabilidadePagamentosSandboxUseCase;
+import br.com.atendepro.modules.pagamento.application.port.in.ObterSaudeObservabilidadePagamentosSandboxUseCase;
 import br.com.atendepro.modules.pagamento.application.port.out.AtualizarCobrancaPagamentoPort;
 import br.com.atendepro.modules.pagamento.application.port.out.AtualizarPagamentoAssinaturaPort;
 import br.com.atendepro.modules.pagamento.application.port.out.CarregarCobrancaPagamentoPorReferenciaExternaPort;
@@ -39,6 +40,7 @@ import br.com.atendepro.modules.pagamento.application.port.out.SalvarCobrancaPag
 import br.com.atendepro.modules.pagamento.application.port.out.SalvarEventoPagamentoGatewayPort;
 import br.com.atendepro.modules.pagamento.application.port.out.SalvarPagamentoAssinaturaPort;
 import br.com.atendepro.modules.pagamento.application.result.CheckoutPagamentoResult;
+import br.com.atendepro.modules.pagamento.application.result.ObservabilidadePagamentosSandboxSaudeResult;
 import br.com.atendepro.modules.pagamento.application.port.out.ListarPagamentosSandboxPort;
 import br.com.atendepro.modules.pagamento.application.port.out.ObterObservabilidadePagamentosSandboxPort;
 import br.com.atendepro.modules.pagamento.application.result.ReconciliacaoDivergenciaPagamentosSandboxItemResult;
@@ -66,6 +68,7 @@ public class PagamentoService implements
         RegistrarWebhookAsaasUseCase,
         ListarPagamentosSandboxUseCase,
         ObterObservabilidadePagamentosSandboxUseCase,
+        ObterSaudeObservabilidadePagamentosSandboxUseCase,
         ExportarObservabilidadePagamentosSandboxUseCase,
         ReconciliarDivergenciasPagamentosSandboxUseCase {
 
@@ -157,6 +160,50 @@ public class PagamentoService implements
                 severidade,
                 intervalo[0],
                 intervalo[1]
+        );
+    }
+
+    @Override
+    public ObservabilidadePagamentosSandboxSaudeResult consultarSaudeObservabilidadePagamentosSandbox(
+            UUID empresaId,
+            String statusAssinatura,
+            String eventoTipo,
+            String tipoDivergencia,
+            String severidade,
+            String dataInicio,
+            String dataFim
+    ) {
+        PagamentosSandboxObservabilidadeResult observabilidade = consultarObservabilidadePagamentosSandbox(
+                empresaId,
+                statusAssinatura,
+                eventoTipo,
+                tipoDivergencia,
+                severidade,
+                dataInicio,
+                dataFim
+        );
+
+        long totalAltas = observabilidade.divergencias().stream()
+                .filter(divergencia -> "ALTA".equals(divergencia.severidade()))
+                .count();
+        long totalMedias = observabilidade.divergencias().stream()
+                .filter(divergencia -> "MEDIA".equals(divergencia.severidade()))
+                .count();
+        long totalBaixas = observabilidade.divergencias().stream()
+                .filter(divergencia -> "BAIXA".equals(divergencia.severidade()))
+                .count();
+
+        var totalDivergencias = observabilidade.divergencias().size();
+        var status = calcularStatusSaude(totalAltas, totalMedias, totalDivergencias);
+        var resumo = gerarResumoSaude(totalDivergencias, totalAltas, totalMedias, totalBaixas);
+
+        return new ObservabilidadePagamentosSandboxSaudeResult(
+                status,
+                totalDivergencias,
+                totalAltas,
+                totalMedias,
+                totalBaixas,
+                resumo
         );
     }
 
@@ -490,6 +537,33 @@ public class PagamentoService implements
         if (esperado != null && !esperado.isBlank() && !esperado.equals(token)) {
             throw new BusinessException("PAGAMENTO_WEBHOOK_TOKEN_INVALIDO", "Token de webhook invalido.");
         }
+    }
+
+    private String calcularStatusSaude(long totalAltas, long totalMedias, long totalDivergencias) {
+        if (totalAltas >= 3) {
+            return "CRITICO";
+        }
+        if (totalAltas >= 1 || totalMedias >= 4) {
+            return "ATENCAO";
+        }
+        if (totalDivergencias >= 1) {
+            return "ATENCAO";
+        }
+        return "SAUDAVEL";
+    }
+
+    private String gerarResumoSaude(long totalDivergencias, long totalAltas, long totalMedias, long totalBaixas) {
+        if (totalDivergencias == 0) {
+            return "Nenhuma divergencia ativa no periodo filtrado.";
+        }
+
+        return String.format(
+                "%d divergencia(s) ativas: %d alta, %d media, %d baixa.",
+                totalDivergencias,
+                totalAltas,
+                totalMedias,
+                totalBaixas
+        );
     }
 
     private LocalDate[] resolverIntervaloDatasObservabilidade(String dataInicio, String dataFim) {

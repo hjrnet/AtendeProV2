@@ -7,6 +7,7 @@ import {
   CreditCard,
   Download,
   LoaderCircle,
+  Network,
   PlayCircle,
   RefreshCw,
   ShieldCheck,
@@ -16,6 +17,7 @@ import {
 
 import {
   consultarObservabilidadePagamentosSandbox,
+  consultarSaudeObservabilidadePagamentosSandbox,
   listarPagamentosSandbox,
   listarPlanos,
   reconciliarDivergenciasPagamentosSandbox,
@@ -23,6 +25,7 @@ import {
   exportarObservabilidadePagamentosSandboxCsv,
   registrarWebhookAsaasSandbox,
   type ObservabilidadePagamentosSandboxDivergencia,
+  type ObservabilidadePagamentosSandboxSaude,
   type ReconciliacaoDivergenciasPagamentosSandboxResult,
   type PagamentoSandboxResumo,
   type Plano,
@@ -102,8 +105,32 @@ export function AdminSaasPagamentosR31View({ empresaId }: AdminSaasPagamentosR31
     enabled: Boolean(empresaId)
   });
 
+  const observabilidadeSaudeQuery = useQuery({
+    queryKey: [
+      "admin-pagamentos-observabilidade-saude-sandbox",
+      empresaId,
+      filtroStatusAssinatura,
+      filtroEventoTipo,
+      filtroTipoDivergencia,
+      filtroSeveridade,
+      filtroDataInicio,
+      filtroDataFim
+    ],
+    queryFn: () => consultarSaudeObservabilidadePagamentosSandbox({
+      empresaId,
+      statusAssinatura: filtroStatusAssinatura || undefined,
+      eventoTipo: filtroEventoTipo || undefined,
+      tipoDivergencia: filtroTipoDivergencia || undefined,
+      severidade: filtroSeveridade || undefined,
+      dataInicio: filtroDataInicio || undefined,
+      dataFim: filtroDataFim || undefined
+    }),
+    enabled: Boolean(empresaId)
+  });
+
   const observabilidade = observabilidadeQuery.data;
   const indicadores = observabilidade?.indicadores;
+  const saudeObservabilidade = observabilidadeSaudeQuery.data;
   const divergencias = observabilidade?.divergencias ?? [];
 
   const planos = useMemo(() => (planosQuery.data?.itens ?? []).filter((plano) => plano.ativo), [planosQuery.data?.itens]);
@@ -129,6 +156,7 @@ export function AdminSaasPagamentosR31View({ empresaId }: AdminSaasPagamentosR31
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ["admin-pagamentos-sandbox", empresaId] });
       await queryClient.invalidateQueries({ queryKey: ["admin-pagamentos-observabilidade-sandbox", empresaId] });
+      await queryClient.invalidateQueries({ queryKey: ["admin-pagamentos-observabilidade-saude-sandbox", empresaId] });
       await queryClient.invalidateQueries({ queryKey: ["admin-saas-auditoria-r28"] });
     }
   });
@@ -150,6 +178,7 @@ export function AdminSaasPagamentosR31View({ empresaId }: AdminSaasPagamentosR31
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ["admin-pagamentos-sandbox", empresaId] });
       await queryClient.invalidateQueries({ queryKey: ["admin-pagamentos-observabilidade-sandbox", empresaId] });
+      await queryClient.invalidateQueries({ queryKey: ["admin-pagamentos-observabilidade-saude-sandbox", empresaId] });
       await queryClient.invalidateQueries({ queryKey: ["admin-saas-auditoria-r28"] });
     }
   });
@@ -180,6 +209,7 @@ export function AdminSaasPagamentosR31View({ empresaId }: AdminSaasPagamentosR31
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ["admin-pagamentos-sandbox", empresaId] });
       await queryClient.invalidateQueries({ queryKey: ["admin-pagamentos-observabilidade-sandbox", empresaId] });
+      await queryClient.invalidateQueries({ queryKey: ["admin-pagamentos-observabilidade-saude-sandbox", empresaId] });
     }
   });
 
@@ -197,6 +227,7 @@ export function AdminSaasPagamentosR31View({ empresaId }: AdminSaasPagamentosR31
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ["admin-pagamentos-sandbox", empresaId] });
       await queryClient.invalidateQueries({ queryKey: ["admin-pagamentos-observabilidade-sandbox", empresaId] });
+      await queryClient.invalidateQueries({ queryKey: ["admin-pagamentos-observabilidade-saude-sandbox", empresaId] });
       await queryClient.invalidateQueries({ queryKey: ["admin-saas-auditoria-r28"] });
     }
   });
@@ -242,10 +273,10 @@ export function AdminSaasPagamentosR31View({ empresaId }: AdminSaasPagamentosR31
               <ShieldCheck className="h-4 w-4" /> R31-R32 sandbox
             </div>
             <h2 className="mt-3 text-2xl font-semibold tracking-tight text-card-foreground">
-              Pagamentos sandbox com observabilidade e reconciliação
+              Pagamentos sandbox com observabilidade e reconciliacao
             </h2>
             <p className="mt-2 max-w-3xl text-sm leading-6 text-muted-foreground">
-              Prepare checkout, simule webhook e acompanhe divergencias de reconciliação por indicador e severidade, sem impactar produção.
+              Prepare checkout, simule webhook e acompanhe divergencias de reconciliacao por indicador e severidade, sem impactar producao.
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -254,6 +285,7 @@ export function AdminSaasPagamentosR31View({ empresaId }: AdminSaasPagamentosR31
               onClick={() => {
                 pagamentosQuery.refetch();
                 observabilidadeQuery.refetch();
+                observabilidadeSaudeQuery.refetch();
               }}
               className="inline-flex h-9 items-center gap-2 rounded-md border bg-background px-3 text-xs font-semibold text-card-foreground transition-colors hover:border-primary/50"
             >
@@ -279,7 +311,7 @@ export function AdminSaasPagamentosR31View({ empresaId }: AdminSaasPagamentosR31
 
       <div className="grid gap-4 xl:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
         <section className="rounded-xl border bg-card p-4 shadow-sm">
-          <CabecalhoR31 icon={CreditCard} titulo="Preparar checkout sandbox" descricao="Usa o endpoint R30 e mantém produção bloqueada." />
+          <CabecalhoR31 icon={CreditCard} titulo="Preparar checkout sandbox" descricao="Usa o endpoint R30 e mantem producao bloqueada." />
           <div className="mt-4 grid gap-3">
             <label className="grid gap-1 text-sm">
               <span className="font-medium text-card-foreground">Plano</span>
@@ -349,8 +381,14 @@ export function AdminSaasPagamentosR31View({ empresaId }: AdminSaasPagamentosR31
       </div>
 
       <section className="rounded-xl border bg-card p-4 shadow-sm">
-        <CabecalhoR31 icon={Target} titulo="Observabilidade e reconciliacao em sandbox" descricao="Use filtros por status, severidade e tipo para conduzir ações de reconciliação rápida." />
+          <CabecalhoR31 icon={Target} titulo="Observabilidade e reconciliacao em sandbox" descricao="Use filtros por status, severidade e tipo para conduzir acoes de reconciliacao rapida." />
         <div className="mt-4 grid gap-3">
+          <SaudeObservabilidade
+            isLoading={observabilidadeSaudeQuery.isLoading}
+            erro={observabilidadeSaudeQuery.error}
+            saude={saudeObservabilidade}
+          />
+
           <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
             <IndicadorPlano titulo="Total checkouts" valor={indicadores?.totalCheckoutsPreparados ?? 0} />
             <IndicadorPlano titulo="Cobrancas recebidas" valor={indicadores?.totalCobrancasRecebidas ?? 0} />
@@ -399,7 +437,7 @@ export function AdminSaasPagamentosR31View({ empresaId }: AdminSaasPagamentosR31
             <FiltroCampo label="Evento do webhook" value={filtroEventoTipo} onChange={setFiltroEventoTipo} options={opcoesEventoTipo} />
             <FiltroCampo label="Tipo divergencia" value={filtroTipoDivergencia} onChange={setFiltroTipoDivergencia} options={opcoesTipoDivergencia} />
             <FiltroCampo label="Severidade" value={filtroSeveridade} onChange={setFiltroSeveridade} options={opcoesSeveridade} />
-            <FiltroCampoData label="Data início" value={filtroDataInicio} onChange={setFiltroDataInicio} />
+            <FiltroCampoData label="Data inicio" value={filtroDataInicio} onChange={setFiltroDataInicio} />
             <FiltroCampoData label="Data fim" value={filtroDataFim} onChange={setFiltroDataFim} />
           </div>
 
@@ -424,7 +462,7 @@ export function AdminSaasPagamentosR31View({ empresaId }: AdminSaasPagamentosR31
       </section>
 
       <section className="rounded-xl border bg-card p-4 shadow-sm">
-        <CabecalhoR31 icon={CheckCircle2} titulo="Pagamentos recentes" descricao="Status operacional persistido pelo módulo de pagamentos sandbox." />
+        <CabecalhoR31 icon={CheckCircle2} titulo="Pagamentos recentes" descricao="Status operacional persistido pelo modulo de pagamentos sandbox." />
         <div className="mt-4 grid gap-3">
           {pagamentosQuery.isLoading ? <EstadoInline texto="Carregando pagamentos sandbox" /> : null}
           {!pagamentosQuery.isLoading && pagamentos.length === 0 ? <EstadoInline texto="Nenhum checkout sandbox preparado ainda." /> : null}
@@ -450,7 +488,79 @@ function CabecalhoR31({ icon: Icon, titulo, descricao }: { icon: typeof CreditCa
 }
 
 function mensagemResumoReconciliacaoLote(resultado: ReconciliacaoDivergenciasPagamentosSandboxResult) {
-  return `Reconciliação em lote concluída: ${resultado.totalProcessadas} processadas, ${resultado.totalDuplicadas} duplicadas, ${resultado.totalIgnoradas} ignoradas, ${resultado.totalFalhas} falhas de ${resultado.totalEncontradas} divergencias.`;
+  return `Reconciliacao em lote concluida: ${resultado.totalProcessadas} processadas, ${resultado.totalDuplicadas} duplicadas, ${resultado.totalIgnoradas} ignoradas, ${resultado.totalFalhas} falhas de ${resultado.totalEncontradas} divergencias.`;
+}
+
+function SaudeObservabilidade({
+  saude,
+  isLoading,
+  erro
+}: {
+  saude: ObservabilidadePagamentosSandboxSaude | undefined;
+  isLoading: boolean;
+  erro: unknown;
+}) {
+  if (isLoading) {
+    return <EstadoInline texto="Carregando saude da observabilidade sandbox." />;
+  }
+
+  if (erro instanceof Error) {
+    return <EstadoInline texto={erro.message} />;
+  }
+
+  if (!saude) {
+    return <EstadoInline texto="Resumo de saude indisponivel no momento." />;
+  }
+
+  return (
+    <article className={`rounded-lg border p-4 ${statusClasseSaude(saude.status)}`}>
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="inline-flex h-9 w-9 items-center justify-center rounded-md bg-white text-primary">
+          <Network className="h-4 w-4" />
+        </span>
+        <div>
+          <p className="text-xs font-semibold text-muted-foreground">Saude operacional</p>
+          <p className={`text-lg font-semibold ${statusTextoSaude(saude.status)}`}>{saude.status}</p>
+        </div>
+      </div>
+      <div className="mt-3 grid gap-2 md:grid-cols-2 xl:grid-cols-4">
+        <IndicadorSaude titulo="Total divergencias" valor={saude.totalDivergencias} />
+        <IndicadorSaude titulo="Divergencias alta" valor={saude.totalDivergenciasAltas} />
+        <IndicadorSaude titulo="Divergencias media" valor={saude.totalDivergenciasMedias} />
+        <IndicadorSaude titulo="Divergencias baixa" valor={saude.totalDivergenciasBaixas} />
+      </div>
+      <p className="mt-3 text-sm text-muted-foreground">{saude.resumo}</p>
+    </article>
+  );
+}
+
+function IndicadorSaude({ titulo, valor }: { titulo: string; valor: number }) {
+  return (
+    <article className="rounded-md border bg-background p-2.5">
+      <p className="text-[11px] text-muted-foreground">{titulo}</p>
+      <p className="mt-1 text-base font-semibold text-card-foreground">{formatarNumero(valor)}</p>
+    </article>
+  );
+}
+
+function statusClasseSaude(status: string) {
+  if (status === "CRITICO") {
+    return "bg-red-50 text-red-900 border-red-300";
+  }
+  if (status === "ATENCAO") {
+    return "bg-amber-50 text-amber-950 border-amber-300";
+  }
+  return "bg-emerald-50 text-emerald-950 border-emerald-300";
+}
+
+function statusTextoSaude(status: string) {
+  if (status === "CRITICO") {
+    return "text-red-900";
+  }
+  if (status === "ATENCAO") {
+    return "text-amber-950";
+  }
+  return "text-emerald-950";
 }
 
 function IndicadorPlano({ titulo, valor }: { titulo: string; valor: number }) {
@@ -600,8 +710,8 @@ function LinhaDivergencia({
       <div className="grid gap-2 md:grid-cols-2">
         <LinhaDetalhe label="Status assinatura" value={divergencia.statusAssinatura} />
         <LinhaDetalhe label="Status cobranca" value={divergencia.statusCobranca ?? "SEM_COBRANCA"} />
-        <LinhaDetalhe label="Último evento" value={divergencia.eventoTipo ?? "SEM_EVENTO"} />
-        <LinhaDetalhe label="Processado" value={divergencia.eventoProcessado === null ? "N/A" : divergencia.eventoProcessado ? "SIM" : "NÃO"} />
+        <LinhaDetalhe label="Ultimo evento" value={divergencia.eventoTipo ?? "SEM_EVENTO"} />
+        <LinhaDetalhe label="Processado" value={divergencia.eventoProcessado === null ? "N/A" : divergencia.eventoProcessado ? "SIM" : "NAO"} />
       </div>
       {mutation.error instanceof Error ? <p className="text-xs text-red-700">{mutation.error.message}</p> : null}
     </article>
@@ -671,3 +781,7 @@ function eventoReconciliacao(divergencia: ObservabilidadePagamentosSandboxDiverg
   }
   return "PAYMENT_OVERDUE" as const;
 }
+
+
+
+

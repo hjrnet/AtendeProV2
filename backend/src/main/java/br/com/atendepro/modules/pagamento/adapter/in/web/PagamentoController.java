@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import br.com.atendepro.modules.pagamento.application.port.in.ObterObservabilidadePagamentosSandboxUseCase;
 import br.com.atendepro.modules.pagamento.application.port.in.ExportarObservabilidadePagamentosSandboxUseCase;
+import br.com.atendepro.modules.pagamento.application.port.in.ObterSaudeObservabilidadePagamentosSandboxUseCase;
 import br.com.atendepro.modules.pagamento.application.port.in.ListarPagamentosSandboxUseCase;
 import br.com.atendepro.modules.pagamento.application.port.in.PrepararCheckoutPagamentoUseCase;
 import br.com.atendepro.modules.pagamento.application.port.in.ReconciliarDivergenciasPagamentosSandboxUseCase;
@@ -34,6 +35,7 @@ public class PagamentoController {
     private final RegistrarWebhookAsaasUseCase registrarWebhookAsaasUseCase;
     private final ListarPagamentosSandboxUseCase listarPagamentosSandboxUseCase;
     private final ObterObservabilidadePagamentosSandboxUseCase obterObservabilidadePagamentosSandboxUseCase;
+    private final ObterSaudeObservabilidadePagamentosSandboxUseCase obterSaudeObservabilidadePagamentosSandboxUseCase;
     private final ExportarObservabilidadePagamentosSandboxUseCase exportarObservabilidadePagamentosSandboxUseCase;
     private final ReconciliarDivergenciasPagamentosSandboxUseCase reconciliarDivergenciasPagamentosSandboxUseCase;
 
@@ -42,6 +44,7 @@ public class PagamentoController {
             RegistrarWebhookAsaasUseCase registrarWebhookAsaasUseCase,
             ListarPagamentosSandboxUseCase listarPagamentosSandboxUseCase,
             ObterObservabilidadePagamentosSandboxUseCase obterObservabilidadePagamentosSandboxUseCase,
+            ObterSaudeObservabilidadePagamentosSandboxUseCase obterSaudeObservabilidadePagamentosSandboxUseCase,
             ExportarObservabilidadePagamentosSandboxUseCase exportarObservabilidadePagamentosSandboxUseCase,
             ReconciliarDivergenciasPagamentosSandboxUseCase reconciliarDivergenciasPagamentosSandboxUseCase
     ) {
@@ -49,6 +52,7 @@ public class PagamentoController {
         this.registrarWebhookAsaasUseCase = registrarWebhookAsaasUseCase;
         this.listarPagamentosSandboxUseCase = listarPagamentosSandboxUseCase;
         this.obterObservabilidadePagamentosSandboxUseCase = obterObservabilidadePagamentosSandboxUseCase;
+        this.obterSaudeObservabilidadePagamentosSandboxUseCase = obterSaudeObservabilidadePagamentosSandboxUseCase;
         this.exportarObservabilidadePagamentosSandboxUseCase = exportarObservabilidadePagamentosSandboxUseCase;
         this.reconciliarDivergenciasPagamentosSandboxUseCase = reconciliarDivergenciasPagamentosSandboxUseCase;
     }
@@ -77,6 +81,29 @@ public class PagamentoController {
     ) {
         return ResponseEntity.ok(PagamentosSandboxObservabilidadeResponse.de(
                 obterObservabilidadePagamentosSandboxUseCase.consultarObservabilidadePagamentosSandbox(
+                        empresaId,
+                        statusAssinatura,
+                        eventoTipo,
+                        tipoDivergencia,
+                        severidade,
+                        dataInicio,
+                        dataFim
+                )
+        ));
+    }
+
+    @GetMapping("/observabilidade/saude")
+    public ResponseEntity<ObservabilidadePagamentosSandboxSaudeResponse> consultarSaudeObservabilidadePagamentos(
+            @RequestParam(required = false) UUID empresaId,
+            @RequestParam(required = false) String statusAssinatura,
+            @RequestParam(required = false) String eventoTipo,
+            @RequestParam(required = false) String tipoDivergencia,
+            @RequestParam(required = false) String severidade,
+            @RequestParam(required = false) String dataInicio,
+            @RequestParam(required = false) String dataFim
+    ) {
+        return ResponseEntity.ok(ObservabilidadePagamentosSandboxSaudeResponse.de(
+                obterSaudeObservabilidadePagamentosSandboxUseCase.consultarSaudeObservabilidadePagamentosSandbox(
                         empresaId,
                         statusAssinatura,
                         eventoTipo,

@@ -44,6 +44,7 @@ import br.com.atendepro.modules.pagamento.application.port.out.SalvarPagamentoAs
 import br.com.atendepro.modules.pagamento.application.result.ReconciliacaoDivergenciasPagamentosSandboxResult;
 import br.com.atendepro.modules.pagamento.application.result.ObservabilidadePagamentosSandboxIndicadorResult;
 import br.com.atendepro.modules.pagamento.application.result.ObservabilidadePagamentosSandboxDivergenciaResult;
+import br.com.atendepro.modules.pagamento.application.result.ObservabilidadePagamentosSandboxSaudeResult;
 import br.com.atendepro.modules.pagamento.domain.model.CobrancaPagamento;
 import br.com.atendepro.modules.pagamento.domain.model.EventoPagamentoGateway;
 import br.com.atendepro.modules.pagamento.domain.model.PagamentoAssinatura;
@@ -147,6 +148,145 @@ class PagamentoServiceTest {
         var result = service.consultarObservabilidadePagamentosSandbox(EMPRESA_ID, null, null, null, null, null, null);
 
         assertThat(result.indicadores().totalCheckoutsPreparados()).isEqualTo(1);
+    }
+
+    @Test
+    void deveConsultarSaudeDaObservabilidadeComoSaudavel() {
+        definirSuperAdmin();
+        var service = criarService("sandbox", "segredo", new FakeObservabilidadePort(List.of()));
+
+        ObservabilidadePagamentosSandboxSaudeResult result = service.consultarSaudeObservabilidadePagamentosSandbox(
+                EMPRESA_ID,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null
+        );
+
+        assertThat(result.status()).isEqualTo("SAUDAVEL");
+        assertThat(result.totalDivergencias()).isEqualTo(0);
+        assertThat(result.totalDivergenciasAltas()).isEqualTo(0);
+        assertThat(result.totalDivergenciasMedias()).isEqualTo(0);
+        assertThat(result.totalDivergenciasBaixas()).isEqualTo(0);
+        assertThat(result.resumo()).isEqualTo("Nenhuma divergencia ativa no periodo filtrado.");
+    }
+
+    @Test
+    void deveConsultarSaudeDaObservabilidadeComoAtencaoPorDivergenciaMedia() {
+        definirSuperAdmin();
+        var divergencia = new ObservabilidadePagamentosSandboxDivergenciaResult(
+                UUID.fromString("22222222-2222-4222-8222-222222222222"),
+                EMPRESA_ID,
+                PLANO_ID,
+                ASSINATURA_ID,
+                "ASSINATURA_SEM_COBRANCA",
+                "MEDIA",
+                "Resumo de divergencia media para teste de atencao.",
+                StatusPagamentoAssinatura.AGUARDANDO_PAGAMENTO.name(),
+                StatusCobrancaPagamento.PENDENTE.name(),
+                "assinatura-teste",
+                "cobranca-teste",
+                "CHECKOUT_PREPARADO",
+                true,
+                AGORA,
+                AGORA
+        );
+        var service = criarService("sandbox", "segredo", new FakeObservabilidadePort(List.of(divergencia)));
+
+        ObservabilidadePagamentosSandboxSaudeResult result = service.consultarSaudeObservabilidadePagamentosSandbox(
+                EMPRESA_ID,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null
+        );
+
+        assertThat(result.status()).isEqualTo("ATENCAO");
+        assertThat(result.totalDivergencias()).isEqualTo(1);
+        assertThat(result.totalDivergenciasAltas()).isEqualTo(0);
+        assertThat(result.totalDivergenciasMedias()).isEqualTo(1);
+        assertThat(result.totalDivergenciasBaixas()).isEqualTo(0);
+        assertThat(result.resumo()).isEqualTo("1 divergencia(s) ativas: 0 alta, 1 media, 0 baixa.");
+    }
+
+    @Test
+    void deveConsultarSaudeDaObservabilidadeComoCriticaComDuasOuMaisAltas() {
+        definirSuperAdmin();
+        var divergencias = List.of(
+                new ObservabilidadePagamentosSandboxDivergenciaResult(
+                        UUID.fromString("33333333-3333-4333-8333-333333333333"),
+                        EMPRESA_ID,
+                        PLANO_ID,
+                        ASSINATURA_ID,
+                        "COBRANCA_RECEBIDA_SEM_WEBHOOK",
+                        "ALTA",
+                        "Alta 1",
+                        StatusPagamentoAssinatura.AGUARDANDO_PAGAMENTO.name(),
+                        StatusCobrancaPagamento.PENDENTE.name(),
+                        "assinatura-teste-2a",
+                        "cobranca-teste-2a",
+                        "CHECKOUT_PREPARADO",
+                        true,
+                        AGORA,
+                        AGORA
+                ),
+                new ObservabilidadePagamentosSandboxDivergenciaResult(
+                        UUID.fromString("33333333-3333-4333-8333-333333333334"),
+                        EMPRESA_ID,
+                        PLANO_ID,
+                        ASSINATURA_ID,
+                        "COBRANCA_RECEBIDA_SEM_WEBHOOK",
+                        "ALTA",
+                        "Alta 2",
+                        StatusPagamentoAssinatura.AGUARDANDO_PAGAMENTO.name(),
+                        StatusCobrancaPagamento.PENDENTE.name(),
+                        "assinatura-teste-3a",
+                        "cobranca-teste-3a",
+                        "CHECKOUT_PREPARADO",
+                        true,
+                        AGORA,
+                        AGORA
+                ),
+                new ObservabilidadePagamentosSandboxDivergenciaResult(
+                        UUID.fromString("33333333-3333-4333-8333-333333333335"),
+                        EMPRESA_ID,
+                        PLANO_ID,
+                        ASSINATURA_ID,
+                        "COBRANCA_RECEBIDA_SEM_WEBHOOK",
+                        "ALTA",
+                        "Alta 3",
+                        StatusPagamentoAssinatura.AGUARDANDO_PAGAMENTO.name(),
+                        StatusCobrancaPagamento.PENDENTE.name(),
+                        "assinatura-teste-4a",
+                        "cobranca-teste-4a",
+                        "CHECKOUT_PREPARADO",
+                        true,
+                        AGORA,
+                        AGORA
+                )
+        );
+        var service = criarService("sandbox", "segredo", new FakeObservabilidadePort(divergencias));
+
+        ObservabilidadePagamentosSandboxSaudeResult result = service.consultarSaudeObservabilidadePagamentosSandbox(
+                EMPRESA_ID,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null
+        );
+
+        assertThat(result.status()).isEqualTo("CRITICO");
+        assertThat(result.totalDivergencias()).isEqualTo(3);
+        assertThat(result.totalDivergenciasAltas()).isEqualTo(3);
+        assertThat(result.totalDivergenciasMedias()).isEqualTo(0);
+        assertThat(result.totalDivergenciasBaixas()).isEqualTo(0);
+        assertThat(result.resumo()).isEqualTo("3 divergencia(s) ativas: 3 alta, 0 media, 0 baixa.");
     }
 
     @Test

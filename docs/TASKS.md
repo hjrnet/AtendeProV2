@@ -379,3 +379,9 @@ Cada TASK é uma AI Work Order oficial. O agente só pode executar tasks listada
 | Task | Nome | Descrição | Status |
 | --- | --- | --- | --- |
 | TASK-R35-001 | Filtrar observabilidade de pagamentos sandbox por período | Adicionar filtros de data início/data fim na consulta e exportação da observabilidade, refletidos no frontend e validados no backend. | CONCLUIDA |
+
+## R36 — Saúde operacional da observabilidade de pagamentos sandbox
+
+| Task | Nome | Descrição | Status |
+| --- | --- | --- | --- |
+| TASK-R36-001 | Exibir saúde operacional da observabilidade sandbox | Definir indicador de saúde (`SAUDAVEL`, `ATENCAO`, `CRITICO`) com thresholds, resumo e integração no painel do Admin SaaS. | CONCLUIDA |

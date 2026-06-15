@@ -465,3 +465,21 @@ Entregas planejadas:
 Tasks:
 
 - TASK-R35-001: Filtrar observabilidade de pagamentos sandbox por período — CONCLUIDA.
+
+## R36 — Saúde operacional da observabilidade de pagamentos sandbox
+
+Status: CONCLUIDA em 2026-06-14.
+
+Objetivo: adicionar um painel de saúde operacional para observabilidade de pagamentos sandbox com classificação (`SAUDAVEL`, `ATENCAO`, `CRITICO`), resumo quantitativo e integração visual no cockpit do Admin SaaS.
+
+Entregas planejadas:
+
+- Criar endpoint de saúde em `GET /api/admin-saas/pagamentos/observabilidade/saude` para resumir divergências por severidade e calcular status.
+- Definir regras de classificação com alertas claros por faixa de risco.
+- Exibir o status de saúde no painel `Pagamentos R31` com destaque visual, resumo e contadores por severidade.
+- Cobrir regras de status em testes unitários do `PagamentoService`.
+- Atualizar governança oficial da release.
+
+Tasks:
+
+- TASK-R36-001: Exibir saúde operacional da observabilidade sandbox — CONCLUIDA.

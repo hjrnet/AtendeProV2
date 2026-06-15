@@ -1,7 +1,7 @@
 ﻿project: AtendePro
 strategy: professional_complete
-current_release: R35
-last_completed_task: TASK-R35-001
+current_release: R36
+last_completed_task: TASK-R36-001
 next_task: A_DEFINIR
 releases:
   R0:
@@ -349,3 +349,8 @@ releases:
     status: CONCLUIDA
     tasks:
       TASK-R35-001: CONCLUIDA
+  R36:
+    name: "R36 — Saúde operacional da observabilidade de pagamentos sandbox"
+    status: CONCLUIDA
+    tasks:
+      TASK-R36-001: CONCLUIDA

@@ -4,10 +4,10 @@
 AtendePro — SaaS profissional completo.
 
 ## Release atual
-R35 — Concluída.
+R36 — Concluída.
 
 ## Última task concluída
-TASK-R35-001 — Filtrar observabilidade de pagamentos sandbox por período.
+TASK-R36-001 — Exibir saúde operacional da observabilidade de pagamentos sandbox.
 
 ## Próxima task recomendada
 A_DEFINIR.
@@ -805,6 +805,31 @@ autopilot release para concluir tasks pendentes de uma release com limite contro
 - Web adicionou painel de indicadores e divergências por severidade no componente de pagamentos.
 - Ação de reconciliação por webhook (`Reconhecer divergência`) foi integrada à camada de UI para acelerar saneamento do ambiente sandbox.
 - Ultima task concluida: TASK-R32-001.
+- Proxima release recomendada: A_DEFINIR.
+- Proxima task recomendada: A_DEFINIR.
+
+## Atualizacao R36 conclusao - 2026-06-14
+
+- Release R36 concluída em modo autopilot multiagente.
+- TASK-R36-001 implementou o painel de saúde operacional da observabilidade de pagamentos sandbox no Admin SaaS, com endpoint dedicado, classificação de risco e resumo no cockpit.
+- Backend adicionou `GET /api/admin-saas/pagamentos/observabilidade/saude` com cálculo de status:
+  - `SAUDAVEL`
+  - `ATENCAO`
+  - `CRITICO`
+- Frontend atualizou `Pagamentos R31` para renderizar visual de saúde com destaque por status e indicadores agregados.
+- Testes unitários no `PagamentoServiceTest` passaram a cobrir:
+  - cenário saudável sem divergências;
+  - cenário de atenção por divergências;
+  - cenário crítico com múltiplas divergências de alta severidade.
+- Evidências atualizadas em documentação oficial:
+  - `docs/RELEASE_STATUS.yaml`
+  - `docs/TASKS.md`
+  - `docs/ROADMAP_RELEASES.md`
+  - `docs/codex/tasks/TASK-R36-001.md`
+  - `docs/releases/R36.md`
+  - `backend/src/test/java/.../PagamentoServiceTest.java`
+  - `web/features/admin-planos/components/admin-saas-pagamentos-r31-view.tsx`
+- Ultima task concluída: TASK-R36-001.
 - Proxima release recomendada: A_DEFINIR.
 - Proxima task recomendada: A_DEFINIR.
 

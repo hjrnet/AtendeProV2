@@ -227,6 +227,15 @@ export type ObservabilidadePagamentosSandbox = {
   divergencias: ObservabilidadePagamentosSandboxDivergencia[];
 };
 
+export type ObservabilidadePagamentosSandboxSaude = {
+  status: string;
+  totalDivergencias: number;
+  totalDivergenciasAltas: number;
+  totalDivergenciasMedias: number;
+  totalDivergenciasBaixas: number;
+  resumo: string;
+};
+
 export type ReconciliacaoDivergenciaPagamentosSandbox = {
   pagamentoAssinaturaId: string;
   tipoDivergencia: string;
@@ -329,6 +338,28 @@ export function consultarObservabilidadePagamentosSandbox(params: {
   dataFim?: string;
 }) {
   return adminApi.get<ObservabilidadePagamentosSandbox>("/api/admin-saas/pagamentos/observabilidade", {
+    query: {
+      empresaId: params.empresaId || undefined,
+      statusAssinatura: params.statusAssinatura || undefined,
+      eventoTipo: params.eventoTipo || undefined,
+      tipoDivergencia: params.tipoDivergencia || undefined,
+      severidade: params.severidade || undefined,
+      dataInicio: params.dataInicio || undefined,
+      dataFim: params.dataFim || undefined
+    }
+  });
+}
+
+export function consultarSaudeObservabilidadePagamentosSandbox(params: {
+  empresaId?: string;
+  statusAssinatura?: string;
+  eventoTipo?: string;
+  tipoDivergencia?: string;
+  severidade?: string;
+  dataInicio?: string;
+  dataFim?: string;
+}) {
+  return adminApi.get<ObservabilidadePagamentosSandboxSaude>("/api/admin-saas/pagamentos/observabilidade/saude", {
     query: {
       empresaId: params.empresaId || undefined,
       statusAssinatura: params.statusAssinatura || undefined,
