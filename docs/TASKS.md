@@ -399,7 +399,7 @@ Cada TASK é uma AI Work Order oficial. O agente só pode executar tasks listada
 | TASK-R38-001 | Formalizar R38 e backlog oficial | Registrar release, roadmap, tasks e estado operacional para onboarding Beauty IA sem implementar UI ainda. | CONCLUIDA |
 | TASK-R38-002 | Criar Wizard Beauty IA | Implementar fluxo guiado com etapas de negocio, procedimento, produto/custo, kit e resultado para levar ao primeiro calculo util. | CONCLUIDA |
 | TASK-R38-003 | Cadastro rapido de procedimento | Criar entrada focada em nome, categoria, duracao, preco atual e margem alvo padrao. | CONCLUIDA |
-| TASK-R38-004 | Cadastro rapido de produto e custo | Criar entrada simplificada para produto, unidade, custo, quantidade, estoque minimo e validade opcional. | PENDENTE |
+| TASK-R38-004 | Cadastro rapido de produto e custo | Criar entrada simplificada para produto, unidade, custo, quantidade, estoque minimo e validade opcional. | CONCLUIDA |
 | TASK-R38-005 | Kit simplificado por procedimento | Permitir vincular produtos/descartaveis ao procedimento e calcular custo real por sessao. | PENDENTE |
 | TASK-R38-006 | Resultado de lucro real e relatorio | Exibir custo real, lucro, margem, preco minimo, preco recomendado e CTA para relatorio/PDF. | PENDENTE |
 | TASK-R38-007 | Empty states acionaveis do Lucro Real | Melhorar estados vazios com CTA `Calcular meu primeiro procedimento` e caminho para o wizard. | PENDENTE |
