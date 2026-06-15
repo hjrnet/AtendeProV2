@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -22,6 +22,14 @@ type EtapaWizardBeautyIaConfig = {
   titulo: string;
   descricao: string;
   Icone: typeof Building2;
+};
+
+type FormularioProcedimentoBeautyIa = {
+  nome: string;
+  categoria: string;
+  duracaoMinutos: string;
+  precoAtual: string;
+  margemAlvoPercentual: string;
 };
 
 const etapasWizardBeautyIa: EtapaWizardBeautyIaConfig[] = [
@@ -57,13 +65,29 @@ const etapasWizardBeautyIa: EtapaWizardBeautyIaConfig[] = [
   }
 ];
 
+const categoriasProcedimentoBeautyIa = ["Facial", "Corporal", "Capilar", "Cilios e sobrancelhas", "Salao", "Personalizado"];
+
 export function BeautyIaOnboardingWizard({ simulacoes }: { simulacoes: SimulacaoBeautyPro[] }) {
   const [indiceEtapaAtiva, setIndiceEtapaAtiva] = useState(0);
+  const [procedimentoEditadoManualmente, setProcedimentoEditadoManualmente] = useState(false);
   const etapaAtiva = etapasWizardBeautyIa[indiceEtapaAtiva] ?? etapasWizardBeautyIa[0];
   const simulacaoBase = useMemo(() => simulacoes[0] ?? null, [simulacoes]);
+  const [formularioProcedimento, setFormularioProcedimento] = useState<FormularioProcedimentoBeautyIa>(() =>
+    criarFormularioProcedimentoInicial(simulacaoBase)
+  );
   const progresso = Math.round(((indiceEtapaAtiva + 1) / etapasWizardBeautyIa.length) * 100);
+  const procedimentoValido = validarFormularioProcedimentoBeautyIa(formularioProcedimento);
+
+  useEffect(() => {
+    if (!procedimentoEditadoManualmente && simulacaoBase) {
+      setFormularioProcedimento(criarFormularioProcedimentoInicial(simulacaoBase));
+    }
+  }, [procedimentoEditadoManualmente, simulacaoBase]);
 
   function avancar() {
+    if (etapaAtiva.id === "procedimento" && !procedimentoValido) {
+      return;
+    }
     setIndiceEtapaAtiva((atual) => Math.min(atual + 1, etapasWizardBeautyIa.length - 1));
   }
 
@@ -135,7 +159,16 @@ export function BeautyIaOnboardingWizard({ simulacoes }: { simulacoes: Simulacao
           </div>
 
           <div className="min-w-0 rounded-lg border bg-white p-4">
-            <ConteudoEtapaWizardBeautyIa etapa={etapaAtiva.id} simulacaoBase={simulacaoBase} />
+            <ConteudoEtapaWizardBeautyIa
+              etapa={etapaAtiva.id}
+              formularioProcedimento={formularioProcedimento}
+              procedimentoValido={procedimentoValido}
+              simulacaoBase={simulacaoBase}
+              onAtualizarProcedimento={(campo, valor) => {
+                setProcedimentoEditadoManualmente(true);
+                setFormularioProcedimento((atual) => ({ ...atual, [campo]: valor }));
+              }}
+            />
           </div>
 
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
@@ -151,7 +184,7 @@ export function BeautyIaOnboardingWizard({ simulacoes }: { simulacoes: Simulacao
             <button
               type="button"
               onClick={avancar}
-              disabled={indiceEtapaAtiva === etapasWizardBeautyIa.length - 1}
+              disabled={indiceEtapaAtiva === etapasWizardBeautyIa.length - 1 || (etapaAtiva.id === "procedimento" && !procedimentoValido)}
               className="inline-flex h-10 items-center justify-center gap-2 rounded-md bg-rose-900 px-4 text-sm font-semibold text-white transition hover:bg-rose-950 disabled:cursor-not-allowed disabled:opacity-50"
             >
               Avancar
@@ -166,9 +199,15 @@ export function BeautyIaOnboardingWizard({ simulacoes }: { simulacoes: Simulacao
 
 function ConteudoEtapaWizardBeautyIa({
   etapa,
+  formularioProcedimento,
+  procedimentoValido,
+  onAtualizarProcedimento,
   simulacaoBase
 }: {
   etapa: EtapaWizardBeautyIa;
+  formularioProcedimento: FormularioProcedimentoBeautyIa;
+  procedimentoValido: boolean;
+  onAtualizarProcedimento: (campo: keyof FormularioProcedimentoBeautyIa, valor: string) => void;
   simulacaoBase: SimulacaoBeautyPro | null;
 }) {
   if (etapa === "negocio") {
@@ -192,9 +231,13 @@ function ConteudoEtapaWizardBeautyIa({
       <div className="grid gap-3">
         <p className="text-sm font-semibold text-card-foreground">Procedimento piloto</p>
         <p className="text-sm leading-6 text-muted-foreground">
-          Nesta etapa entram nome, categoria, duracao, preco atual e margem alvo. A proxima task transforma este resumo em cadastro rapido editavel.
+          Cadastre um procedimento de alta demanda com o minimo necessario para calcular margem e recomendacao de preco nas proximas etapas.
         </p>
-        <ProcedimentoBaseWizardBeautyIa simulacaoBase={simulacaoBase} />
+        <FormularioProcedimentoWizardBeautyIa
+          formulario={formularioProcedimento}
+          valido={procedimentoValido}
+          onAtualizar={onAtualizarProcedimento}
+        />
       </div>
     );
   }
@@ -233,15 +276,110 @@ function ConteudoEtapaWizardBeautyIa({
       <p className="text-sm leading-6 text-muted-foreground">
         A ultima etapa consolida custo real, margem, lucro, preco minimo e preco recomendado, com acao clara para relatorio.
       </p>
-      <ProcedimentoBaseWizardBeautyIa simulacaoBase={simulacaoBase} resultado />
+      <ProcedimentoBaseWizardBeautyIa formulario={formularioProcedimento} simulacaoBase={simulacaoBase} resultado />
+    </div>
+  );
+}
+
+function FormularioProcedimentoWizardBeautyIa({
+  formulario,
+  valido,
+  onAtualizar
+}: {
+  formulario: FormularioProcedimentoBeautyIa;
+  valido: boolean;
+  onAtualizar: (campo: keyof FormularioProcedimentoBeautyIa, valor: string) => void;
+}) {
+  const precoAtual = numeroWizardBeautyIa(formulario.precoAtual);
+  const duracaoMinutos = numeroWizardBeautyIa(formulario.duracaoMinutos);
+  const margemAlvo = numeroWizardBeautyIa(formulario.margemAlvoPercentual);
+  const precoPorHora = duracaoMinutos > 0 ? (precoAtual / duracaoMinutos) * 60 : 0;
+
+  return (
+    <div className="grid gap-4">
+      <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-5">
+        <CampoFormularioWizardBeautyIa label="Nome" className="xl:col-span-2">
+          <input
+            value={formulario.nome}
+            onChange={(event) => onAtualizar("nome", event.target.value)}
+            className="h-10 rounded-md border bg-background px-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-ring"
+            placeholder="Ex.: Limpeza de pele premium"
+          />
+        </CampoFormularioWizardBeautyIa>
+
+        <CampoFormularioWizardBeautyIa label="Categoria">
+          <select
+            value={formulario.categoria}
+            onChange={(event) => onAtualizar("categoria", event.target.value)}
+            className="h-10 rounded-md border bg-background px-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-ring"
+          >
+            {categoriasProcedimentoBeautyIa.map((categoria) => (
+              <option key={categoria} value={categoria}>
+                {categoria}
+              </option>
+            ))}
+          </select>
+        </CampoFormularioWizardBeautyIa>
+
+        <CampoFormularioWizardBeautyIa label="Duracao">
+          <input
+            type="number"
+            min="1"
+            step="1"
+            value={formulario.duracaoMinutos}
+            onChange={(event) => onAtualizar("duracaoMinutos", event.target.value)}
+            className="h-10 rounded-md border bg-background px-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-ring"
+            placeholder="60"
+          />
+        </CampoFormularioWizardBeautyIa>
+
+        <CampoFormularioWizardBeautyIa label="Preco atual">
+          <input
+            type="number"
+            min="0"
+            step="0.01"
+            value={formulario.precoAtual}
+            onChange={(event) => onAtualizar("precoAtual", event.target.value)}
+            className="h-10 rounded-md border bg-background px-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-ring"
+            placeholder="180"
+          />
+        </CampoFormularioWizardBeautyIa>
+
+        <CampoFormularioWizardBeautyIa label="Margem alvo">
+          <input
+            type="number"
+            min="1"
+            max="95"
+            step="1"
+            value={formulario.margemAlvoPercentual}
+            onChange={(event) => onAtualizar("margemAlvoPercentual", event.target.value)}
+            className="h-10 rounded-md border bg-background px-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-ring"
+            placeholder="35"
+          />
+        </CampoFormularioWizardBeautyIa>
+      </div>
+
+      {!valido ? (
+        <div className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm leading-6 text-amber-900">
+          Informe nome, duracao maior que zero, preco atual e margem alvo entre 1% e 95% para avancar.
+        </div>
+      ) : null}
+
+      <div className="grid gap-2 sm:grid-cols-3">
+        <ResumoWizardBeautyIa rotulo="Preco por hora" valor={formatarMoedaWizardBeautyIa(precoPorHora)} />
+        <ResumoWizardBeautyIa rotulo="Margem alvo" valor={`${formatarNumeroWizardBeautyIa(margemAlvo)}%`} />
+        <ResumoWizardBeautyIa rotulo="Base do calculo" valor={formulario.categoria} texto />
+      </div>
     </div>
   );
 }
 
 function ProcedimentoBaseWizardBeautyIa({
+  formulario,
   simulacaoBase,
   resultado = false
 }: {
+  formulario: FormularioProcedimentoBeautyIa;
   simulacaoBase: SimulacaoBeautyPro | null;
   resultado?: boolean;
 }) {
@@ -255,11 +393,28 @@ function ProcedimentoBaseWizardBeautyIa({
 
   return (
     <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
-      <ResumoWizardBeautyIa rotulo="Procedimento" valor={simulacaoBase.nomeProcedimento} texto />
-      <ResumoWizardBeautyIa rotulo="Preco atual" valor={formatarMoedaWizardBeautyIa(simulacaoBase.precoVenda)} />
+      <ResumoWizardBeautyIa rotulo="Procedimento" valor={formulario.nome || simulacaoBase.nomeProcedimento} texto />
+      <ResumoWizardBeautyIa rotulo="Preco atual" valor={formatarMoedaWizardBeautyIa(numeroWizardBeautyIa(formulario.precoAtual) || simulacaoBase.precoVenda)} />
       <ResumoWizardBeautyIa rotulo={resultado ? "Lucro estimado" : "Custo atual"} valor={formatarMoedaWizardBeautyIa(resultado ? simulacaoBase.lucroEstimado : simulacaoBase.custoTotal)} />
-      <ResumoWizardBeautyIa rotulo="Margem" valor={`${formatarNumeroWizardBeautyIa(simulacaoBase.margemRealPercentual)}%`} destaque={simulacaoBase.alerta} />
+      <ResumoWizardBeautyIa rotulo="Margem alvo" valor={`${formatarNumeroWizardBeautyIa(numeroWizardBeautyIa(formulario.margemAlvoPercentual) || simulacaoBase.margemRealPercentual)}%`} destaque={simulacaoBase.alerta} />
     </div>
+  );
+}
+
+function CampoFormularioWizardBeautyIa({
+  label,
+  className,
+  children
+}: {
+  label: string;
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    <label className={cn("grid gap-1 text-sm font-medium text-card-foreground", className)}>
+      {label}
+      {children}
+    </label>
   );
 }
 
@@ -280,6 +435,35 @@ function ResumoWizardBeautyIa({
       <p className={cn("mt-1 truncate font-semibold text-card-foreground", texto ? "text-sm" : "text-lg")}>{valor}</p>
     </div>
   );
+}
+
+function criarFormularioProcedimentoInicial(simulacaoBase: SimulacaoBeautyPro | null): FormularioProcedimentoBeautyIa {
+  return {
+    nome: simulacaoBase?.nomeProcedimento ?? "Limpeza de pele premium",
+    categoria: "Facial",
+    duracaoMinutos: String(simulacaoBase?.duracaoMinutos ?? 60),
+    precoAtual: String(simulacaoBase?.precoVenda ?? 180),
+    margemAlvoPercentual: String(
+      simulacaoBase?.margemRealPercentual && simulacaoBase.margemRealPercentual > 0
+        ? Math.min(Math.max(Math.round(simulacaoBase.margemRealPercentual), 1), 95)
+        : 35
+    )
+  };
+}
+
+function validarFormularioProcedimentoBeautyIa(formulario: FormularioProcedimentoBeautyIa) {
+  const margem = numeroWizardBeautyIa(formulario.margemAlvoPercentual);
+  return (
+    formulario.nome.trim().length >= 3 &&
+    numeroWizardBeautyIa(formulario.duracaoMinutos) > 0 &&
+    numeroWizardBeautyIa(formulario.precoAtual) > 0 &&
+    margem >= 1 &&
+    margem <= 95
+  );
+}
+
+function numeroWizardBeautyIa(valor: string) {
+  return Number(valor.replace(",", "."));
 }
 
 function formatarMoedaWizardBeautyIa(valor: number) {

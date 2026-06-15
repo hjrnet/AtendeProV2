@@ -1,8 +1,8 @@
 ﻿project: AtendePro
 strategy: professional_complete
 current_release: R38
-last_completed_task: TASK-R38-002
-next_task: TASK-R38-003
+last_completed_task: TASK-R38-003
+next_task: TASK-R38-004
 releases:
   R0:
     name: "R0 — Fundação técnica profissional"
@@ -365,7 +365,7 @@ releases:
     tasks:
       TASK-R38-001: CONCLUIDA
       TASK-R38-002: CONCLUIDA
-      TASK-R38-003: PENDENTE
+      TASK-R38-003: CONCLUIDA
       TASK-R38-004: PENDENTE
       TASK-R38-005: PENDENTE
       TASK-R38-006: PENDENTE
