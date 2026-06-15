@@ -522,7 +522,7 @@ Entregas planejadas:
 Tasks:
 
 - TASK-R38-001: Formalizar R38 e backlog oficial — CONCLUIDA.
-- TASK-R38-002: Criar Wizard Beauty IA — PENDENTE.
+- TASK-R38-002: Criar Wizard Beauty IA — CONCLUIDA.
 - TASK-R38-003: Cadastro rapido de procedimento — PENDENTE.
 - TASK-R38-004: Cadastro rapido de produto e custo — PENDENTE.
 - TASK-R38-005: Kit simplificado por procedimento — PENDENTE.

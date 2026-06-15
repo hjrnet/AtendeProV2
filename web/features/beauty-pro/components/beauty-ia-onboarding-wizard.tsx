@@ -1,0 +1,296 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Building2,
+  CheckCircle2,
+  ClipboardList,
+  PackageCheck,
+  Sparkles,
+  WandSparkles
+} from "lucide-react";
+
+import type { SimulacaoBeautyPro } from "@/features/beauty-pro/api/beauty-pro-client";
+import { cn } from "@/lib/utils";
+
+type EtapaWizardBeautyIa = "negocio" | "procedimento" | "produto" | "kit" | "resultado";
+
+type EtapaWizardBeautyIaConfig = {
+  id: EtapaWizardBeautyIa;
+  titulo: string;
+  descricao: string;
+  Icone: typeof Building2;
+};
+
+const etapasWizardBeautyIa: EtapaWizardBeautyIaConfig[] = [
+  {
+    id: "negocio",
+    titulo: "Negocio",
+    descricao: "Contexto comercial",
+    Icone: Building2
+  },
+  {
+    id: "procedimento",
+    titulo: "Procedimento",
+    descricao: "Preco e duracao",
+    Icone: ClipboardList
+  },
+  {
+    id: "produto",
+    titulo: "Produto/custo",
+    descricao: "Custo e validade",
+    Icone: PackageCheck
+  },
+  {
+    id: "kit",
+    titulo: "Kit",
+    descricao: "Insumos por sessao",
+    Icone: WandSparkles
+  },
+  {
+    id: "resultado",
+    titulo: "Resultado",
+    descricao: "Lucro real",
+    Icone: CheckCircle2
+  }
+];
+
+export function BeautyIaOnboardingWizard({ simulacoes }: { simulacoes: SimulacaoBeautyPro[] }) {
+  const [indiceEtapaAtiva, setIndiceEtapaAtiva] = useState(0);
+  const etapaAtiva = etapasWizardBeautyIa[indiceEtapaAtiva] ?? etapasWizardBeautyIa[0];
+  const simulacaoBase = useMemo(() => simulacoes[0] ?? null, [simulacoes]);
+  const progresso = Math.round(((indiceEtapaAtiva + 1) / etapasWizardBeautyIa.length) * 100);
+
+  function avancar() {
+    setIndiceEtapaAtiva((atual) => Math.min(atual + 1, etapasWizardBeautyIa.length - 1));
+  }
+
+  function voltar() {
+    setIndiceEtapaAtiva((atual) => Math.max(atual - 1, 0));
+  }
+
+  return (
+    <section className="rounded-lg border border-rose-200 bg-white p-4 shadow-sm">
+      <div className="flex flex-col gap-3 border-b border-rose-100 pb-4 lg:flex-row lg:items-start lg:justify-between">
+        <div className="min-w-0">
+          <p className="text-sm font-semibold text-rose-900">Wizard Beauty IA</p>
+          <h5 className="mt-1 text-lg font-semibold text-card-foreground">Primeiro calculo util em ate 10 minutos</h5>
+          <p className="mt-2 max-w-3xl text-sm leading-6 text-muted-foreground">
+            Fluxo guiado para sair de uma ideia de procedimento ate um resultado financeiro explicavel, sem exigir configuracao completa do sistema.
+          </p>
+        </div>
+        <span className="inline-flex w-fit items-center gap-2 rounded-md border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-900">
+          <Sparkles className="h-4 w-4" />
+          Ativacao R38
+        </span>
+      </div>
+
+      <div className="mt-4 grid gap-4 lg:grid-cols-[280px_minmax(0,1fr)]">
+        <nav className="grid gap-2" aria-label="Etapas do wizard Beauty IA">
+          {etapasWizardBeautyIa.map((etapa, indice) => {
+            const ativo = etapa.id === etapaAtiva.id;
+            const concluida = indice < indiceEtapaAtiva;
+            return (
+              <button
+                key={etapa.id}
+                type="button"
+                onClick={() => setIndiceEtapaAtiva(indice)}
+                className={cn(
+                  "grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 rounded-md border p-3 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  ativo
+                    ? "border-rose-700 bg-rose-50 text-rose-950 shadow-sm"
+                    : concluida
+                      ? "border-emerald-200 bg-emerald-50 text-emerald-950"
+                      : "bg-background text-muted-foreground hover:border-rose-200 hover:bg-rose-50/60"
+                )}
+              >
+                <span
+                  className={cn(
+                    "flex h-9 w-9 items-center justify-center rounded-md border bg-white",
+                    ativo ? "border-rose-200 text-rose-900" : concluida ? "border-emerald-200 text-emerald-800" : "text-muted-foreground"
+                  )}
+                >
+                  <etapa.Icone className="h-4 w-4" />
+                </span>
+                <span className="min-w-0">
+                  <span className="block text-sm font-semibold">{etapa.titulo}</span>
+                  <span className="mt-0.5 block truncate text-xs">{etapa.descricao}</span>
+                </span>
+              </button>
+            );
+          })}
+        </nav>
+
+        <div className="grid min-w-0 gap-4 rounded-lg border bg-background p-4">
+          <div>
+            <div className="flex items-center justify-between gap-3 text-xs font-semibold text-muted-foreground">
+              <span>Progresso</span>
+              <span>{progresso}%</span>
+            </div>
+            <div className="mt-2 h-2 overflow-hidden rounded-full bg-white">
+              <div className="h-full rounded-full bg-rose-900 transition-all" style={{ width: `${progresso}%` }} />
+            </div>
+          </div>
+
+          <div className="min-w-0 rounded-lg border bg-white p-4">
+            <ConteudoEtapaWizardBeautyIa etapa={etapaAtiva.id} simulacaoBase={simulacaoBase} />
+          </div>
+
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <button
+              type="button"
+              onClick={voltar}
+              disabled={indiceEtapaAtiva === 0}
+              className="inline-flex h-10 items-center justify-center gap-2 rounded-md border bg-white px-4 text-sm font-semibold text-card-foreground transition hover:border-rose-200 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <ArrowLeft className="h-4 w-4" />
+              Voltar
+            </button>
+            <button
+              type="button"
+              onClick={avancar}
+              disabled={indiceEtapaAtiva === etapasWizardBeautyIa.length - 1}
+              className="inline-flex h-10 items-center justify-center gap-2 rounded-md bg-rose-900 px-4 text-sm font-semibold text-white transition hover:bg-rose-950 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              Avancar
+              <ArrowRight className="h-4 w-4" />
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function ConteudoEtapaWizardBeautyIa({
+  etapa,
+  simulacaoBase
+}: {
+  etapa: EtapaWizardBeautyIa;
+  simulacaoBase: SimulacaoBeautyPro | null;
+}) {
+  if (etapa === "negocio") {
+    return (
+      <div className="grid gap-3">
+        <p className="text-sm font-semibold text-card-foreground">Defina o ponto de partida comercial</p>
+        <p className="text-sm leading-6 text-muted-foreground">
+          A ativacao comeca escolhendo um procedimento de alta demanda e uma margem alvo simples para validar valor antes de abrir cadastros completos.
+        </p>
+        <div className="grid gap-2 sm:grid-cols-3">
+          <ResumoWizardBeautyIa rotulo="Tempo alvo" valor="10 min" />
+          <ResumoWizardBeautyIa rotulo="Foco" valor="1 procedimento" />
+          <ResumoWizardBeautyIa rotulo="Saida" valor="Lucro real" />
+        </div>
+      </div>
+    );
+  }
+
+  if (etapa === "procedimento") {
+    return (
+      <div className="grid gap-3">
+        <p className="text-sm font-semibold text-card-foreground">Procedimento piloto</p>
+        <p className="text-sm leading-6 text-muted-foreground">
+          Nesta etapa entram nome, categoria, duracao, preco atual e margem alvo. A proxima task transforma este resumo em cadastro rapido editavel.
+        </p>
+        <ProcedimentoBaseWizardBeautyIa simulacaoBase={simulacaoBase} />
+      </div>
+    );
+  }
+
+  if (etapa === "produto") {
+    return (
+      <div className="grid gap-3">
+        <p className="text-sm font-semibold text-card-foreground">Produto, custo e validade</p>
+        <p className="text-sm leading-6 text-muted-foreground">
+          O wizard reservara um cadastro rapido para produto, unidade de consumo, custo unitario, quantidade disponivel e validade opcional.
+        </p>
+        <div className="rounded-md border bg-background p-3 text-sm leading-6 text-muted-foreground">
+          Preparado para receber o formulario simplificado da TASK-R38-004.
+        </div>
+      </div>
+    );
+  }
+
+  if (etapa === "kit") {
+    return (
+      <div className="grid gap-3">
+        <p className="text-sm font-semibold text-card-foreground">Kit simplificado por procedimento</p>
+        <p className="text-sm leading-6 text-muted-foreground">
+          A etapa de kit vai reunir produtos e descartaveis usados por sessao para calcular custo real antes da recomendacao de preco.
+        </p>
+        <div className="rounded-md border bg-background p-3 text-sm leading-6 text-muted-foreground">
+          Preparado para receber composicao e consumo por sessao na TASK-R38-005.
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="grid gap-3">
+      <p className="text-sm font-semibold text-card-foreground">Resultado financeiro explicavel</p>
+      <p className="text-sm leading-6 text-muted-foreground">
+        A ultima etapa consolida custo real, margem, lucro, preco minimo e preco recomendado, com acao clara para relatorio.
+      </p>
+      <ProcedimentoBaseWizardBeautyIa simulacaoBase={simulacaoBase} resultado />
+    </div>
+  );
+}
+
+function ProcedimentoBaseWizardBeautyIa({
+  simulacaoBase,
+  resultado = false
+}: {
+  simulacaoBase: SimulacaoBeautyPro | null;
+  resultado?: boolean;
+}) {
+  if (!simulacaoBase) {
+    return (
+      <div className="rounded-md border bg-background p-3 text-sm leading-6 text-muted-foreground">
+        Nenhuma simulacao existente encontrada. O wizard vai permitir criar o primeiro calculo sem depender de dados ja cadastrados.
+      </div>
+    );
+  }
+
+  return (
+    <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
+      <ResumoWizardBeautyIa rotulo="Procedimento" valor={simulacaoBase.nomeProcedimento} texto />
+      <ResumoWizardBeautyIa rotulo="Preco atual" valor={formatarMoedaWizardBeautyIa(simulacaoBase.precoVenda)} />
+      <ResumoWizardBeautyIa rotulo={resultado ? "Lucro estimado" : "Custo atual"} valor={formatarMoedaWizardBeautyIa(resultado ? simulacaoBase.lucroEstimado : simulacaoBase.custoTotal)} />
+      <ResumoWizardBeautyIa rotulo="Margem" valor={`${formatarNumeroWizardBeautyIa(simulacaoBase.margemRealPercentual)}%`} destaque={simulacaoBase.alerta} />
+    </div>
+  );
+}
+
+function ResumoWizardBeautyIa({
+  rotulo,
+  valor,
+  texto = false,
+  destaque = false
+}: {
+  rotulo: string;
+  valor: string;
+  texto?: boolean;
+  destaque?: boolean;
+}) {
+  return (
+    <div className={cn("min-w-0 rounded-md border bg-background px-3 py-2", destaque ? "border-amber-300 bg-amber-50 text-amber-900" : "")}>
+      <p className="text-[11px] font-semibold uppercase text-muted-foreground">{rotulo}</p>
+      <p className={cn("mt-1 truncate font-semibold text-card-foreground", texto ? "text-sm" : "text-lg")}>{valor}</p>
+    </div>
+  );
+}
+
+function formatarMoedaWizardBeautyIa(valor: number) {
+  return new Intl.NumberFormat("pt-BR", {
+    style: "currency",
+    currency: "BRL"
+  }).format(valor);
+}
+
+function formatarNumeroWizardBeautyIa(valor: number) {
+  return new Intl.NumberFormat("pt-BR", {
+    maximumFractionDigits: 1
+  }).format(valor);
+}

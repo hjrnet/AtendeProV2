@@ -7,10 +7,10 @@ AtendePro — SaaS profissional completo.
 R38 — Em andamento.
 
 ## Última task concluída
-TASK-R38-001 — Formalizar R38 e backlog oficial.
+TASK-R38-002 — Criar Wizard Beauty IA.
 
 ## Próxima task recomendada
-TASK-R38-002 — Criar Wizard Beauty IA.
+TASK-R38-003 — Cadastro rapido de procedimento.
 
 ## Modo recomendado
 multiagente para arquitetura e fundamentos.
@@ -937,3 +937,10 @@ autopilot release para concluir tasks pendentes de uma release com limite contro
 - Roadmap futuro derivado da direcao estrategica registrado como candidatas R39-R43+, sem cadastro oficial ainda para evitar divergencia documental.
 - Ultima task concluida: TASK-R38-001.
 - Proxima task recomendada: TASK-R38-002.
+
+## Atualizacao R38 wizard - 2026-06-15
+
+- TASK-R38-002 concluida com a estrutura navegavel do Wizard Beauty IA.
+- O painel `beauty-lucro` agora exibe o wizard antes dos indicadores de lucro real.
+- O wizard possui etapas de negocio, procedimento, produto/custo, kit e resultado, com progresso e navegacao.
+- A proxima task recomendada e TASK-R38-003 para transformar a etapa de procedimento em cadastro rapido editavel.

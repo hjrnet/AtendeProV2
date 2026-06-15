@@ -62,6 +62,7 @@ import {
   type TipoProtocoloBeautyPro,
   type VincularProdutoBeautyProInput
 } from "@/features/beauty-pro/api/beauty-pro-client";
+import { BeautyIaOnboardingWizard } from "@/features/beauty-pro/components/beauty-ia-onboarding-wizard";
 import { cn } from "@/lib/utils";
 
 type BeautyProOperacionalViewProps = {
@@ -654,6 +655,8 @@ function PainelLucroRealBeautyIa({
           </span>
         </div>
       </div>
+
+      <BeautyIaOnboardingWizard simulacoes={simulacoes} />
 
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <ResumoFichaBeauty rotulo="Faturamento estimado" valor={formatarMoeda(faturamentoEstimado)} texto />
