@@ -7,6 +7,7 @@ import {
   Building2,
   CheckCircle2,
   ClipboardList,
+  FileText,
   PackageCheck,
   Sparkles,
   WandSparkles
@@ -47,6 +48,19 @@ type FormularioKitBeautyIa = {
   descartavelCustoUnitario: string;
   descartavelConsumo: string;
   taxaPerdaPercentual: string;
+};
+
+type ResultadoFinanceiroBeautyIa = {
+  custoRealSessao: number;
+  precoAtual: number;
+  precoMinimo: number;
+  precoRecomendado: number;
+  lucroAtual: number;
+  lucroRecomendado: number;
+  margemAtual: number;
+  margemAlvo: number;
+  status: "PREJUIZO" | "AJUSTAR" | "SAUDAVEL";
+  acao: string;
 };
 
 const etapasWizardBeautyIa: EtapaWizardBeautyIaConfig[] = [
@@ -328,7 +342,12 @@ function ConteudoEtapaWizardBeautyIa({
       <p className="text-sm leading-6 text-muted-foreground">
         A ultima etapa consolida custo real, margem, lucro, preco minimo e preco recomendado, com acao clara para relatorio.
       </p>
-      <ProcedimentoBaseWizardBeautyIa formulario={formularioProcedimento} simulacaoBase={simulacaoBase} resultado />
+      <ResultadoLucroWizardBeautyIa
+        procedimento={formularioProcedimento}
+        produto={formularioProduto}
+        kit={formularioKit}
+        simulacaoBase={simulacaoBase}
+      />
     </div>
   );
 }
@@ -626,29 +645,65 @@ function FormularioKitWizardBeautyIa({
   );
 }
 
-function ProcedimentoBaseWizardBeautyIa({
-  formulario,
-  simulacaoBase,
-  resultado = false
+function ResultadoLucroWizardBeautyIa({
+  procedimento,
+  produto,
+  kit,
+  simulacaoBase
 }: {
-  formulario: FormularioProcedimentoBeautyIa;
+  procedimento: FormularioProcedimentoBeautyIa;
+  produto: FormularioProdutoBeautyIa;
+  kit: FormularioKitBeautyIa;
   simulacaoBase: SimulacaoBeautyPro | null;
-  resultado?: boolean;
 }) {
-  if (!simulacaoBase) {
-    return (
-      <div className="rounded-md border bg-background p-3 text-sm leading-6 text-muted-foreground">
-        Nenhuma simulacao existente encontrada. O wizard vai permitir criar o primeiro calculo sem depender de dados ja cadastrados.
-      </div>
-    );
-  }
+  const resultado = calcularResultadoFinanceiroBeautyIa(procedimento, produto, kit);
+  const diferencaPreco = resultado.precoRecomendado - resultado.precoAtual;
 
   return (
-    <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
-      <ResumoWizardBeautyIa rotulo="Procedimento" valor={formulario.nome || simulacaoBase.nomeProcedimento} texto />
-      <ResumoWizardBeautyIa rotulo="Preco atual" valor={formatarMoedaWizardBeautyIa(numeroWizardBeautyIa(formulario.precoAtual) || simulacaoBase.precoVenda)} />
-      <ResumoWizardBeautyIa rotulo={resultado ? "Lucro estimado" : "Custo atual"} valor={formatarMoedaWizardBeautyIa(resultado ? simulacaoBase.lucroEstimado : simulacaoBase.custoTotal)} />
-      <ResumoWizardBeautyIa rotulo="Margem alvo" valor={`${formatarNumeroWizardBeautyIa(numeroWizardBeautyIa(formulario.margemAlvoPercentual) || simulacaoBase.margemRealPercentual)}%`} destaque={simulacaoBase.alerta} />
+    <div className="grid gap-4">
+      <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
+        <ResumoWizardBeautyIa rotulo="Custo real" valor={formatarMoedaWizardBeautyIa(resultado.custoRealSessao)} />
+        <ResumoWizardBeautyIa rotulo="Preco minimo" valor={formatarMoedaWizardBeautyIa(resultado.precoMinimo)} />
+        <ResumoWizardBeautyIa rotulo="Preco recomendado" valor={formatarMoedaWizardBeautyIa(resultado.precoRecomendado)} destaque={diferencaPreco > 0} />
+        <ResumoWizardBeautyIa rotulo="Lucro recomendado" valor={formatarMoedaWizardBeautyIa(resultado.lucroRecomendado)} />
+      </div>
+
+      <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_220px]">
+        <div className={cn("rounded-md border p-3", classeResultadoBeautyIa(resultado.status))}>
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+            <div className="min-w-0">
+              <p className="text-sm font-semibold text-card-foreground">{procedimento.nome}</p>
+              <p className="mt-1 text-xs leading-5 text-muted-foreground">{resultado.acao}</p>
+            </div>
+            <span className="w-fit rounded-md border bg-white px-2 py-1 text-xs font-semibold text-muted-foreground">
+              Margem {formatarNumeroWizardBeautyIa(resultado.margemAtual)}%
+            </span>
+          </div>
+          <div className="mt-3 grid gap-2 sm:grid-cols-3">
+            <ResumoWizardBeautyIa rotulo="Preco atual" valor={formatarMoedaWizardBeautyIa(resultado.precoAtual)} />
+            <ResumoWizardBeautyIa rotulo="Lucro atual" valor={formatarMoedaWizardBeautyIa(resultado.lucroAtual)} destaque={resultado.lucroAtual < 0} />
+            <ResumoWizardBeautyIa rotulo="Margem alvo" valor={`${formatarNumeroWizardBeautyIa(resultado.margemAlvo)}%`} />
+          </div>
+        </div>
+
+        <div className="grid gap-2 rounded-md border bg-background p-3">
+          <button
+            type="button"
+            onClick={() => abrirRelatorioPdfBeautyIa(procedimento, produto, kit, resultado)}
+            className="inline-flex h-10 items-center justify-center gap-2 rounded-md bg-rose-900 px-4 text-sm font-semibold text-white transition hover:bg-rose-950"
+          >
+            <FileText className="h-4 w-4" />
+            Relatorio/PDF
+          </button>
+          {simulacaoBase ? (
+            <p className="text-xs leading-5 text-muted-foreground">
+              Base atual: {formatarMoedaWizardBeautyIa(simulacaoBase.precoVenda)} com margem de {formatarNumeroWizardBeautyIa(simulacaoBase.margemRealPercentual)}%.
+            </p>
+          ) : (
+            <p className="text-xs leading-5 text-muted-foreground">Rascunho pronto para validar com a cliente antes de cadastrar o catalogo completo.</p>
+          )}
+        </div>
+      </div>
     </div>
   );
 }
@@ -768,6 +823,143 @@ function calcularCustoKitBeautyIa(produto: FormularioProdutoBeautyIa, kit: Formu
     custoPerda,
     custoRealSessao: subtotal + custoPerda
   };
+}
+
+function calcularResultadoFinanceiroBeautyIa(
+  procedimento: FormularioProcedimentoBeautyIa,
+  produto: FormularioProdutoBeautyIa,
+  kit: FormularioKitBeautyIa
+): ResultadoFinanceiroBeautyIa {
+  const custoKit = calcularCustoKitBeautyIa(produto, kit);
+  const custoRealSessao = custoKit.custoRealSessao;
+  const precoAtual = numeroWizardBeautyIa(procedimento.precoAtual);
+  const margemAlvo = Math.min(Math.max(numeroWizardBeautyIa(procedimento.margemAlvoPercentual), 1), 95);
+  const precoMinimo = custoRealSessao / (1 - margemAlvo / 100);
+  const precoRecomendado = arredondarPrecoBeautyIa(Math.max(precoAtual, precoMinimo));
+  const lucroAtual = precoAtual - custoRealSessao;
+  const lucroRecomendado = precoRecomendado - custoRealSessao;
+  const margemAtual = precoAtual > 0 ? (lucroAtual / precoAtual) * 100 : 0;
+  const status: ResultadoFinanceiroBeautyIa["status"] = lucroAtual < 0 ? "PREJUIZO" : margemAtual < margemAlvo ? "AJUSTAR" : "SAUDAVEL";
+  const acao =
+    status === "PREJUIZO"
+      ? `Preco atual gera prejuizo. Recomende no minimo ${formatarMoedaWizardBeautyIa(precoRecomendado)} antes de vender.`
+      : status === "AJUSTAR"
+        ? `Margem abaixo do alvo. Ajuste preco para ${formatarMoedaWizardBeautyIa(precoRecomendado)} ou revise o kit.`
+        : "Procedimento saudavel para vender, acompanhar custo de insumos e revisar mensalmente.";
+
+  return {
+    custoRealSessao,
+    precoAtual,
+    precoMinimo,
+    precoRecomendado,
+    lucroAtual,
+    lucroRecomendado,
+    margemAtual,
+    margemAlvo,
+    status,
+    acao
+  };
+}
+
+function classeResultadoBeautyIa(status: ResultadoFinanceiroBeautyIa["status"]) {
+  if (status === "PREJUIZO") {
+    return "border-red-200 bg-red-50";
+  }
+  if (status === "AJUSTAR") {
+    return "border-amber-200 bg-amber-50";
+  }
+  return "border-emerald-200 bg-emerald-50";
+}
+
+function abrirRelatorioPdfBeautyIa(
+  procedimento: FormularioProcedimentoBeautyIa,
+  produto: FormularioProdutoBeautyIa,
+  kit: FormularioKitBeautyIa,
+  resultado: ResultadoFinanceiroBeautyIa
+) {
+  const relatorio = criarHtmlRelatorioBeautyIa(procedimento, produto, kit, resultado);
+  const blob = new Blob([relatorio], { type: "text/html;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  window.open(url, "_blank", "noopener,noreferrer");
+  window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
+}
+
+function criarHtmlRelatorioBeautyIa(
+  procedimento: FormularioProcedimentoBeautyIa,
+  produto: FormularioProdutoBeautyIa,
+  kit: FormularioKitBeautyIa,
+  resultado: ResultadoFinanceiroBeautyIa
+) {
+  const custoKit = calcularCustoKitBeautyIa(produto, kit);
+  const geradoEm = new Intl.DateTimeFormat("pt-BR", {
+    dateStyle: "short",
+    timeStyle: "short"
+  }).format(new Date());
+
+  return `<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <title>Relatorio Beauty IA - ${escaparHtmlBeautyIa(procedimento.nome)}</title>
+  <style>
+    body { font-family: Arial, sans-serif; color: #111827; margin: 32px; }
+    h1 { color: #881337; font-size: 24px; margin-bottom: 4px; }
+    h2 { font-size: 16px; margin-top: 24px; }
+    p { line-height: 1.5; }
+    table { border-collapse: collapse; width: 100%; margin-top: 12px; }
+    th, td { border: 1px solid #e5e7eb; padding: 10px; text-align: left; font-size: 13px; }
+    th { background: #fff1f2; color: #881337; }
+    .badge { display: inline-block; border: 1px solid #fecdd3; background: #fff1f2; color: #881337; padding: 6px 8px; border-radius: 6px; font-size: 12px; font-weight: 700; }
+    .grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 16px; }
+    .metric { border: 1px solid #e5e7eb; border-radius: 8px; padding: 12px; }
+    .metric span { color: #6b7280; display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; }
+    .metric strong { display: block; font-size: 18px; margin-top: 4px; }
+    @media print { body { margin: 18mm; } button { display: none; } }
+  </style>
+</head>
+<body>
+  <h1>Relatorio Beauty IA</h1>
+  <span class="badge">${escaparHtmlBeautyIa(resultado.status)}</span>
+  <p>Gerado em ${escaparHtmlBeautyIa(geradoEm)} para o procedimento ${escaparHtmlBeautyIa(procedimento.nome)}.</p>
+  <div class="grid">
+    <div class="metric"><span>Custo real</span><strong>${formatarMoedaWizardBeautyIa(resultado.custoRealSessao)}</strong></div>
+    <div class="metric"><span>Preco minimo</span><strong>${formatarMoedaWizardBeautyIa(resultado.precoMinimo)}</strong></div>
+    <div class="metric"><span>Preco recomendado</span><strong>${formatarMoedaWizardBeautyIa(resultado.precoRecomendado)}</strong></div>
+    <div class="metric"><span>Lucro recomendado</span><strong>${formatarMoedaWizardBeautyIa(resultado.lucroRecomendado)}</strong></div>
+  </div>
+  <h2>Procedimento</h2>
+  <table>
+    <tr><th>Campo</th><th>Valor</th></tr>
+    <tr><td>Categoria</td><td>${escaparHtmlBeautyIa(procedimento.categoria)}</td></tr>
+    <tr><td>Duracao</td><td>${escaparHtmlBeautyIa(procedimento.duracaoMinutos)} minutos</td></tr>
+    <tr><td>Preco atual</td><td>${formatarMoedaWizardBeautyIa(resultado.precoAtual)}</td></tr>
+    <tr><td>Margem atual</td><td>${formatarNumeroWizardBeautyIa(resultado.margemAtual)}%</td></tr>
+    <tr><td>Margem alvo</td><td>${formatarNumeroWizardBeautyIa(resultado.margemAlvo)}%</td></tr>
+  </table>
+  <h2>Kit por sessao</h2>
+  <table>
+    <tr><th>Item</th><th>Consumo</th><th>Custo</th></tr>
+    <tr><td>${escaparHtmlBeautyIa(produto.nome)}</td><td>${escaparHtmlBeautyIa(kit.consumoProdutoPrincipal)} ${escaparHtmlBeautyIa(produto.unidade)}</td><td>${formatarMoedaWizardBeautyIa(custoKit.custoProdutoPrincipal)}</td></tr>
+    <tr><td>${escaparHtmlBeautyIa(kit.descartavelNome)}</td><td>${escaparHtmlBeautyIa(kit.descartavelConsumo)} un</td><td>${formatarMoedaWizardBeautyIa(custoKit.custoDescartavel)}</td></tr>
+    <tr><td>Perda operacional</td><td>${escaparHtmlBeautyIa(kit.taxaPerdaPercentual)}%</td><td>${formatarMoedaWizardBeautyIa(custoKit.custoPerda)}</td></tr>
+  </table>
+  <h2>Acao recomendada</h2>
+  <p>${escaparHtmlBeautyIa(resultado.acao)}</p>
+</body>
+</html>`;
+}
+
+function escaparHtmlBeautyIa(valor: string) {
+  return valor
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#039;");
+}
+
+function arredondarPrecoBeautyIa(valor: number) {
+  return Math.ceil(valor / 5) * 5;
 }
 
 function numeroWizardBeautyIa(valor: string) {
