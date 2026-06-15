@@ -4,13 +4,13 @@
 AtendePro — SaaS profissional completo.
 
 ## Release atual
-R37 — Concluída.
+R38 — Em andamento.
 
 ## Última task concluída
-TASK-R37-001 — Reposicionar Beauty IA como produto vendavel.
+TASK-R38-001 — Formalizar R38 e backlog oficial.
 
 ## Próxima task recomendada
-A_DEFINIR.
+TASK-R38-002 — Criar Wizard Beauty IA.
 
 ## Modo recomendado
 multiagente para arquitetura e fundamentos.
@@ -920,3 +920,20 @@ autopilot release para concluir tasks pendentes de uma release com limite contro
 - Ultima task concluida: TASK-R37-001.
 - Proxima release recomendada: A_DEFINIR. Candidata de produto: validacao comercial Beauty IA com onboarding, demo guiada e captura de leads qualificados, somente depois de cadastro oficial em `docs/RELEASE_STATUS.yaml`.
 - Proxima task recomendada: A_DEFINIR.
+
+## Atualizacao R38 planejamento - 2026-06-15
+
+- Release R38 iniciada em modo governanca.
+- Objetivo: levar o usuario Beauty IA ao primeiro calculo util de lucro real em ate 10 minutos.
+- TASK-R38-001 concluida para formalizar a R38 em `docs/RELEASE_STATUS.yaml`, `docs/TASKS.md`, `docs/ROADMAP_RELEASES.md`, `docs/releases/R38.md` e `docs/codex/tasks/TASK-R38-001.md`.
+- Backlog oficial da R38 definido:
+  - TASK-R38-002: Criar Wizard Beauty IA.
+  - TASK-R38-003: Cadastro rapido de procedimento.
+  - TASK-R38-004: Cadastro rapido de produto e custo.
+  - TASK-R38-005: Kit simplificado por procedimento.
+  - TASK-R38-006: Resultado de lucro real e relatorio.
+  - TASK-R38-007: Empty states acionaveis do Lucro Real.
+  - TASK-R38-008: Avaliar importacao CSV simples.
+- Roadmap futuro derivado da direcao estrategica registrado como candidatas R39-R43+, sem cadastro oficial ainda para evitar divergencia documental.
+- Ultima task concluida: TASK-R38-001.
+- Proxima task recomendada: TASK-R38-002.

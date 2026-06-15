@@ -501,3 +501,109 @@ Entregas planejadas:
 Tasks:
 
 - TASK-R37-001: Reposicionar Beauty IA como produto vendavel — CONCLUIDA.
+
+## R38 — Onboarding e ativacao Beauty IA
+
+Status: EM_ANDAMENTO em 2026-06-15.
+
+Objetivo: levar o usuario Beauty IA ao primeiro calculo util de lucro real em ate 10 minutos, com um fluxo guiado simples e vendavel.
+
+Entregas planejadas:
+
+- Formalizar governanca e backlog oficial da R38.
+- Criar Wizard Beauty IA com etapas de negocio, procedimento, produto/custo, kit e resultado.
+- Criar cadastro rapido de procedimento com preco, duracao, categoria e margem alvo.
+- Criar cadastro rapido de produto/custo/validade.
+- Criar kit simplificado por procedimento com calculo visual de custo real.
+- Gerar resultado final com preco minimo, preco recomendado, margem, lucro e CTA para relatorio/PDF.
+- Melhorar empty states do Painel de Lucro Real com CTA para primeiro calculo.
+- Avaliar importacao CSV simples sem estourar o escopo da release.
+
+Tasks:
+
+- TASK-R38-001: Formalizar R38 e backlog oficial — CONCLUIDA.
+- TASK-R38-002: Criar Wizard Beauty IA — PENDENTE.
+- TASK-R38-003: Cadastro rapido de procedimento — PENDENTE.
+- TASK-R38-004: Cadastro rapido de produto e custo — PENDENTE.
+- TASK-R38-005: Kit simplificado por procedimento — PENDENTE.
+- TASK-R38-006: Resultado de lucro real e relatorio — PENDENTE.
+- TASK-R38-007: Empty states acionaveis do Lucro Real — PENDENTE.
+- TASK-R38-008: Avaliar importacao CSV simples — PENDENTE.
+
+## Roadmap futuro planejado Beauty IA
+
+Estas etapas sao candidatas futuras derivadas da direcao estrategica Beauty IA. Elas ainda nao estao cadastradas em `docs/RELEASE_STATUS.yaml`; antes de qualquer execucao, a release correspondente deve ser formalizada em governanca para evitar divergencia documental.
+
+### R39 candidata — Producao, LGPD e seguranca
+
+Objetivo: preparar piloto real com dados reais.
+
+Escopo planejado:
+
+- checklist real de producao;
+- termos de uso e politica de privacidade;
+- consentimento cliente/paciente;
+- exportacao, exclusao e anonimizacao de dados;
+- auditoria de acesso a dados sensiveis;
+- revisao de CORS, headers, rate limit, sessao e secrets;
+- separacao rigida de dados demo e producao;
+- politica de IA com minimizacao de dados sensiveis.
+
+### R40 candidata — Pagamento real e operacao SaaS
+
+Objetivo: sair do sandbox para venda controlada.
+
+Escopo planejado:
+
+- feature flag para Asaas producao;
+- checkout real;
+- recorrencia;
+- webhooks reais;
+- inadimplencia;
+- bloqueio/desbloqueio por assinatura;
+- extrato por empresa;
+- logs financeiros e auditoria.
+
+### R41 candidata — Copiloto de Lucro IA real
+
+Objetivo: ativar IA com seguranca e valor financeiro, sem IA clinica.
+
+Escopo planejado:
+
+- backend de insights deterministicos;
+- DTO de entrada/saida do Copiloto;
+- integracao LLM apenas para explicacao/recomendacao;
+- prompts versionados;
+- logs de geracao;
+- avaliacao de output;
+- feedback util/nao util;
+- botao `aprovar acao`;
+- bloqueio explicito de diagnostico, prescricao, analise clinica ou decisao automatica.
+
+### R42 candidata — Piloto pago e metricas reais
+
+Objetivo: 3 a 5 clientes reais usando Beauty IA.
+
+Escopo planejado:
+
+- onboarding assistido;
+- metricas de ativacao;
+- funil calculadora -> demo -> piloto -> pago;
+- relatorio de ROI;
+- feedback semanal;
+- ajustes criticos de UX;
+- estudo de caso ou depoimento se houver resultado.
+
+### R43+ candidata — Nutri IA depois
+
+Objetivo: retomar Nutri somente depois de Beauty IA validar valor real.
+
+Foco planejado:
+
+- recorrencia;
+- adesao;
+- retorno inteligente;
+- renovacao;
+- precificacao de consulta/pacote;
+- gestao do consultorio;
+- IA administrativa, nao clinica.
