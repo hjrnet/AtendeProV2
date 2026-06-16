@@ -1079,3 +1079,12 @@ autopilot release para concluir tasks pendentes de uma release com limite contro
 - Exportacao e anonimizacao registram eventos na auditoria Admin SaaS.
 - Testes focados LGPD executados com sucesso.
 - Proxima task recomendada: TASK-R40-005.
+
+## Atualizacao R40 auditoria sensivel - 2026-06-16
+
+- TASK-R40-005 concluida.
+- Criado use case para registrar acessos sensiveis na auditoria Admin SaaS existente.
+- Acessos auditados: prontuario Beauty Pro, fichas esteticas, protocolo Beauty, documento profissional e PDF profissional.
+- Metadados limitados a IDs, origem, tipo/status e contadores, sem conteudo sensivel.
+- Testes focados LGPD/auditoria executados com sucesso.
+- Proxima task recomendada: TASK-R40-006.

@@ -38,6 +38,16 @@ Os direitos essenciais do titular no piloto foram implementados no backend:
 - `POST /api/lgpd/titulares/{clientePacienteId}/anonimizacao` anonimiza identificadores diretos e campos livres sensiveis, exigindo motivo e confirmacao literal `ANONIMIZAR`.
 - As operacoes registram eventos na auditoria Admin SaaS, preservando trilha de decisao sem gravar dados pessoais sensiveis nos metadados.
 
+A auditoria de acesso sensivel usa a trilha Admin SaaS existente e registra leituras bem-sucedidas de:
+
+- prontuario Beauty Pro;
+- fichas esteticas Beauty Pro;
+- detalhe de protocolo Beauty Pro;
+- detalhe de documento profissional;
+- geracao de PDF profissional.
+
+Os eventos gravam tipo, severidade, usuario quando disponivel, empresa, referencia e metadados minimos. Conteudo sensivel do titular nao deve ser gravado em metadados.
+
 Regra de decisao:
 
 - se qualquer item bloqueante estiver pendente, o piloto real nao deve ser aberto;

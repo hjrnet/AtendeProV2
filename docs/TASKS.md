@@ -429,7 +429,7 @@ Cada TASK é uma AI Work Order oficial. O agente só pode executar tasks listada
 | TASK-R40-002 | Checklist real de producao controlada | Criar checklist operacional para piloto com dados reais, separando criterios tecnicos, juridicos, suporte e rollback. | CONCLUIDA |
 | TASK-R40-003 | Termos, politica de privacidade e consentimento | Criar documentos e telas base para termos de uso, politica de privacidade e consentimento cliente/paciente. | CONCLUIDA |
 | TASK-R40-004 | Exportacao, exclusao e anonimizacao de dados | Implementar fluxo seguro para exportar, excluir ou anonimizar dados pessoais quando aplicavel. | CONCLUIDA |
-| TASK-R40-005 | Auditoria de acesso a dados sensiveis | Registrar e consultar acessos administrativos ou profissionais a dados sensiveis do piloto. | PENDENTE |
+| TASK-R40-005 | Auditoria de acesso a dados sensiveis | Registrar e consultar acessos administrativos ou profissionais a dados sensiveis do piloto. | CONCLUIDA |
 | TASK-R40-006 | Hardening de CORS, headers, rate limit, sessao e secrets | Revisar configuracoes de seguranca para ambiente de piloto controlado com dados reais. | PENDENTE |
 | TASK-R40-007 | Separacao rigida de dados demo e producao | Blindar ambiente demo, seeds, reset local e flags para impedir mistura com dados reais. | PENDENTE |
 | TASK-R40-008 | Politica de IA e minimizacao de dados sensiveis | Formalizar e aplicar guardrails de IA financeira/operacional com minima exposicao de dados pessoais. | PENDENTE |

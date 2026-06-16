@@ -1,6 +1,7 @@
 package br.com.atendepro.modules.beauty.adapter.in.web;
 
 import java.net.URI;
+import java.util.Map;
 import java.util.UUID;
 
 import org.springframework.context.annotation.Profile;
@@ -38,6 +39,10 @@ import br.com.atendepro.modules.beauty.application.port.in.ListarFichasEsteticas
 import br.com.atendepro.modules.beauty.application.port.in.ListarProtocolosBeautyProUseCase;
 import br.com.atendepro.modules.beauty.application.port.in.RegistrarSessaoProtocoloBeautyProUseCase;
 import br.com.atendepro.modules.beauty.application.port.in.VincularProdutoBeautyProUseCase;
+import br.com.atendepro.modules.empresa.application.context.TenantContext;
+import br.com.atendepro.modules.empresa.application.context.TenantContextHolder;
+import br.com.atendepro.modules.lgpd.application.command.RegistrarAcessoDadosSensiveisCommand;
+import br.com.atendepro.modules.lgpd.application.port.in.RegistrarAcessoDadosSensiveisUseCase;
 import jakarta.validation.Valid;
 
 @RestController
@@ -60,6 +65,7 @@ public class BeautyProController {
     private final CriarTermoConsentimentoBeautyProUseCase criarTermoConsentimentoBeautyProUseCase;
     private final CriarEvidenciaEvolucaoBeautyProUseCase criarEvidenciaEvolucaoBeautyProUseCase;
     private final VincularProdutoBeautyProUseCase vincularProdutoBeautyProUseCase;
+    private final RegistrarAcessoDadosSensiveisUseCase registrarAcessoDadosSensiveisUseCase;
 
     public BeautyProController(
             ConsultarVisaoBeautyProUseCase consultarVisaoBeautyProUseCase,
@@ -76,7 +82,8 @@ public class BeautyProController {
             ConsultarSegurancaOperacionalBeautyProUseCase consultarSegurancaOperacionalBeautyProUseCase,
             CriarTermoConsentimentoBeautyProUseCase criarTermoConsentimentoBeautyProUseCase,
             CriarEvidenciaEvolucaoBeautyProUseCase criarEvidenciaEvolucaoBeautyProUseCase,
-            VincularProdutoBeautyProUseCase vincularProdutoBeautyProUseCase
+            VincularProdutoBeautyProUseCase vincularProdutoBeautyProUseCase,
+            RegistrarAcessoDadosSensiveisUseCase registrarAcessoDadosSensiveisUseCase
     ) {
         this.consultarVisaoBeautyProUseCase = consultarVisaoBeautyProUseCase;
         this.consultarIntegracoesOperacionaisBeautyProUseCase = consultarIntegracoesOperacionaisBeautyProUseCase;
@@ -93,6 +100,7 @@ public class BeautyProController {
         this.criarTermoConsentimentoBeautyProUseCase = criarTermoConsentimentoBeautyProUseCase;
         this.criarEvidenciaEvolucaoBeautyProUseCase = criarEvidenciaEvolucaoBeautyProUseCase;
         this.vincularProdutoBeautyProUseCase = vincularProdutoBeautyProUseCase;
+        this.registrarAcessoDadosSensiveisUseCase = registrarAcessoDadosSensiveisUseCase;
     }
 
     @GetMapping("/visao")
@@ -132,7 +140,21 @@ public class BeautyProController {
     ) {
         return consultarProntuarioBeautyProUseCase
                 .consultarProntuarioBeautyPro(new ConsultarProntuarioBeautyProCommand(empresaId, clienteId))
-                .map(ProntuarioBeautyProResponse::de)
+                .map(result -> {
+                    registrarAcessoSensivel(
+                            "ACESSO_SENSIVEL_PRONTUARIO_BEAUTY",
+                            "Acesso ao prontuario Beauty Pro registrado para auditoria LGPD.",
+                            resolverEmpresaAuditoria(empresaId, result.cliente().empresaId()),
+                            "CLIENTE_PACIENTE",
+                            clienteId,
+                            Map.of(
+                                    "origem", "beauty-prontuario",
+                                    "possuiFichaAtual", Boolean.toString(result.fichaAtual() != null),
+                                    "totalFichas", Long.toString(result.resumo().fichasEsteticas())
+                            )
+                    );
+                    return ProntuarioBeautyProResponse.de(result);
+                })
                 .map(ResponseEntity::ok)
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }
@@ -169,11 +191,22 @@ public class BeautyProController {
             @PathVariable UUID clienteId,
             @RequestParam(required = false) UUID empresaId
     ) {
-        return ResponseEntity.ok(FichasEsteticasBeautyProResponse.de(
-                listarFichasEsteticasBeautyProUseCase.listarFichasEsteticas(
-                        new ListarFichasEsteticasBeautyProCommand(empresaId, clienteId)
+        var fichas = listarFichasEsteticasBeautyProUseCase.listarFichasEsteticas(
+                new ListarFichasEsteticasBeautyProCommand(empresaId, clienteId)
+        );
+        UUID empresaAuditoria = fichas.isEmpty() ? null : fichas.get(0).empresaId();
+        registrarAcessoSensivel(
+                "ACESSO_SENSIVEL_FICHA_ESTETICA_BEAUTY",
+                "Listagem de fichas esteticas Beauty Pro registrada para auditoria LGPD.",
+                resolverEmpresaAuditoria(empresaId, empresaAuditoria),
+                "CLIENTE_PACIENTE",
+                clienteId,
+                Map.of(
+                        "origem", "beauty-fichas-esteticas",
+                        "totalFichas", Integer.toString(fichas.size())
                 )
-        ));
+        );
+        return ResponseEntity.ok(FichasEsteticasBeautyProResponse.de(fichas));
     }
 
     @PostMapping("/clientes/{clienteId}/protocolos")
@@ -207,7 +240,21 @@ public class BeautyProController {
     ) {
         return detalharProtocoloBeautyProUseCase
                 .detalharProtocolo(new br.com.atendepro.modules.beauty.application.command.DetalharProtocoloBeautyProCommand(empresaId, clienteId, protocoloId))
-                .map(ProtocoloBeautyProResponse::de)
+                .map(result -> {
+                    registrarAcessoSensivel(
+                            "ACESSO_SENSIVEL_PROTOCOLO_BEAUTY",
+                            "Detalhe de protocolo Beauty Pro registrado para auditoria LGPD.",
+                            resolverEmpresaAuditoria(empresaId, result.empresaId()),
+                            "PROTOCOLO_BEAUTY",
+                            protocoloId,
+                            Map.of(
+                                    "origem", "beauty-protocolo",
+                                    "clientePacienteId", clienteId.toString(),
+                                    "totalSessoes", Integer.toString(result.sessoes().size())
+                            )
+                    );
+                    return ProtocoloBeautyProResponse.de(result);
+                })
                 .map(ResponseEntity::ok)
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }
@@ -275,5 +322,39 @@ public class BeautyProController {
         );
         return ResponseEntity.created(URI.create("/api/beauty-pro/clientes/" + clienteId + "/produtos/" + response.id()))
                 .body(response);
+    }
+
+    private void registrarAcessoSensivel(
+            String tipo,
+            String descricao,
+            UUID empresaId,
+            String referenciaTipo,
+            UUID referenciaId,
+            Map<String, String> metadados
+    ) {
+        registrarAcessoDadosSensiveisUseCase.registrarAcesso(new RegistrarAcessoDadosSensiveisCommand(
+                tipo,
+                descricao,
+                empresaId,
+                usuarioContextoId(),
+                referenciaTipo,
+                referenciaId,
+                metadados
+        ));
+    }
+
+    private UUID resolverEmpresaAuditoria(UUID empresaParam, UUID empresaResultado) {
+        if (empresaResultado != null) {
+            return empresaResultado;
+        }
+        return TenantContextHolder.contextoAtual()
+                .map(TenantContext::empresaId)
+                .orElse(empresaParam);
+    }
+
+    private UUID usuarioContextoId() {
+        return TenantContextHolder.contextoAtual()
+                .map(TenantContext::usuarioId)
+                .orElse(null);
     }
 }

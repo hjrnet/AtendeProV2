@@ -1,6 +1,8 @@
 package br.com.atendepro.modules.documento.adapter.in.web;
 
 import java.net.URI;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.UUID;
 
 import org.springframework.context.annotation.Profile;
@@ -24,8 +26,13 @@ import br.com.atendepro.modules.documento.application.port.in.ListarHistoricoDoc
 import br.com.atendepro.modules.documento.application.port.in.ListarDocumentosProfissionaisUseCase;
 import br.com.atendepro.modules.documento.application.port.in.SubstituirDocumentoProfissionalUseCase;
 import br.com.atendepro.modules.documento.application.result.DocumentoProfissionalPdfResult;
+import br.com.atendepro.modules.documento.application.result.DocumentoProfissionalResult;
 import br.com.atendepro.modules.documento.domain.model.StatusDocumentoProfissional;
 import br.com.atendepro.modules.documento.domain.model.TipoDocumentoProfissional;
+import br.com.atendepro.modules.empresa.application.context.TenantContext;
+import br.com.atendepro.modules.empresa.application.context.TenantContextHolder;
+import br.com.atendepro.modules.lgpd.application.command.RegistrarAcessoDadosSensiveisCommand;
+import br.com.atendepro.modules.lgpd.application.port.in.RegistrarAcessoDadosSensiveisUseCase;
 import br.com.atendepro.shared.application.pagination.Paginacao;
 import jakarta.validation.Valid;
 
@@ -41,6 +48,7 @@ public class DocumentoProfissionalController {
     private final SubstituirDocumentoProfissionalUseCase substituirDocumentoProfissionalUseCase;
     private final CancelarDocumentoProfissionalUseCase cancelarDocumentoProfissionalUseCase;
     private final ListarHistoricoDocumentoProfissionalUseCase listarHistoricoDocumentoProfissionalUseCase;
+    private final RegistrarAcessoDadosSensiveisUseCase registrarAcessoDadosSensiveisUseCase;
 
     public DocumentoProfissionalController(
             CriarDocumentoProfissionalUseCase criarDocumentoProfissionalUseCase,
@@ -49,7 +57,8 @@ public class DocumentoProfissionalController {
             GerarPdfDocumentoProfissionalUseCase gerarPdfDocumentoProfissionalUseCase,
             SubstituirDocumentoProfissionalUseCase substituirDocumentoProfissionalUseCase,
             CancelarDocumentoProfissionalUseCase cancelarDocumentoProfissionalUseCase,
-            ListarHistoricoDocumentoProfissionalUseCase listarHistoricoDocumentoProfissionalUseCase
+            ListarHistoricoDocumentoProfissionalUseCase listarHistoricoDocumentoProfissionalUseCase,
+            RegistrarAcessoDadosSensiveisUseCase registrarAcessoDadosSensiveisUseCase
     ) {
         this.criarDocumentoProfissionalUseCase = criarDocumentoProfissionalUseCase;
         this.detalharDocumentoProfissionalUseCase = detalharDocumentoProfissionalUseCase;
@@ -58,6 +67,7 @@ public class DocumentoProfissionalController {
         this.substituirDocumentoProfissionalUseCase = substituirDocumentoProfissionalUseCase;
         this.cancelarDocumentoProfissionalUseCase = cancelarDocumentoProfissionalUseCase;
         this.listarHistoricoDocumentoProfissionalUseCase = listarHistoricoDocumentoProfissionalUseCase;
+        this.registrarAcessoDadosSensiveisUseCase = registrarAcessoDadosSensiveisUseCase;
     }
 
     @PostMapping
@@ -73,7 +83,15 @@ public class DocumentoProfissionalController {
     @GetMapping("/{documentoId}")
     public ResponseEntity<DocumentoProfissionalResponse> detalharDocumento(@PathVariable UUID documentoId) {
         return detalharDocumentoProfissionalUseCase.detalharDocumento(documentoId)
-                .map(DocumentoProfissionalResponse::de)
+                .map(documento -> {
+                    registrarAcessoDocumento(
+                            "ACESSO_SENSIVEL_DOCUMENTO_PROFISSIONAL",
+                            "Acesso a documento profissional registrado para auditoria LGPD.",
+                            documento,
+                            Map.of("origem", "documento-detalhe")
+                    );
+                    return DocumentoProfissionalResponse.de(documento);
+                })
                 .map(ResponseEntity::ok)
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }
@@ -118,6 +136,17 @@ public class DocumentoProfissionalController {
             @RequestParam(required = false) UUID carimboId
     ) {
         DocumentoProfissionalPdfResult pdf = gerarPdfDocumentoProfissionalUseCase.gerarPdf(documentoId, carimboId);
+        detalharDocumentoProfissionalUseCase.detalharDocumento(documentoId)
+                .ifPresent(documento -> registrarAcessoDocumento(
+                        "ACESSO_SENSIVEL_DOCUMENTO_PDF",
+                        "Geracao de PDF profissional registrada para auditoria LGPD.",
+                        documento,
+                        Map.of(
+                                "origem", "documento-pdf",
+                                "carimboInformado", Boolean.toString(carimboId != null),
+                                "contentType", pdf.contentType()
+                        )
+                ));
         return ResponseEntity.ok()
                 .contentType(MediaType.parseMediaType(pdf.contentType()))
                 .contentLength(pdf.conteudo().length)
@@ -150,5 +179,34 @@ public class DocumentoProfissionalController {
                         ativo
                 )
         ));
+    }
+
+    private void registrarAcessoDocumento(
+            String tipo,
+            String descricao,
+            DocumentoProfissionalResult documento,
+            Map<String, String> metadadosAdicionais
+    ) {
+        Map<String, String> metadados = new HashMap<>(metadadosAdicionais);
+        metadados.put("tipoDocumento", documento.tipo().name());
+        metadados.put("statusDocumento", documento.status().name());
+        if (documento.clientePacienteId() != null) {
+            metadados.put("clientePacienteId", documento.clientePacienteId().toString());
+        }
+        registrarAcessoDadosSensiveisUseCase.registrarAcesso(new RegistrarAcessoDadosSensiveisCommand(
+                tipo,
+                descricao,
+                documento.empresaId(),
+                usuarioContextoId(),
+                "DOCUMENTO_PROFISSIONAL",
+                documento.id(),
+                metadados
+        ));
+    }
+
+    private UUID usuarioContextoId() {
+        return TenantContextHolder.contextoAtual()
+                .map(TenantContext::usuarioId)
+                .orElse(null);
     }
 }
