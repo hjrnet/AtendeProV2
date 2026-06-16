@@ -19,7 +19,7 @@ class RefreshTokenSeguroAdapterTest {
     @Test
     void deveGerarRefreshTokenSeguroComHash() {
         RefreshTokenSeguroAdapter adapter = new RefreshTokenSeguroAdapter(
-                new JwtAutenticacaoProperties("atendepro-test", "segredo-de-teste", 30, 7, 30, false),
+                new JwtAutenticacaoProperties("atendepro-test", "segredo-de-teste", 30, 7, 30, false, true),
                 Clock.fixed(Instant.parse("2026-05-25T00:00:00Z"), ZoneOffset.UTC)
         );
 
@@ -34,7 +34,7 @@ class RefreshTokenSeguroAdapterTest {
     @Test
     void deveGerarTokenRecuperacaoSenhaSeguroComHash() {
         RefreshTokenSeguroAdapter adapter = new RefreshTokenSeguroAdapter(
-                new JwtAutenticacaoProperties("atendepro-test", "segredo-de-teste", 30, 7, 30, false),
+                new JwtAutenticacaoProperties("atendepro-test", "segredo-de-teste", 30, 7, 30, false, true),
                 Clock.fixed(Instant.parse("2026-05-25T00:00:00Z"), ZoneOffset.UTC)
         );
 

@@ -1088,3 +1088,12 @@ autopilot release para concluir tasks pendentes de uma release com limite contro
 - Metadados limitados a IDs, origem, tipo/status e contadores, sem conteudo sensivel.
 - Testes focados LGPD/auditoria executados com sucesso.
 - Proxima task recomendada: TASK-R40-006.
+
+## Atualizacao R40 hardening - 2026-06-16
+
+- TASK-R40-006 concluida.
+- Criados perfis `prod` e `piloto` com CORS sem fallback local, swagger desabilitado, actuator restrito e JWT por variavel obrigatoria.
+- Criado guard de inicializacao para bloquear `prod`/`piloto` com CORS local, JWT fraco/default, headers/rate limit desativados ou `X-Empresa-Id` sem JWT.
+- Permissoes protegidas agora exigem contexto autenticado.
+- Testes focados de permissao, tenant, guard, rate limit e headers executados com sucesso.
+- Proxima task recomendada: TASK-R40-007.

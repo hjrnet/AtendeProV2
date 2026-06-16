@@ -52,8 +52,17 @@ class PermissaoAcessoServiceTest {
     }
 
     @Test
-    void devePermitirSemContextoDuranteFaseLocalEBootstrap() {
+    void devePermitirSemContextoQuandoModoLocalCompatibilidade() {
         assertThatCode(() -> service.validarPermissao(PermissaoAcesso.CADASTRAR_EMPRESA))
                 .doesNotThrowAnyException();
+    }
+
+    @Test
+    void naoDevePermitirSemContextoQuandoExigenciaEstiverAtiva() {
+        PermissaoAcessoService serviceEstrito = new PermissaoAcessoService(true);
+
+        assertThatThrownBy(() -> serviceEstrito.validarPermissao(PermissaoAcesso.CADASTRAR_EMPRESA))
+                .isInstanceOf(PermissaoNegadaException.class)
+                .hasMessage("Usuario nao possui permissao para executar esta acao.");
     }
 }

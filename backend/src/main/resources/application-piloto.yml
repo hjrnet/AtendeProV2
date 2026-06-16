@@ -1,0 +1,53 @@
+server:
+  forward-headers-strategy: framework
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
+
+app:
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS}
+  security:
+    jwt-issuer: ${JWT_ISSUER:atendepro-piloto}
+    jwt-secret: ${JWT_SECRET}
+    jwt-expiracao-minutos: ${JWT_EXPIRACAO_MINUTOS:30}
+    jwt-refresh-expiracao-dias: ${JWT_REFRESH_EXPIRACAO_DIAS:3}
+    senha-recuperacao-expiracao-minutos: ${SENHA_RECUPERACAO_EXPIRACAO_MINUTOS:15}
+    expor-token-recuperacao-local: false
+    permitir-tenant-header-sem-token: false
+    exigir-contexto-autenticado: true
+  hardening:
+    enabled: true
+    rate-limit:
+      enabled: true
+      requests-per-minute: ${RATE_LIMIT_REQUESTS_PER_MINUTE:60}
+      auth-requests-per-minute: ${RATE_LIMIT_AUTH_REQUESTS_PER_MINUTE:10}
+      window-seconds: ${RATE_LIMIT_WINDOW_SECONDS:60}
+      protected-path-prefixes:
+        - /api/
+      auth-path-prefixes:
+        - /api/auth/login
+        - /api/auth/refresh
+        - /api/auth/password/forgot
+        - /api/auth/password/reset
+    headers:
+      enabled: true
+    audit:
+      enabled: true
+      methods:
+        - POST
+        - PUT
+        - PATCH
+        - DELETE
+      ignore-prefixes:
+        - /actuator/health
+        - /actuator/info

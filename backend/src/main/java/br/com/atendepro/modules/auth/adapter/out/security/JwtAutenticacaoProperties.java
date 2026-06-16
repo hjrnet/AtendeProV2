@@ -9,7 +9,8 @@ public record JwtAutenticacaoProperties(
         Integer jwtExpiracaoMinutos,
         Integer jwtRefreshExpiracaoDias,
         Integer senhaRecuperacaoExpiracaoMinutos,
-        Boolean exporTokenRecuperacaoLocal
+        Boolean exporTokenRecuperacaoLocal,
+        Boolean permitirTenantHeaderSemToken
 ) {
 
     public String emissor() {
@@ -43,6 +44,10 @@ public record JwtAutenticacaoProperties(
 
     public boolean deveExporTokenRecuperacaoLocal() {
         return Boolean.TRUE.equals(exporTokenRecuperacaoLocal);
+    }
+
+    public boolean devePermitirTenantHeaderSemToken() {
+        return permitirTenantHeaderSemToken == null || Boolean.TRUE.equals(permitirTenantHeaderSemToken);
     }
 
     private static String valorOuPadrao(String valor, String padrao) {

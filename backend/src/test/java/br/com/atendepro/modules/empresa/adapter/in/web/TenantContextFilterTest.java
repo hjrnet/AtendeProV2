@@ -34,7 +34,8 @@ class TenantContextFilterTest {
             30,
             7,
             30,
-            false
+            false,
+            true
     );
 
     @Test
@@ -67,6 +68,31 @@ class TenantContextFilterTest {
         filter.doFilter(request, new MockHttpServletResponse(), capturarContexto(contextoDuranteRequest));
 
         assertThat(contextoDuranteRequest.get().empresaId()).isEqualTo(empresaId);
+        assertThat(TenantContextHolder.contextoAtual()).isEmpty();
+    }
+
+    @Test
+    void naoDeveResolverTenantPorHeaderQuandoFallbackEstiverDesabilitado() throws Exception {
+        UUID empresaId = UUID.fromString("d6ff9cb4-8478-47ad-97f8-a45ea1047baf");
+        JwtAutenticacaoProperties properties = new JwtAutenticacaoProperties(
+                "atendepro-test",
+                "segredo-de-teste",
+                30,
+                7,
+                30,
+                false,
+                false
+        );
+        TenantContextFilter filter = new TenantContextFilter(properties);
+        MockHttpServletRequest request = new MockHttpServletRequest();
+        request.addHeader(TenantContextFilter.HEADER_EMPRESA_ID, empresaId.toString());
+        AtomicReference<TenantContext> contextoDuranteRequest = new AtomicReference<>();
+
+        filter.doFilter(request, new MockHttpServletResponse(), (servletRequest, servletResponse) ->
+                contextoDuranteRequest.set(TenantContextHolder.contextoAtual().orElse(null))
+        );
+
+        assertThat(contextoDuranteRequest.get()).isNull();
         assertThat(TenantContextHolder.contextoAtual()).isEmpty();
     }
 

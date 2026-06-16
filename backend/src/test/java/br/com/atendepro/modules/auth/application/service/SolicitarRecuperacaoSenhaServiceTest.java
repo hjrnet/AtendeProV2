@@ -32,7 +32,7 @@ class SolicitarRecuperacaoSenhaServiceTest {
                 usuario -> new TokenRecuperacaoSenhaGerado("token-local", "token-hash", Instant.parse("2026-05-25T00:30:00Z")),
                 salvarTokenFake,
                 enviarTokenFake,
-                new JwtAutenticacaoProperties("atendepro-test", "segredo", 30, 7, 30, true),
+                new JwtAutenticacaoProperties("atendepro-test", "segredo", 30, 7, 30, true, true),
                 CLOCK
         );
 
@@ -52,7 +52,7 @@ class SolicitarRecuperacaoSenhaServiceTest {
                 },
                 (usuario, token) -> {
                 },
-                new JwtAutenticacaoProperties("atendepro-test", "segredo", 30, 7, 30, true),
+                new JwtAutenticacaoProperties("atendepro-test", "segredo", 30, 7, 30, true, true),
                 CLOCK
         );
 

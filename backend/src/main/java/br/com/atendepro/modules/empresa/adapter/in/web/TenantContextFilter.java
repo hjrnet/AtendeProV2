@@ -32,8 +32,10 @@ public class TenantContextFilter extends OncePerRequestFilter {
     public static final String HEADER_EMPRESA_ID = "X-Empresa-Id";
 
     private final JwtDecoder jwtDecoder;
+    private final JwtAutenticacaoProperties properties;
 
     public TenantContextFilter(JwtAutenticacaoProperties properties) {
+        this.properties = properties;
         this.jwtDecoder = NimbusJwtDecoder
                 .withSecretKey(JwtChaveAssinaturaFactory.criarChaveAssinatura(properties.segredo()))
                 .macAlgorithm(MacAlgorithm.HS256)
@@ -65,6 +67,9 @@ public class TenantContextFilter extends OncePerRequestFilter {
 
         String empresaIdHeader = request.getHeader(HEADER_EMPRESA_ID);
         if (empresaIdHeader != null && !empresaIdHeader.isBlank()) {
+            if (!properties.devePermitirTenantHeaderSemToken()) {
+                return;
+            }
             TenantContextHolder.definir(new TenantContext(UUID.fromString(empresaIdHeader), null, Set.of()));
         }
     }

@@ -48,6 +48,17 @@ A auditoria de acesso sensivel usa a trilha Admin SaaS existente e registra leit
 
 Os eventos gravam tipo, severidade, usuario quando disponivel, empresa, referencia e metadados minimos. Conteudo sensivel do titular nao deve ser gravado em metadados.
 
+Hardening minimo para piloto controlado:
+
+- usar profile `piloto` ou `prod`, nunca `local`, para dados reais;
+- informar `CORS_ALLOWED_ORIGINS` com origens HTTPS reais;
+- informar `JWT_SECRET` com segredo forte e nao versionado;
+- manter `app.hardening.enabled`, headers e rate limit ativos;
+- manter `app.security.permitir-tenant-header-sem-token=false` fora do local;
+- manter swagger desabilitado e actuator restrito a `health,info` em piloto/producao.
+
+O backend falha na inicializacao em `prod`/`piloto` se essas condicoes essenciais estiverem inseguras.
+
 Regra de decisao:
 
 - se qualquer item bloqueante estiver pendente, o piloto real nao deve ser aberto;
