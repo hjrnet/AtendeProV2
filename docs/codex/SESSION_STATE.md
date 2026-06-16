@@ -1070,3 +1070,12 @@ autopilot release para concluir tasks pendentes de uma release com limite contro
 - Criadas telas publicas `/termos`, `/privacidade` e `/consentimento`.
 - Consentimento de dados sensiveis exige titular do tipo `CLIENTE_PACIENTE` e referencia do cliente/paciente.
 - Proxima task recomendada: TASK-R40-004.
+
+## Atualizacao R40 direitos do titular - 2026-06-16
+
+- TASK-R40-004 concluida.
+- Criados endpoints backend para exportacao JSON e anonimizacao segura dos dados do titular no contexto de empresa.
+- Anonimizacao exige motivo e confirmacao literal `ANONIMIZAR`, preservando integridade referencial e removendo identificadores diretos/campos livres sensiveis.
+- Exportacao e anonimizacao registram eventos na auditoria Admin SaaS.
+- Testes focados LGPD executados com sucesso.
+- Proxima task recomendada: TASK-R40-005.

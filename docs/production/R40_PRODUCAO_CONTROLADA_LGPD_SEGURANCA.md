@@ -32,6 +32,12 @@ O checklist operacional da R40 esta documentado em `docs/production/R40_CHECKLIS
 
 Os textos-base estao versionados em `docs/legal/`, e o backend expoe `GET /api/lgpd/documentos` e `POST /api/lgpd/aceites` para consulta e registro de aceite do piloto.
 
+Os direitos essenciais do titular no piloto foram implementados no backend:
+
+- `GET /api/lgpd/titulares/{clientePacienteId}/exportacao` gera pacote JSON operacional por empresa e titular.
+- `POST /api/lgpd/titulares/{clientePacienteId}/anonimizacao` anonimiza identificadores diretos e campos livres sensiveis, exigindo motivo e confirmacao literal `ANONIMIZAR`.
+- As operacoes registram eventos na auditoria Admin SaaS, preservando trilha de decisao sem gravar dados pessoais sensiveis nos metadados.
+
 Regra de decisao:
 
 - se qualquer item bloqueante estiver pendente, o piloto real nao deve ser aberto;
