@@ -1,0 +1,82 @@
+databaseChangeLog:
+  - changeSet:
+      id: 0044-create-lgpd-aceites-r40
+      author: codex
+      changes:
+        - createTable:
+            tableName: lgpd_aceites_documentos
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: empresa_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: usuario_id
+                  type: uuid
+              - column:
+                  name: tipo_documento
+                  type: varchar(60)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: documento_versao
+                  type: varchar(40)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: tipo_titular
+                  type: varchar(40)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: titular_referencia_id
+                  type: uuid
+              - column:
+                  name: origem
+                  type: varchar(120)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: aceito_em
+                  type: timestamptz
+                  constraints:
+                    nullable: false
+        - addForeignKeyConstraint:
+            baseTableName: lgpd_aceites_documentos
+            baseColumnNames: empresa_id
+            referencedTableName: empresas
+            referencedColumnNames: id
+            constraintName: fk_lgpd_aceites_empresas
+        - addForeignKeyConstraint:
+            baseTableName: lgpd_aceites_documentos
+            baseColumnNames: usuario_id
+            referencedTableName: auth_usuarios
+            referencedColumnNames: id
+            constraintName: fk_lgpd_aceites_usuarios
+        - createIndex:
+            tableName: lgpd_aceites_documentos
+            indexName: idx_lgpd_aceites_empresa_documento
+            columns:
+              - column:
+                  name: empresa_id
+              - column:
+                  name: tipo_documento
+              - column:
+                  name: documento_versao
+        - createIndex:
+            tableName: lgpd_aceites_documentos
+            indexName: idx_lgpd_aceites_titular
+            columns:
+              - column:
+                  name: empresa_id
+              - column:
+                  name: tipo_titular
+              - column:
+                  name: titular_referencia_id

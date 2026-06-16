@@ -7,10 +7,10 @@ AtendePro — SaaS profissional completo.
 R40 — Producao Controlada, LGPD e Seguranca em andamento.
 
 ## Última task concluída
-TASK-R40-002 — Checklist real de producao controlada.
+TASK-R40-003 — Termos, politica de privacidade e consentimento.
 
 ## Próxima task recomendada
-TASK-R40-003 — Termos, politica de privacidade e consentimento.
+TASK-R40-004 — Exportacao, exclusao e anonimizacao de dados.
 
 ## Modo recomendado
 multiagente para arquitetura e fundamentos.
@@ -1061,3 +1061,12 @@ autopilot release para concluir tasks pendentes de uma release com limite contro
 - Donos operacionais definidos: produto, juridico/LGPD, engenharia, suporte/CS e operacao SaaS.
 - Abertura de piloto real fica bloqueada se termos, privacidade, consentimento, auditoria sensivel, separacao demo/producao, hardening, backup/restore ou IA segura estiverem pendentes.
 - Proxima task recomendada: TASK-R40-003.
+
+## Atualizacao R40 termos e consentimento - 2026-06-16
+
+- TASK-R40-003 concluida.
+- Criado modulo backend `lgpd` com documentos R40 versionados, endpoint de consulta e registro de aceite persistente em `lgpd_aceites_documentos`.
+- Criados textos-base em `docs/legal/TERMOS_USO_R40.md`, `docs/legal/POLITICA_PRIVACIDADE_R40.md` e `docs/legal/CONSENTIMENTO_DADOS_SENSIVEIS_R40.md`.
+- Criadas telas publicas `/termos`, `/privacidade` e `/consentimento`.
+- Consentimento de dados sensiveis exige titular do tipo `CLIENTE_PACIENTE` e referencia do cliente/paciente.
+- Proxima task recomendada: TASK-R40-004.

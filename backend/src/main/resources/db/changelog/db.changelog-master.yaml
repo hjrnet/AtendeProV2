@@ -85,4 +85,6 @@
       file: db/changelog/changes/0042-create-admin-saas-auditoria-operacional-r28.yaml
   - include:
       file: db/changelog/changes/0043-create-pagamentos-sandbox-r30.yaml
+  - include:
+      file: db/changelog/changes/0044-create-lgpd-aceites-r40.yaml
 

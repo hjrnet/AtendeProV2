@@ -30,6 +30,8 @@ Antes de piloto pago e pagamento real, o AtendePro deve preparar o Beauty IA par
 
 O checklist operacional da R40 esta documentado em `docs/production/R40_CHECKLIST_PRODUCAO_CONTROLADA.md`.
 
+Os textos-base estao versionados em `docs/legal/`, e o backend expoe `GET /api/lgpd/documentos` e `POST /api/lgpd/aceites` para consulta e registro de aceite do piloto.
+
 Regra de decisao:
 
 - se qualquer item bloqueante estiver pendente, o piloto real nao deve ser aberto;
