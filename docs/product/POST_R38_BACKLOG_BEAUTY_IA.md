@@ -39,7 +39,7 @@ Tasks oficiais:
 - TASK-R39-010: Definir analytics de ativacao e uso.
 - TASK-R39-011: Criar checklist de piloto pago e fechar R39.
 
-## R40 candidata - Producao Controlada, LGPD e Seguranca
+## R40 oficial desde 2026-06-16 - Producao Controlada, LGPD e Seguranca
 
 Objetivo: permitir uso com dados reais em piloto controlado, com seguranca, privacidade e separacao clara de ambientes.
 
@@ -110,4 +110,4 @@ Foco candidato:
 
 ## Criterio de sequenciamento
 
-R39 e oficial nesta data. R40-R44 permanecem candidatas e so devem ser executadas depois de cadastro explicito em `docs/RELEASE_STATUS.yaml`, `docs/TASKS.md`, `docs/releases/` e `docs/codex/tasks/`.
+R39 foi oficializada em 2026-06-15. R40 foi oficializada em 2026-06-16 como Producao Controlada, LGPD e Seguranca. R41-R44 permanecem candidatas e so devem ser executadas depois de cadastro explicito em `docs/RELEASE_STATUS.yaml`, `docs/TASKS.md`, `docs/releases/` e `docs/codex/tasks/`.

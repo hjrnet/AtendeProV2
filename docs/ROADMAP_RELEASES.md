@@ -563,24 +563,36 @@ Tasks:
 - TASK-R39-010: Definir analytics de ativacao e uso — CONCLUIDA.
 - TASK-R39-011: Criar checklist de piloto pago e fechar R39 — CONCLUIDA.
 
-## Roadmap futuro candidato Beauty IA pos-R39
+## R40 — Producao Controlada, LGPD e Seguranca
 
-Estas etapas sao candidatas futuras derivadas do anexo pos-R38. Elas ainda nao estao cadastradas em `docs/RELEASE_STATUS.yaml`; antes de qualquer execucao, a release correspondente deve ser formalizada em governanca para evitar divergencia documental.
+Status: EM_ANDAMENTO desde 2026-06-16.
 
-### R40 candidata — Producao Controlada, LGPD e Seguranca
+Objetivo: permitir uso do Beauty IA com dados reais em piloto controlado, com LGPD, seguranca operacional, separacao demo/producao e politica de IA segura antes de venda ampla.
 
-Objetivo: permitir uso com dados reais em piloto controlado.
+Entregas planejadas:
 
-Escopo planejado:
-
-- checklist real de producao;
-- termos de uso e politica de privacidade;
-- consentimento cliente/paciente;
-- exportacao, exclusao e anonimizacao de dados;
+- checklist real de producao controlada;
+- termos de uso, politica de privacidade e consentimento cliente/paciente;
+- exportacao, exclusao e anonimizacao de dados pessoais;
 - auditoria de acesso a dados sensiveis;
 - revisao de CORS, headers, rate limit, sessao e secrets;
 - separacao rigida de dados demo e producao;
 - politica de IA com minimizacao de dados sensiveis.
+
+Tasks:
+
+- TASK-R40-001: Formalizar R40 e backlog oficial — CONCLUIDA.
+- TASK-R40-002: Checklist real de producao controlada — PENDENTE.
+- TASK-R40-003: Termos, politica de privacidade e consentimento — PENDENTE.
+- TASK-R40-004: Exportacao, exclusao e anonimizacao de dados — PENDENTE.
+- TASK-R40-005: Auditoria de acesso a dados sensiveis — PENDENTE.
+- TASK-R40-006: Hardening de CORS, headers, rate limit, sessao e secrets — PENDENTE.
+- TASK-R40-007: Separacao rigida de dados demo e producao — PENDENTE.
+- TASK-R40-008: Politica de IA e minimizacao de dados sensiveis — PENDENTE.
+
+## Roadmap futuro candidato Beauty IA pos-R40
+
+Estas etapas sao candidatas futuras derivadas do anexo pos-R38. Elas ainda nao estao cadastradas em `docs/RELEASE_STATUS.yaml`; antes de qualquer execucao, a release correspondente deve ser formalizada em governanca para evitar divergencia documental.
 
 ### R41 candidata — Piloto Pago Beauty
 

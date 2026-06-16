@@ -1,0 +1,43 @@
+# R40 - Producao Controlada, LGPD e Seguranca
+
+## Decisao de produto
+
+Antes de piloto pago e pagamento real, o AtendePro deve preparar o Beauty IA para operar com dados reais em ambiente controlado. A R40 existe para reduzir risco juridico, tecnico e operacional quando uma clinica ou profissional usar informacoes reais de negocio, clientes, procedimentos e custos.
+
+## Principios
+
+- Dados reais nao podem misturar com massa demo.
+- Piloto real precisa de termo, privacidade e consentimento antes de captura de dado sensivel.
+- IA deve explicar calculos financeiros e operacionais, sem recomendacao clinica.
+- Administradores devem ter rastreabilidade quando acessarem dados sensiveis.
+- Seguranca de ambiente deve ser revisada antes de expor piloto com dados reais.
+- Toda acao destrutiva ou irreversivel deve ter confirmacao, log e possibilidade de auditoria.
+
+## Backlog oficial
+
+| Task | Entrega | Resultado esperado |
+| --- | --- | --- |
+| TASK-R40-001 | Governanca R40 | Release formalizada sem divergencia documental. |
+| TASK-R40-002 | Checklist real de producao controlada | Criterios de entrada/saida do piloto, dono operacional e rollback. |
+| TASK-R40-003 | Termos, privacidade e consentimento | Aceite juridico minimo antes de dados reais. |
+| TASK-R40-004 | Exportacao, exclusao e anonimizacao | Direitos do titular tratados no fluxo operacional. |
+| TASK-R40-005 | Auditoria de dados sensiveis | Acessos e acoes criticas rastreaveis. |
+| TASK-R40-006 | Hardening de seguranca | Ambiente revisado em CORS, headers, rate limit, sessao e secrets. |
+| TASK-R40-007 | Separacao demo/producao | Flags, seeds e reset demo blindados contra dados reais. |
+| TASK-R40-008 | Politica de IA segura | Minimizacao e bloqueios para dados sensiveis e clinicos. |
+
+## Nao objetivos
+
+- Nao liberar pagamento real nesta release.
+- Nao abrir autoatendimento publico amplo.
+- Nao transformar o Copiloto em IA clinica.
+- Nao criar novas verticais.
+- Nao redesenhar tema global antes da decisao visual final.
+
+## Criterios para sair da R40
+
+- Ambiente de piloto real tem checklist aprovado.
+- Fluxos LGPD essenciais existem como documentacao e/ou funcionalidade minima conforme task.
+- Separacao demo/producao esta clara em codigo, configuracao e operacao.
+- Auditoria e hardening nao apontam risco critico aberto para piloto.
+- R41 so deve iniciar depois de R40 concluida.

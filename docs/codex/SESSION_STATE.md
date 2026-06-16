@@ -4,13 +4,13 @@
 AtendePro — SaaS profissional completo.
 
 ## Release atual
-R39 — Concluida.
+R40 — Producao Controlada, LGPD e Seguranca em andamento.
 
 ## Última task concluída
-TASK-R39-011 — Criar checklist de piloto pago e fechar R39.
+TASK-R40-001 — Formalizar R40 e backlog oficial.
 
 ## Próxima task recomendada
-A_DEFINIR — Formalizar proxima release antes de executar.
+TASK-R40-002 — Checklist real de producao controlada.
 
 ## Modo recomendado
 multiagente para arquitetura e fundamentos.
@@ -1035,3 +1035,21 @@ autopilot release para concluir tasks pendentes de uma release com limite contro
 - A escolha fica refletida na URL via `?tema=...` e tambem tenta gravar no navegador via `localStorage` na chave `atendepro.design.theme.v1`.
 - A persistencia ainda e local da tela de decisao visual; nao foi aplicada globalmente em `/`, `/planos`, `/login` ou `/app`.
 - Proxima decisao esperada: aprovar se a escolha de tema vira preferencia global do usuario ou se seguiremos com a aplicacao hibrida recomendada.
+
+## Atualizacao R40 planejamento - 2026-06-16
+
+- Release R40 iniciada em modo governanca.
+- Objetivo: permitir uso do Beauty IA com dados reais em piloto controlado, com LGPD, seguranca operacional, separacao demo/producao e politica de IA segura.
+- TASK-R40-001 concluida para cadastrar R40 em `docs/RELEASE_STATUS.yaml`, `docs/TASKS.md`, `docs/ROADMAP_RELEASES.md`, `docs/releases/R40.md` e `docs/codex/tasks/`.
+- A decisao visual pre-R40 permanece congelada: `/design-directions` continua como tela de escolha de tema, sem aplicar tema global no produto real.
+- Backlog oficial da R40 definido:
+  - TASK-R40-002: Checklist real de producao controlada.
+  - TASK-R40-003: Termos, politica de privacidade e consentimento.
+  - TASK-R40-004: Exportacao, exclusao e anonimizacao de dados.
+  - TASK-R40-005: Auditoria de acesso a dados sensiveis.
+  - TASK-R40-006: Hardening de CORS, headers, rate limit, sessao e secrets.
+  - TASK-R40-007: Separacao rigida de dados demo e producao.
+  - TASK-R40-008: Politica de IA e minimizacao de dados sensiveis.
+- Horizonte candidato pos-R40 permanece R41-R44, sem cadastro oficial para evitar divergencia documental.
+- Ultima task concluida: TASK-R40-001.
+- Proxima task recomendada: TASK-R40-002.

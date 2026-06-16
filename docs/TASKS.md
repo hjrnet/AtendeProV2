@@ -409,7 +409,7 @@ Cada TASK é uma AI Work Order oficial. O agente só pode executar tasks listada
 
 | Task | Nome | Descricao | Status |
 | --- | --- | --- | --- |
-| TASK-R39-001 | Formalizar R39 e dividir backlog pos-R38 | Transformar o anexo pos-R38 em release oficial, backlog R39 e roadmap candidato R40-R44. | CONCLUIDA |
+| TASK-R39-001 | Formalizar R39 e dividir backlog pos-R38 | Transformar o anexo pos-R38 em release oficial, backlog R39 e roadmap candidato pos-R39. | CONCLUIDA |
 | TASK-R39-002 | Auditar jornada principal Beauty IA | Validar login, workspace, CTA, wizard, resultado, relatorio e proxima acao em fluxo completavel em ate 10 minutos. | CONCLUIDA |
 | TASK-R39-003 | Reforcar resultado de lucro real como momento de valor | Melhorar diagnostico financeiro com preco atual, custo real, lucro, margem, preco minimo, recomendado, diferenca e status acionavel. | CONCLUIDA |
 | TASK-R39-004 | Transformar relatorio em material vendavel | Evoluir relatorio/PDF para decisao profissional com resumo executivo, detalhamento de custos, recomendacao e identidade Beauty IA. | CONCLUIDA |
@@ -420,6 +420,19 @@ Cada TASK é uma AI Work Order oficial. O agente só pode executar tasks listada
 | TASK-R39-009 | Definir planos comerciais Beauty | Documentar Beauty Start, Beauty Pro e Beauty Clinic como hipoteses comerciais para piloto, sem travar preco final. | CONCLUIDA |
 | TASK-R39-010 | Definir analytics de ativacao e uso | Planejar eventos e metricas de ativacao, valor percebido, retencao inicial, conversao e metrica norte. | CONCLUIDA |
 | TASK-R39-011 | Criar checklist de piloto pago e fechar R39 | Consolidar criterios para 3 a 5 pilotos Beauty, perguntas de validacao, riscos e fechamento documental da release. | CONCLUIDA |
+
+## R40 — Producao Controlada, LGPD e Seguranca
+
+| Task | Nome | Descricao | Status |
+| --- | --- | --- | --- |
+| TASK-R40-001 | Formalizar R40 e backlog oficial | Cadastrar a release de producao controlada, LGPD e seguranca antes de qualquer uso com dados reais. | CONCLUIDA |
+| TASK-R40-002 | Checklist real de producao controlada | Criar checklist operacional para piloto com dados reais, separando criterios tecnicos, juridicos, suporte e rollback. | PENDENTE |
+| TASK-R40-003 | Termos, politica de privacidade e consentimento | Criar documentos e telas base para termos de uso, politica de privacidade e consentimento cliente/paciente. | PENDENTE |
+| TASK-R40-004 | Exportacao, exclusao e anonimizacao de dados | Implementar fluxo seguro para exportar, excluir ou anonimizar dados pessoais quando aplicavel. | PENDENTE |
+| TASK-R40-005 | Auditoria de acesso a dados sensiveis | Registrar e consultar acessos administrativos ou profissionais a dados sensiveis do piloto. | PENDENTE |
+| TASK-R40-006 | Hardening de CORS, headers, rate limit, sessao e secrets | Revisar configuracoes de seguranca para ambiente de piloto controlado com dados reais. | PENDENTE |
+| TASK-R40-007 | Separacao rigida de dados demo e producao | Blindar ambiente demo, seeds, reset local e flags para impedir mistura com dados reais. | PENDENTE |
+| TASK-R40-008 | Politica de IA e minimizacao de dados sensiveis | Formalizar e aplicar guardrails de IA financeira/operacional com minima exposicao de dados pessoais. | PENDENTE |
 
 ## Design Pre-R40
 
