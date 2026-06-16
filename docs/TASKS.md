@@ -426,7 +426,7 @@ Cada TASK é uma AI Work Order oficial. O agente só pode executar tasks listada
 | Task | Nome | Descricao | Status |
 | --- | --- | --- | --- |
 | TASK-R40-001 | Formalizar R40 e backlog oficial | Cadastrar a release de producao controlada, LGPD e seguranca antes de qualquer uso com dados reais. | CONCLUIDA |
-| TASK-R40-002 | Checklist real de producao controlada | Criar checklist operacional para piloto com dados reais, separando criterios tecnicos, juridicos, suporte e rollback. | PENDENTE |
+| TASK-R40-002 | Checklist real de producao controlada | Criar checklist operacional para piloto com dados reais, separando criterios tecnicos, juridicos, suporte e rollback. | CONCLUIDA |
 | TASK-R40-003 | Termos, politica de privacidade e consentimento | Criar documentos e telas base para termos de uso, politica de privacidade e consentimento cliente/paciente. | PENDENTE |
 | TASK-R40-004 | Exportacao, exclusao e anonimizacao de dados | Implementar fluxo seguro para exportar, excluir ou anonimizar dados pessoais quando aplicavel. | PENDENTE |
 | TASK-R40-005 | Auditoria de acesso a dados sensiveis | Registrar e consultar acessos administrativos ou profissionais a dados sensiveis do piloto. | PENDENTE |

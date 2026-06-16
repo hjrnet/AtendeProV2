@@ -7,10 +7,10 @@ AtendePro — SaaS profissional completo.
 R40 — Producao Controlada, LGPD e Seguranca em andamento.
 
 ## Última task concluída
-TASK-R40-001 — Formalizar R40 e backlog oficial.
+TASK-R40-002 — Checklist real de producao controlada.
 
 ## Próxima task recomendada
-TASK-R40-002 — Checklist real de producao controlada.
+TASK-R40-003 — Termos, politica de privacidade e consentimento.
 
 ## Modo recomendado
 multiagente para arquitetura e fundamentos.
@@ -1053,3 +1053,11 @@ autopilot release para concluir tasks pendentes de uma release com limite contro
 - Horizonte candidato pos-R40 permanece R41-R44, sem cadastro oficial para evitar divergencia documental.
 - Ultima task concluida: TASK-R40-001.
 - Proxima task recomendada: TASK-R40-002.
+
+## Atualizacao R40 checklist - 2026-06-16
+
+- TASK-R40-002 concluida.
+- Criado `docs/production/R40_CHECKLIST_PRODUCAO_CONTROLADA.md` com criterios de entrada, saida, bloqueio e rollback para piloto com dados reais.
+- Donos operacionais definidos: produto, juridico/LGPD, engenharia, suporte/CS e operacao SaaS.
+- Abertura de piloto real fica bloqueada se termos, privacidade, consentimento, auditoria sensivel, separacao demo/producao, hardening, backup/restore ou IA segura estiverem pendentes.
+- Proxima task recomendada: TASK-R40-003.

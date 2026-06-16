@@ -582,7 +582,7 @@ Entregas planejadas:
 Tasks:
 
 - TASK-R40-001: Formalizar R40 e backlog oficial — CONCLUIDA.
-- TASK-R40-002: Checklist real de producao controlada — PENDENTE.
+- TASK-R40-002: Checklist real de producao controlada — CONCLUIDA.
 - TASK-R40-003: Termos, politica de privacidade e consentimento — PENDENTE.
 - TASK-R40-004: Exportacao, exclusao e anonimizacao de dados — PENDENTE.
 - TASK-R40-005: Auditoria de acesso a dados sensiveis — PENDENTE.

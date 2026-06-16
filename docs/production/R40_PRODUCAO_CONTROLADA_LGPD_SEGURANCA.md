@@ -26,6 +26,16 @@ Antes de piloto pago e pagamento real, o AtendePro deve preparar o Beauty IA par
 | TASK-R40-007 | Separacao demo/producao | Flags, seeds e reset demo blindados contra dados reais. |
 | TASK-R40-008 | Politica de IA segura | Minimizacao e bloqueios para dados sensiveis e clinicos. |
 
+## Checklist de piloto real
+
+O checklist operacional da R40 esta documentado em `docs/production/R40_CHECKLIST_PRODUCAO_CONTROLADA.md`.
+
+Regra de decisao:
+
+- se qualquer item bloqueante estiver pendente, o piloto real nao deve ser aberto;
+- pagamento real continua fora do escopo da R40;
+- rollback deve bloquear a empresa/feature, preservar auditoria e acionar produto, engenharia, suporte e juridico/LGPD.
+
 ## Nao objetivos
 
 - Nao liberar pagamento real nesta release.
