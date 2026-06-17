@@ -6,10 +6,12 @@ import {
   AlertTriangle,
   Apple,
   Activity,
+  BadgeDollarSign,
   CalendarDays,
   ChevronRight,
   Clock,
   ClipboardList,
+  Copy,
   Database,
   FileText,
   Gauge,
@@ -29,6 +31,7 @@ import {
 import {
   cadastrarPacienteNutriPro,
   cadastrarItemBancoAlimentosNutriPro,
+  consultarComercialNutriPro,
   consultarProntuarioNutriPro,
   consultarBancoAlimentosNutriPro,
   consultarVisaoNutriPro,
@@ -68,20 +71,25 @@ import {
   type EvolucaoNutriPro,
   type ExameAvancadoNutriPro,
   type IndicadorNutriPro,
+  type IndicadorComercialNutriPro,
   type ItemBancoAlimentosNutriPro,
   type ListaComprasNutriPro,
   type MaterialEducativoNutriPro,
   type MensagemNutriPro,
   type MetaNutriPro,
   type ObjetivoNutricionalNutriPro,
+  type OportunidadeComercialNutriPro,
   type OrigemItemBancoAlimentosNutriPro,
   type PacienteNutriResumo,
+  type PrecificacaoComercialNutriPro,
   type TipoItemBancoAlimentosNutriPro,
   type PlanoAlimentarNutriPro,
   type ProntuarioNutriPro,
+  type RenovacaoComercialNutriPro,
   type RegistroDiarioNutriPro,
   type SexoBiologicoNutriPro,
   type StatusAgendaNutriPro,
+  type TemplateComunicacaoNutriPro,
   type TipoAgendaNutriPro,
   type VisaoNutriPro
 } from "@/features/nutri-pro/api/nutri-pro-client";
@@ -101,7 +109,8 @@ type FocoWorkspaceNutriPro =
   | "nutri-prontuario"
   | "nutri-plano"
   | "nutri-avaliacoes"
-  | "nutri-documentos";
+  | "nutri-documentos"
+  | "nutri-comercial";
 
 type Icone = typeof Apple;
 
@@ -208,6 +217,15 @@ const iconesAtalhos: Record<string, Icone> = {
   prontuario: Users,
   avaliacao: Stethoscope,
   documentos: FileText
+};
+
+const iconesIndicadoresComerciais: Record<string, Icone> = {
+  pacientesAtivos: Users,
+  semRetorno: CalendarDays,
+  pacotesRenovacao: Target,
+  adesaoAdministrativa: ClipboardList,
+  receitaPrevista: BadgeDollarSign,
+  comPlanoAtivo: Apple
 };
 
 export function NutriProOperacionalView({ empresaId, focoWorkspace = "nutri-inicio", onNavegar }: NutriProOperacionalViewProps) {
@@ -318,6 +336,10 @@ export function NutriProOperacionalView({ empresaId, focoWorkspace = "nutri-inic
 
   if (focoWorkspace === "nutri-documentos") {
     return <TelaPacienteSelecionadoNutriPro empresaId={empresaId} pacienteId={pacienteSelecionadoId} modo="documentos" />;
+  }
+
+  if (focoWorkspace === "nutri-comercial") {
+    return <TelaComercialNutriPro empresaId={empresaId} />;
   }
 
   return (
@@ -440,6 +462,125 @@ function TelaInicioNutriPro({
                   selecionado={paciente.id === pacienteSelecionadoId}
                   onSelecionar={() => onSelecionarPaciente(paciente.id)}
                 />
+              ))}
+            </div>
+          </section>
+        </aside>
+      </div>
+    </section>
+  );
+}
+
+function TelaComercialNutriPro({ empresaId }: { empresaId: string }) {
+  const comercialQuery = useQuery({
+    queryKey: ["nutri-pro-comercial", empresaId],
+    queryFn: () => consultarComercialNutriPro({ empresaId }),
+    enabled: Boolean(empresaId)
+  });
+
+  if (comercialQuery.isLoading) {
+    return <EstadoCarregandoNutri texto="Carregando Nutri Comercial" />;
+  }
+
+  if (comercialQuery.isError || !comercialQuery.data) {
+    return <EstadoNutriPro titulo="Nao foi possivel carregar o Nutri Comercial" descricao="Confira a sessao atual e tente novamente." alerta />;
+  }
+
+  const comercial = comercialQuery.data;
+  const receitaPrevista = comercial.indicadores.find((indicador) => indicador.codigo === "receitaPrevista");
+
+  return (
+    <section className="grid min-w-0 gap-4">
+      <div className="rounded-lg border border-emerald-200 bg-emerald-50/50 p-4 shadow-sm">
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
+          <div className="min-w-0">
+            <p className="text-sm font-semibold text-emerald-900">Nutri Comercial</p>
+            <h4 className="mt-1 text-xl font-semibold text-card-foreground">Carteira, preco e renovacao</h4>
+            <p className="mt-2 max-w-3xl text-sm leading-6 text-emerald-950/75">
+              Operacao comercial administrativa para acompanhamento Nutri, com templates prontos para revisao humana e sem envio automatico.
+            </p>
+          </div>
+          <span className="inline-flex w-fit items-center gap-2 rounded-md border border-emerald-300 bg-white px-3 py-2 text-xs font-semibold text-emerald-900">
+            <Sparkles className="h-4 w-4" />
+            IA administrativa
+          </span>
+        </div>
+      </div>
+
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        {comercial.indicadores.map((indicador) => (
+          <CardIndicadorComercialNutri key={indicador.codigo} indicador={indicador} />
+        ))}
+      </div>
+
+      <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_360px]">
+        <section className="grid gap-4">
+          <div className="rounded-lg border bg-white p-4 shadow-sm">
+            <div className="flex flex-col gap-2 border-b pb-4 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <p className="text-sm font-semibold text-card-foreground">Oportunidades comerciais</p>
+                <p className="text-sm leading-6 text-muted-foreground">Sinais operacionais para retorno, adesao e continuidade com decisao profissional.</p>
+              </div>
+              <span className="w-fit rounded-md border bg-background px-2 py-1 text-xs font-semibold text-muted-foreground">
+                {comercial.oportunidades.length} sinais
+              </span>
+            </div>
+            <div className="mt-4 grid gap-3">
+              {comercial.oportunidades.length ? (
+                comercial.oportunidades.map((oportunidade) => (
+                  <LinhaOportunidadeComercialNutri key={`${oportunidade.tipo}-${oportunidade.pacienteId}`} oportunidade={oportunidade} />
+                ))
+              ) : (
+                <div className="rounded-md border bg-background p-4 text-sm leading-6 text-muted-foreground">Nenhuma oportunidade comercial critica no momento.</div>
+              )}
+            </div>
+          </div>
+
+          <div className="rounded-lg border bg-white p-4 shadow-sm">
+            <div className="flex flex-col gap-2 border-b pb-4 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <p className="text-sm font-semibold text-card-foreground">Calculadora administrativa de preco</p>
+                <p className="text-sm leading-6 text-muted-foreground">Valores de referencia para vender acompanhamento sem promessa clinica automatizada.</p>
+              </div>
+              {receitaPrevista ? <span className="w-fit rounded-md border border-emerald-200 bg-emerald-50 px-2 py-1 text-xs font-semibold text-emerald-900">{formatarValorComercialNutri(receitaPrevista.valor, receitaPrevista.unidade)}</span> : null}
+            </div>
+            <div className="mt-4 grid gap-3 md:grid-cols-2">
+              {comercial.precificacoes.map((precificacao) => (
+                <CardPrecificacaoComercialNutri key={precificacao.codigo} precificacao={precificacao} />
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <aside className="grid gap-4">
+          <section className="rounded-lg border bg-white p-4 shadow-sm">
+            <div className="mb-3 flex items-start justify-between gap-3 border-b pb-3">
+              <div>
+                <p className="text-sm font-semibold text-card-foreground">Renovacoes</p>
+                <p className="text-xs text-muted-foreground">Planos ativos que pedem acompanhamento comercial.</p>
+              </div>
+              <Target className="h-5 w-5 text-emerald-800" />
+            </div>
+            <div className="grid gap-2">
+              {comercial.renovacoes.length ? (
+                comercial.renovacoes.map((renovacao) => <LinhaRenovacaoComercialNutri key={renovacao.planoId} renovacao={renovacao} />)
+              ) : (
+                <p className="rounded-md border bg-background p-3 text-sm leading-6 text-muted-foreground">Nenhum plano ativo em renovacao agora.</p>
+              )}
+            </div>
+          </section>
+
+          <section className="rounded-lg border bg-white p-4 shadow-sm">
+            <div className="mb-3 flex items-start justify-between gap-3 border-b pb-3">
+              <div>
+                <p className="text-sm font-semibold text-card-foreground">Templates WhatsApp</p>
+                <p className="text-xs text-muted-foreground">Mensagens prontas para copiar e revisar antes do envio.</p>
+              </div>
+              <MessageCircle className="h-5 w-5 text-emerald-800" />
+            </div>
+            <div className="grid gap-3">
+              {comercial.templates.map((template) => (
+                <CardTemplateComercialNutri key={template.codigo} template={template} />
               ))}
             </div>
           </section>
@@ -2602,6 +2743,113 @@ function LinhaMaterialEducativoNutri({ material }: { material: MaterialEducativo
   );
 }
 
+function CardIndicadorComercialNutri({ indicador }: { indicador: IndicadorComercialNutriPro }) {
+  const Icon = iconesIndicadoresComerciais[indicador.codigo] ?? Sparkles;
+
+  return (
+    <article className={cn("rounded-lg border p-4 shadow-sm", classeStatusComercialNutri(indicador.status))}>
+      <div className="flex items-start justify-between gap-3">
+        <span className="flex h-10 w-10 items-center justify-center rounded-md bg-white text-emerald-800">
+          <Icon className="h-5 w-5" />
+        </span>
+        <span className="rounded-md border bg-white px-2 py-1 text-xs font-semibold text-muted-foreground">{rotuloStatusComercialNutri(indicador.status)}</span>
+      </div>
+      <p className="mt-4 text-sm font-medium text-muted-foreground">{indicador.titulo}</p>
+      <p className="mt-1 text-2xl font-semibold text-card-foreground">{formatarValorComercialNutri(indicador.valor, indicador.unidade)}</p>
+      <p className="mt-2 text-xs leading-5 text-muted-foreground">{indicador.descricao}</p>
+    </article>
+  );
+}
+
+function LinhaOportunidadeComercialNutri({ oportunidade }: { oportunidade: OportunidadeComercialNutriPro }) {
+  return (
+    <article className="rounded-lg border bg-background p-4">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+        <div className="min-w-0">
+          <p className="text-sm font-semibold text-card-foreground">{oportunidade.pacienteNome}</p>
+          <p className="mt-1 text-sm leading-6 text-muted-foreground">{oportunidade.descricao}</p>
+        </div>
+        <span className={cn("w-fit rounded-md border px-2 py-1 text-xs font-semibold", oportunidade.prioridade === "ALTA" ? "border-amber-200 bg-amber-50 text-amber-900" : "border-sky-200 bg-sky-50 text-sky-900")}>
+          {oportunidade.prioridade}
+        </span>
+      </div>
+      <div className="mt-3 grid gap-2 text-xs leading-5 text-muted-foreground sm:grid-cols-2">
+        <p className="rounded-md border bg-white p-3">{oportunidade.acaoRecomendada}</p>
+        <p className="rounded-md border bg-white p-3">{oportunidade.evidencia}</p>
+      </div>
+    </article>
+  );
+}
+
+function CardPrecificacaoComercialNutri({ precificacao }: { precificacao: PrecificacaoComercialNutriPro }) {
+  return (
+    <article className="rounded-lg border bg-background p-4">
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <p className="text-sm font-semibold text-card-foreground">{precificacao.titulo}</p>
+          <p className="mt-1 text-xs leading-5 text-muted-foreground">{precificacao.descricao}</p>
+        </div>
+        <BadgeDollarSign className="h-5 w-5 shrink-0 text-emerald-800" />
+      </div>
+      <div className="mt-4 grid grid-cols-2 gap-2">
+        <div className="rounded-md border bg-white p-3">
+          <p className="text-xs font-medium text-muted-foreground">Minimo</p>
+          <p className="mt-1 text-lg font-semibold text-card-foreground">{formatarMoedaNutri(precificacao.precoMinimo)}</p>
+        </div>
+        <div className="rounded-md border border-emerald-200 bg-emerald-50 p-3">
+          <p className="text-xs font-medium text-emerald-900">Recomendado</p>
+          <p className="mt-1 text-lg font-semibold text-emerald-950">{formatarMoedaNutri(precificacao.precoRecomendado)}</p>
+        </div>
+      </div>
+      <p className="mt-3 text-xs font-semibold text-muted-foreground">Margem alvo {formatarPercentualNutri(precificacao.margemAlvoPercentual)}</p>
+    </article>
+  );
+}
+
+function LinhaRenovacaoComercialNutri({ renovacao }: { renovacao: RenovacaoComercialNutriPro }) {
+  return (
+    <article className="rounded-md border bg-background p-3">
+      <div className="flex items-start justify-between gap-2">
+        <p className="min-w-0 text-sm font-semibold text-card-foreground">{renovacao.pacienteNome}</p>
+        <span className={cn("shrink-0 rounded-md border px-2 py-1 text-xs font-semibold", classeRenovacaoComercialNutri(renovacao.status))}>{rotuloRenovacaoComercialNutri(renovacao.status)}</span>
+      </div>
+      <p className="mt-2 text-xs leading-5 text-muted-foreground">{renovacao.descricao}</p>
+      <p className="mt-2 text-xs font-medium leading-5 text-card-foreground">{renovacao.proximaAcao}</p>
+    </article>
+  );
+}
+
+function CardTemplateComercialNutri({ template }: { template: TemplateComunicacaoNutriPro }) {
+  function copiarTemplate() {
+    void navigator.clipboard?.writeText(template.texto);
+  }
+
+  return (
+    <article className="rounded-lg border bg-background p-3">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p className="text-sm font-semibold text-card-foreground">{template.titulo}</p>
+          <p className="mt-1 text-xs leading-5 text-muted-foreground">{template.contexto}</p>
+        </div>
+        <button
+          type="button"
+          onClick={copiarTemplate}
+          className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md border bg-white text-emerald-800 transition-colors hover:border-emerald-400"
+          aria-label={`Copiar template ${template.titulo}`}
+          title="Copiar"
+        >
+          <Copy className="h-4 w-4" />
+        </button>
+      </div>
+      <p className="mt-3 line-clamp-4 text-xs leading-5 text-muted-foreground">{template.texto}</p>
+      <div className="mt-3 flex flex-wrap gap-2">
+        <span className="rounded-md border bg-white px-2 py-1 text-xs font-semibold text-muted-foreground">{template.exigeAprovacaoHumana ? "Aprovacao humana" : "Livre"}</span>
+        <span className="rounded-md border bg-white px-2 py-1 text-xs font-semibold text-muted-foreground">{template.envioAutomatico ? "Envio automatico" : "Sem envio automatico"}</span>
+      </div>
+    </article>
+  );
+}
+
 function CardIndicadorNutri({ indicador }: { indicador: IndicadorNutriPro }) {
   const Icon = iconesIndicadores[indicador.codigo] ?? Sparkles;
   const destaque = classeStatusIndicador(indicador.status);
@@ -3501,6 +3749,44 @@ function rotuloStatus(status: string) {
   return rotulos[status] ?? status;
 }
 
+function classeStatusComercialNutri(status: string) {
+  if (status === "ALERTA") {
+    return "border-amber-200 bg-amber-50";
+  }
+  if (status === "SAUDAVEL") {
+    return "border-emerald-200 bg-emerald-50";
+  }
+  return "border-sky-200 bg-sky-50";
+}
+
+function rotuloStatusComercialNutri(status: string) {
+  const rotulos: Record<string, string> = {
+    ALERTA: "Atencao",
+    SAUDAVEL: "Saudavel",
+    PLANEJADO: "Planejado"
+  };
+  return rotulos[status] ?? status;
+}
+
+function classeRenovacaoComercialNutri(status: string) {
+  if (status === "A_RENOVAR") {
+    return "border-amber-200 bg-amber-50 text-amber-900";
+  }
+  if (status === "REVISAR") {
+    return "border-sky-200 bg-sky-50 text-sky-900";
+  }
+  return "border-emerald-200 bg-emerald-50 text-emerald-900";
+}
+
+function rotuloRenovacaoComercialNutri(status: string) {
+  const rotulos: Record<string, string> = {
+    A_RENOVAR: "Renovar",
+    REVISAR: "Revisar",
+    OK: "OK"
+  };
+  return rotulos[status] ?? status;
+}
+
 function rotuloStatusAtalho(status: string) {
   const rotulos: Record<string, string> = {
     DISPONIVEL: "Disponível",
@@ -3597,6 +3883,27 @@ function formatarAgendaPeriodo(inicio: string, fim: string) {
 
 function formatarNumero(valor: number) {
   return new Intl.NumberFormat("pt-BR").format(valor);
+}
+
+function formatarValorComercialNutri(valor: number, unidade: string) {
+  if (unidade === "BRL") {
+    return formatarMoedaNutri(valor);
+  }
+  if (unidade === "%") {
+    return formatarPercentualNutri(valor);
+  }
+  return `${formatarNumero(valor)} ${unidade}`;
+}
+
+function formatarMoedaNutri(valor: number) {
+  return new Intl.NumberFormat("pt-BR", {
+    style: "currency",
+    currency: "BRL"
+  }).format(valor);
+}
+
+function formatarPercentualNutri(valor: number) {
+  return `${formatarDecimal(valor)}%`;
 }
 
 function formatarDecimal(valor: number) {

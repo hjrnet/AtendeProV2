@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 import br.com.atendepro.modules.nutri.application.command.DetalharAvaliacaoAntropometricaNutriProCommand;
 import br.com.atendepro.modules.nutri.application.command.DetalharPlanoAlimentarNutriProCommand;
 import br.com.atendepro.modules.nutri.application.command.ExperienciaPacienteNutriProCommands.ConsultarPacienteCommand;
+import br.com.atendepro.modules.nutri.application.command.ExperienciaPacienteNutriProCommands.ConsultarComercialNutriProCommand;
 import br.com.atendepro.modules.nutri.application.command.ExperienciaPacienteNutriProCommands.ConsultarRelatorioGerencialCommand;
 import br.com.atendepro.modules.nutri.application.command.ExperienciaPacienteNutriProCommands.ArquivarPlanoAlimentarCommand;
 import br.com.atendepro.modules.nutri.application.command.ExperienciaPacienteNutriProCommands.DuplicarPlanoAlimentarCommand;
@@ -58,6 +59,7 @@ import br.com.atendepro.modules.nutri.adapter.in.web.ExperienciaPacienteNutriPro
 import br.com.atendepro.modules.nutri.adapter.in.web.ExperienciaPacienteNutriProWeb.MateriaisEducativosNutriProResponse;
 import br.com.atendepro.modules.nutri.adapter.in.web.ExperienciaPacienteNutriProWeb.ReorganizarRefeicoesPlanoAlimentarNutriProRequest;
 import br.com.atendepro.modules.nutri.adapter.in.web.ExperienciaPacienteNutriProWeb.RelatorioGerencialNutriProResponse;
+import br.com.atendepro.modules.nutri.adapter.in.web.ExperienciaPacienteNutriProWeb.VisaoComercialNutriProResponse;
 import br.com.atendepro.modules.nutri.adapter.in.web.ExperienciaPacienteNutriProWeb.MensagemNutriProResponse;
 import br.com.atendepro.modules.nutri.adapter.in.web.ExperienciaPacienteNutriProWeb.MensagensNutriProResponse;
 import br.com.atendepro.modules.nutri.adapter.in.web.ExperienciaPacienteNutriProWeb.MetaNutriProResponse;
@@ -124,6 +126,15 @@ public class NutriProController {
     ) {
         return ResponseEntity.ok(RelatorioGerencialNutriProResponse.de(
                 gerenciarExperienciaPacienteNutriProUseCase.consultarRelatorioGerencial(new ConsultarRelatorioGerencialCommand(empresaId))
+        ));
+    }
+
+    @GetMapping("/comercial")
+    public ResponseEntity<VisaoComercialNutriProResponse> consultarVisaoComercial(
+            @RequestParam(required = false) UUID empresaId
+    ) {
+        return ResponseEntity.ok(VisaoComercialNutriProResponse.de(
+                gerenciarExperienciaPacienteNutriProUseCase.consultarVisaoComercial(new ConsultarComercialNutriProCommand(empresaId))
         ));
     }
 

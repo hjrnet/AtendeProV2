@@ -76,6 +76,9 @@ public final class ExperienciaPacienteNutriProCommands {
     public record ConsultarRelatorioGerencialCommand(UUID empresaId) {
     }
 
+    public record ConsultarComercialNutriProCommand(UUID empresaId) {
+    }
+
     public record ConsultarPacienteCommand(UUID empresaId, UUID pacienteId) {
     }
 

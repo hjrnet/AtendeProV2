@@ -44,6 +44,7 @@ function renderizarSecaoAtiva(
     case "nutri-plano":
     case "nutri-avaliacoes":
     case "nutri-documentos":
+    case "nutri-comercial":
       return <NutriProOperacionalView empresaId={empresaId} focoWorkspace={secaoAtiva} onNavegar={(secao) => definirSecaoAtiva(secao)} />;
     case "nutri-pos-venda":
       return <PosVendaOperacionalView empresaId={empresaId} area="NUTRI" />;

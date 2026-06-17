@@ -18,6 +18,7 @@ import br.com.atendepro.modules.nutri.application.command.ExperienciaPacienteNut
 import br.com.atendepro.modules.nutri.application.result.ExperienciaPacienteNutriProResults.EvolucaoPacienteResult;
 import br.com.atendepro.modules.nutri.application.result.ExperienciaPacienteNutriProResults.ExameAvancadoResult;
 import br.com.atendepro.modules.nutri.application.result.ExperienciaPacienteNutriProResults.GrupoListaComprasResult;
+import br.com.atendepro.modules.nutri.application.result.ExperienciaPacienteNutriProResults.IndicadorComercialNutriProResult;
 import br.com.atendepro.modules.nutri.application.result.ExperienciaPacienteNutriProResults.IndicadorGerencialNutriProResult;
 import br.com.atendepro.modules.nutri.application.result.ExperienciaPacienteNutriProResults.ItemListaComprasResult;
 import br.com.atendepro.modules.nutri.application.result.ExperienciaPacienteNutriProResults.LembreteAcompanhamentoResult;
@@ -25,10 +26,15 @@ import br.com.atendepro.modules.nutri.application.result.ExperienciaPacienteNutr
 import br.com.atendepro.modules.nutri.application.result.ExperienciaPacienteNutriProResults.MaterialEducativoResult;
 import br.com.atendepro.modules.nutri.application.result.ExperienciaPacienteNutriProResults.MensagemAcompanhamentoResult;
 import br.com.atendepro.modules.nutri.application.result.ExperienciaPacienteNutriProResults.MetaAcompanhamentoResult;
+import br.com.atendepro.modules.nutri.application.result.ExperienciaPacienteNutriProResults.OportunidadeComercialNutriProResult;
 import br.com.atendepro.modules.nutri.application.result.ExperienciaPacienteNutriProResults.PerfilCarteiraNutriProResult;
+import br.com.atendepro.modules.nutri.application.result.ExperienciaPacienteNutriProResults.PrecificacaoComercialNutriProResult;
 import br.com.atendepro.modules.nutri.application.result.ExperienciaPacienteNutriProResults.RelatorioGerencialNutriProResult;
+import br.com.atendepro.modules.nutri.application.result.ExperienciaPacienteNutriProResults.RenovacaoComercialNutriProResult;
 import br.com.atendepro.modules.nutri.application.result.ExperienciaPacienteNutriProResults.RegistroDiarioResult;
 import br.com.atendepro.modules.nutri.application.result.ExperienciaPacienteNutriProResults.SubstituicaoAlimentarResult;
+import br.com.atendepro.modules.nutri.application.result.ExperienciaPacienteNutriProResults.TemplateComunicacaoNutriProResult;
+import br.com.atendepro.modules.nutri.application.result.ExperienciaPacienteNutriProResults.VisaoComercialNutriProResult;
 
 public final class ExperienciaPacienteNutriProWeb {
 
@@ -302,6 +308,130 @@ public final class ExperienciaPacienteNutriProWeb {
                     result.geradoEm(),
                     result.indicadores().stream().map(IndicadorGerencialNutriProResponse::de).toList(),
                     result.perfilCarteira().stream().map(PerfilCarteiraNutriProResponse::de).toList()
+            );
+        }
+    }
+
+    public record IndicadorComercialNutriProResponse(
+            String codigo,
+            String titulo,
+            BigDecimal valor,
+            String unidade,
+            String descricao,
+            String status
+    ) {
+        public static IndicadorComercialNutriProResponse de(IndicadorComercialNutriProResult result) {
+            return new IndicadorComercialNutriProResponse(
+                    result.codigo(),
+                    result.titulo(),
+                    result.valor(),
+                    result.unidade(),
+                    result.descricao(),
+                    result.status()
+            );
+        }
+    }
+
+    public record OportunidadeComercialNutriProResponse(
+            UUID pacienteId,
+            String pacienteNome,
+            String tipo,
+            String prioridade,
+            String descricao,
+            String acaoRecomendada,
+            String evidencia
+    ) {
+        public static OportunidadeComercialNutriProResponse de(OportunidadeComercialNutriProResult result) {
+            return new OportunidadeComercialNutriProResponse(
+                    result.pacienteId(),
+                    result.pacienteNome(),
+                    result.tipo(),
+                    result.prioridade(),
+                    result.descricao(),
+                    result.acaoRecomendada(),
+                    result.evidencia()
+            );
+        }
+    }
+
+    public record PrecificacaoComercialNutriProResponse(
+            String codigo,
+            String titulo,
+            BigDecimal precoMinimo,
+            BigDecimal precoRecomendado,
+            BigDecimal margemAlvoPercentual,
+            String descricao
+    ) {
+        public static PrecificacaoComercialNutriProResponse de(PrecificacaoComercialNutriProResult result) {
+            return new PrecificacaoComercialNutriProResponse(
+                    result.codigo(),
+                    result.titulo(),
+                    result.precoMinimo(),
+                    result.precoRecomendado(),
+                    result.margemAlvoPercentual(),
+                    result.descricao()
+            );
+        }
+    }
+
+    public record RenovacaoComercialNutriProResponse(
+            UUID pacienteId,
+            String pacienteNome,
+            UUID planoId,
+            String status,
+            String descricao,
+            String proximaAcao
+    ) {
+        public static RenovacaoComercialNutriProResponse de(RenovacaoComercialNutriProResult result) {
+            return new RenovacaoComercialNutriProResponse(
+                    result.pacienteId(),
+                    result.pacienteNome(),
+                    result.planoId(),
+                    result.status(),
+                    result.descricao(),
+                    result.proximaAcao()
+            );
+        }
+    }
+
+    public record TemplateComunicacaoNutriProResponse(
+            String codigo,
+            String titulo,
+            String contexto,
+            String texto,
+            boolean exigeAprovacaoHumana,
+            boolean envioAutomatico
+    ) {
+        public static TemplateComunicacaoNutriProResponse de(TemplateComunicacaoNutriProResult result) {
+            return new TemplateComunicacaoNutriProResponse(
+                    result.codigo(),
+                    result.titulo(),
+                    result.contexto(),
+                    result.texto(),
+                    result.exigeAprovacaoHumana(),
+                    result.envioAutomatico()
+            );
+        }
+    }
+
+    public record VisaoComercialNutriProResponse(
+            UUID empresaId,
+            Instant geradoEm,
+            List<IndicadorComercialNutriProResponse> indicadores,
+            List<OportunidadeComercialNutriProResponse> oportunidades,
+            List<PrecificacaoComercialNutriProResponse> precificacoes,
+            List<RenovacaoComercialNutriProResponse> renovacoes,
+            List<TemplateComunicacaoNutriProResponse> templates
+    ) {
+        public static VisaoComercialNutriProResponse de(VisaoComercialNutriProResult result) {
+            return new VisaoComercialNutriProResponse(
+                    result.empresaId(),
+                    result.geradoEm(),
+                    result.indicadores().stream().map(IndicadorComercialNutriProResponse::de).toList(),
+                    result.oportunidades().stream().map(OportunidadeComercialNutriProResponse::de).toList(),
+                    result.precificacoes().stream().map(PrecificacaoComercialNutriProResponse::de).toList(),
+                    result.renovacoes().stream().map(RenovacaoComercialNutriProResponse::de).toList(),
+                    result.templates().stream().map(TemplateComunicacaoNutriProResponse::de).toList()
             );
         }
     }

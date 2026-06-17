@@ -488,6 +488,20 @@ Cada TASK é uma AI Work Order oficial. O agente só pode executar tasks listada
 | TASK-R44-008 | Formalizar IA administrativa sem IA clinica | Registrar politica de IA para explicacao, organizacao e apoio administrativo, sem prescricao ou conduta. | CONCLUIDA |
 | TASK-R44-009 | Aprovar R44 e preparar transicao | Consolidar go/no-go de R44 e deixar a proxima release como A_DEFINIR. | CONCLUIDA |
 
+## R45 — Nutri Comercial MVP no Produto
+
+| Task | Nome | Escopo | Status |
+| --- | --- | --- | --- |
+| TASK-R45-001 | Formalizar R45 e backlog oficial | Cadastrar a release Nutri Comercial MVP no Produto e alinhar escopo com R44. | CONCLUIDA |
+| TASK-R45-002 | Auditar APIs e telas Nutri existentes | Levantar pontos de extensao em backend, web e shell para a nova visao comercial. | CONCLUIDA |
+| TASK-R45-003 | Criar endpoint comercial Nutri | Expor visao administrativa com indicadores, oportunidades, precificacao, renovacoes e templates. | CONCLUIDA |
+| TASK-R45-004 | Criar painel Nutri Comercial no web | Adicionar menu e tela dedicada no workspace Nutri Pro. | CONCLUIDA |
+| TASK-R45-005 | Implementar calculadora administrativa de preco | Mostrar preco minimo, recomendado e margem alvo para consulta, retorno e pacotes. | CONCLUIDA |
+| TASK-R45-006 | Implementar sinais de adesao e retorno | Listar oportunidades administrativas de retorno e diario pendente sem IA clinica. | CONCLUIDA |
+| TASK-R45-007 | Implementar renovacao de planos e pacotes | Exibir planos ativos que pedem revisao/renovacao com decisao humana. | CONCLUIDA |
+| TASK-R45-008 | Implementar templates WhatsApp-ready | Disponibilizar modelos copiaveis sem envio automatico. | CONCLUIDA |
+| TASK-R45-009 | Validar e encerrar R45 | Atualizar governanca, rodar validacoes e preparar proxima etapa. | CONCLUIDA |
+
 ## Design Pre-R40
 
 | Task | Nome | Descricao | Status |

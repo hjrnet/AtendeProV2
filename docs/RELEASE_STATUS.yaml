@@ -1,7 +1,7 @@
 ﻿project: AtendePro
 strategy: professional_complete
-current_release: R44
-last_completed_task: TASK-R44-009
+current_release: R45
+last_completed_task: TASK-R45-009
 next_task: A_DEFINIR
 releases:
   R0:
@@ -448,3 +448,16 @@ releases:
       TASK-R44-007: CONCLUIDA
       TASK-R44-008: CONCLUIDA
       TASK-R44-009: CONCLUIDA
+  R45:
+    name: "R45 — Nutri Comercial MVP no Produto"
+    status: CONCLUIDA
+    tasks:
+      TASK-R45-001: CONCLUIDA
+      TASK-R45-002: CONCLUIDA
+      TASK-R45-003: CONCLUIDA
+      TASK-R45-004: CONCLUIDA
+      TASK-R45-005: CONCLUIDA
+      TASK-R45-006: CONCLUIDA
+      TASK-R45-007: CONCLUIDA
+      TASK-R45-008: CONCLUIDA
+      TASK-R45-009: CONCLUIDA

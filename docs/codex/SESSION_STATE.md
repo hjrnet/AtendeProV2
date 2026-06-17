@@ -4,10 +4,10 @@
 AtendePro — SaaS profissional completo.
 
 ## Release atual
-R44 — Nutri como segunda vertical comercial (concluida).
+R45 — Nutri Comercial MVP no Produto (concluida).
 
 ## Última task concluída
-TASK-R44-009 — Aprovar R44 e preparar transicao.
+TASK-R45-009 — Validar e encerrar R45.
 
 ## Próxima task recomendada
 A_DEFINIR.
@@ -1227,4 +1227,23 @@ autopilot release para concluir tasks pendentes de uma release com limite contro
   - `docs/product/NUTRI_SEGUNDA_VERTICAL_COMERCIAL_R44.md`
   - `docs/production/R44_NUTRI_OPERACAO_COMERCIAL.md`
   - `docs/codex/tasks/TASK-R44-001.md` ate `docs/codex/tasks/TASK-R44-009.md`
+- Proxima release recomendada: A_DEFINIR.
+
+## Atualizacao R45 conclusao - 2026-06-17
+
+- Release R45 executada como Nutri Comercial MVP no Produto.
+- TASK-R45-001 concluida com formalizacao da release e backlog oficial.
+- TASK-R45-002 concluida com auditoria de APIs, shell e telas Nutri existentes.
+- TASK-R45-003 concluida com endpoint `GET /api/nutri-pro/comercial`.
+- TASK-R45-004 concluida com painel `Nutri Comercial` no workspace Nutri Pro.
+- TASK-R45-005 concluida com calculadora administrativa de preco.
+- TASK-R45-006 concluida com sinais de retorno e adesao administrativa.
+- TASK-R45-007 concluida com renovacao de planos/pacotes Nutri com decisao humana.
+- TASK-R45-008 concluida com templates WhatsApp-ready copiaveis e sem envio automatico.
+- TASK-R45-009 concluida com governanca atualizada e proxima release como `A_DEFINIR`.
+- Artefatos principais:
+  - `docs/releases/R45.md`
+  - `docs/product/NUTRI_COMERCIAL_MVP_R45.md`
+  - `docs/production/R45_NUTRI_COMERCIAL_MVP_VALIDACAO.md`
+  - `docs/codex/tasks/TASK-R45-001.md` ate `docs/codex/tasks/TASK-R45-009.md`
 - Proxima release recomendada: A_DEFINIR.

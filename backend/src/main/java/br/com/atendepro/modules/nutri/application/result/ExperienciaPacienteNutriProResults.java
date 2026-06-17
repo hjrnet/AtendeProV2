@@ -167,4 +167,66 @@ public final class ExperienciaPacienteNutriProResults {
             List<PerfilCarteiraNutriProResult> perfilCarteira
     ) {
     }
+
+    public record IndicadorComercialNutriProResult(
+            String codigo,
+            String titulo,
+            BigDecimal valor,
+            String unidade,
+            String descricao,
+            String status
+    ) {
+    }
+
+    public record OportunidadeComercialNutriProResult(
+            UUID pacienteId,
+            String pacienteNome,
+            String tipo,
+            String prioridade,
+            String descricao,
+            String acaoRecomendada,
+            String evidencia
+    ) {
+    }
+
+    public record PrecificacaoComercialNutriProResult(
+            String codigo,
+            String titulo,
+            BigDecimal precoMinimo,
+            BigDecimal precoRecomendado,
+            BigDecimal margemAlvoPercentual,
+            String descricao
+    ) {
+    }
+
+    public record RenovacaoComercialNutriProResult(
+            UUID pacienteId,
+            String pacienteNome,
+            UUID planoId,
+            String status,
+            String descricao,
+            String proximaAcao
+    ) {
+    }
+
+    public record TemplateComunicacaoNutriProResult(
+            String codigo,
+            String titulo,
+            String contexto,
+            String texto,
+            boolean exigeAprovacaoHumana,
+            boolean envioAutomatico
+    ) {
+    }
+
+    public record VisaoComercialNutriProResult(
+            UUID empresaId,
+            Instant geradoEm,
+            List<IndicadorComercialNutriProResult> indicadores,
+            List<OportunidadeComercialNutriProResult> oportunidades,
+            List<PrecificacaoComercialNutriProResult> precificacoes,
+            List<RenovacaoComercialNutriProResult> renovacoes,
+            List<TemplateComunicacaoNutriProResult> templates
+    ) {
+    }
 }

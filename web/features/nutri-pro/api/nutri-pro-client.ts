@@ -306,6 +306,62 @@ export type RelatorioGerencialNutriPro = {
   perfilCarteira: PerfilCarteiraNutriPro[];
 };
 
+export type IndicadorComercialNutriPro = {
+  codigo: string;
+  titulo: string;
+  valor: number;
+  unidade: string;
+  descricao: string;
+  status: string;
+};
+
+export type OportunidadeComercialNutriPro = {
+  pacienteId: string;
+  pacienteNome: string;
+  tipo: string;
+  prioridade: string;
+  descricao: string;
+  acaoRecomendada: string;
+  evidencia: string;
+};
+
+export type PrecificacaoComercialNutriPro = {
+  codigo: string;
+  titulo: string;
+  precoMinimo: number;
+  precoRecomendado: number;
+  margemAlvoPercentual: number;
+  descricao: string;
+};
+
+export type RenovacaoComercialNutriPro = {
+  pacienteId: string;
+  pacienteNome: string;
+  planoId: string;
+  status: string;
+  descricao: string;
+  proximaAcao: string;
+};
+
+export type TemplateComunicacaoNutriPro = {
+  codigo: string;
+  titulo: string;
+  contexto: string;
+  texto: string;
+  exigeAprovacaoHumana: boolean;
+  envioAutomatico: boolean;
+};
+
+export type VisaoComercialNutriPro = {
+  empresaId: string;
+  geradoEm: string;
+  indicadores: IndicadorComercialNutriPro[];
+  oportunidades: OportunidadeComercialNutriPro[];
+  precificacoes: PrecificacaoComercialNutriPro[];
+  renovacoes: RenovacaoComercialNutriPro[];
+  templates: TemplateComunicacaoNutriPro[];
+};
+
 export type RegistroDiarioNutriPro = {
   id: string;
   empresaId: string;
@@ -893,6 +949,12 @@ export function criarExameAvancadoNutriPro(params: {
 
 export function consultarRelatorioGerencialNutriPro(params: { empresaId: string }) {
   return nutriProApi.get<RelatorioGerencialNutriPro>("/api/nutri-pro/relatorios/gerencial", {
+    query: { empresaId: params.empresaId }
+  });
+}
+
+export function consultarComercialNutriPro(params: { empresaId: string }) {
+  return nutriProApi.get<VisaoComercialNutriPro>("/api/nutri-pro/comercial", {
     query: { empresaId: params.empresaId }
   });
 }

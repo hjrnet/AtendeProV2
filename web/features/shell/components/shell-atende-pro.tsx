@@ -153,6 +153,14 @@ const secoesNutriPro: SecaoPrincipalConfig[] = [
     icon: FileText
   },
   {
+    id: "nutri-comercial",
+    label: "Comercial Nutri",
+    labelCurto: "Comercial",
+    titulo: "Nutri Comercial",
+    descricao: "Carteira, precificacao, retornos, renovacoes e templates comerciais com aprovacao humana.",
+    icon: LineChart
+  },
+  {
     id: "nutri-pos-venda",
     label: "Pós-venda",
     labelCurto: "Pós",

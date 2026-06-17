@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Optional;
 
 import br.com.atendepro.modules.nutri.application.command.ExperienciaPacienteNutriProCommands.ArquivarPlanoAlimentarCommand;
+import br.com.atendepro.modules.nutri.application.command.ExperienciaPacienteNutriProCommands.ConsultarComercialNutriProCommand;
 import br.com.atendepro.modules.nutri.application.command.ExperienciaPacienteNutriProCommands.ConsultarPacienteCommand;
 import br.com.atendepro.modules.nutri.application.command.ExperienciaPacienteNutriProCommands.ConsultarRelatorioGerencialCommand;
 import br.com.atendepro.modules.nutri.application.command.ExperienciaPacienteNutriProCommands.CriarExameAvancadoCommand;
@@ -31,6 +32,7 @@ import br.com.atendepro.modules.nutri.application.result.ExperienciaPacienteNutr
 import br.com.atendepro.modules.nutri.application.result.ExperienciaPacienteNutriProResults.RelatorioGerencialNutriProResult;
 import br.com.atendepro.modules.nutri.application.result.ExperienciaPacienteNutriProResults.RegistroDiarioResult;
 import br.com.atendepro.modules.nutri.application.result.ExperienciaPacienteNutriProResults.SubstituicaoAlimentarResult;
+import br.com.atendepro.modules.nutri.application.result.ExperienciaPacienteNutriProResults.VisaoComercialNutriProResult;
 import br.com.atendepro.modules.nutri.application.result.PlanoAlimentarNutriProResult;
 
 public interface GerenciarExperienciaPacienteNutriProUseCase {
@@ -66,6 +68,8 @@ public interface GerenciarExperienciaPacienteNutriProUseCase {
     ExameAvancadoResult criarExameAvancado(CriarExameAvancadoCommand command);
 
     RelatorioGerencialNutriProResult consultarRelatorioGerencial(ConsultarRelatorioGerencialCommand command);
+
+    VisaoComercialNutriProResult consultarVisaoComercial(ConsultarComercialNutriProCommand command);
 
     List<RegistroDiarioResult> listarDiarioAlimentar(ConsultarPacienteCommand command);
 

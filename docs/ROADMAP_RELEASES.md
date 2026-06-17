@@ -699,4 +699,36 @@ Tasks:
 
 ## Roadmap futuro candidato pos-R44
 
+R45 foi oficializada para transformar a estrategia Nutri comercial em produto navegavel.
+
+## R45 — Nutri Comercial MVP no Produto
+
+Status: CONCLUIDA em 2026-06-17.
+
+Objetivo: transformar o planejamento comercial Nutri da R44 em uma entrega real no produto, dentro do workspace logado, com foco administrativo/comercial e sem IA clinica.
+
+Entregas planejadas:
+
+- painel Nutri Comercial no menu do workspace Nutri Pro;
+- endpoint `/api/nutri-pro/comercial` com visao administrativa por empresa;
+- indicadores de carteira, retorno futuro, adesao administrativa, renovacao e receita prevista;
+- calculadora administrativa de preco para consulta, retorno, acompanhamento mensal e pacote;
+- sinais de oportunidade para retorno e adesao com decisao humana;
+- renovacao de planos/pacotes Nutri sem automacao clinica;
+- templates WhatsApp-ready copiaveis, sem envio automatico.
+
+Tasks:
+
+- TASK-R45-001: Formalizar R45 e backlog oficial — CONCLUIDA.
+- TASK-R45-002: Auditar APIs e telas Nutri existentes — CONCLUIDA.
+- TASK-R45-003: Criar endpoint comercial Nutri — CONCLUIDA.
+- TASK-R45-004: Criar painel Nutri Comercial no web — CONCLUIDA.
+- TASK-R45-005: Implementar calculadora administrativa de preco — CONCLUIDA.
+- TASK-R45-006: Implementar sinais de adesao e retorno — CONCLUIDA.
+- TASK-R45-007: Implementar renovacao de planos e pacotes — CONCLUIDA.
+- TASK-R45-008: Implementar templates WhatsApp-ready — CONCLUIDA.
+- TASK-R45-009: Validar e encerrar R45 — CONCLUIDA.
+
+## Roadmap futuro candidato pos-R45
+
 A proxima release permanece A_DEFINIR ate nova decisao de produto e cadastro oficial em `docs/RELEASE_STATUS.yaml`.

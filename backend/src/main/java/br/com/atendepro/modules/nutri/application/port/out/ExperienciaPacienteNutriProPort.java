@@ -17,6 +17,7 @@ import br.com.atendepro.modules.nutri.application.result.ExperienciaPacienteNutr
 import br.com.atendepro.modules.nutri.application.result.ExperienciaPacienteNutriProResults.RelatorioGerencialNutriProResult;
 import br.com.atendepro.modules.nutri.application.result.ExperienciaPacienteNutriProResults.RegistroDiarioResult;
 import br.com.atendepro.modules.nutri.application.result.ExperienciaPacienteNutriProResults.SubstituicaoAlimentarResult;
+import br.com.atendepro.modules.nutri.application.result.ExperienciaPacienteNutriProResults.VisaoComercialNutriProResult;
 import br.com.atendepro.modules.nutri.domain.model.PlanoAlimentarNutriPro;
 
 public interface ExperienciaPacienteNutriProPort {
@@ -89,6 +90,10 @@ public interface ExperienciaPacienteNutriProPort {
 
     default RelatorioGerencialNutriProResult consultarRelatorioGerencial(UUID empresaId, Clock clock) {
         return new RelatorioGerencialNutriProResult(empresaId, java.time.Instant.now(clock), List.of(), List.of());
+    }
+
+    default VisaoComercialNutriProResult consultarVisaoComercial(UUID empresaId, Clock clock) {
+        return new VisaoComercialNutriProResult(empresaId, java.time.Instant.now(clock), List.of(), List.of(), List.of(), List.of(), List.of());
     }
 
     List<RegistroDiarioResult> listarDiarioAlimentar(UUID empresaId, UUID pacienteId);

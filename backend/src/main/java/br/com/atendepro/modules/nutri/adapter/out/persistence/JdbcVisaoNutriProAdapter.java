@@ -43,6 +43,7 @@ import br.com.atendepro.modules.nutri.application.result.DadosProntuarioNutriPro
 import br.com.atendepro.modules.nutri.application.result.ExperienciaPacienteNutriProResults.EvolucaoPacienteResult;
 import br.com.atendepro.modules.nutri.application.result.ExperienciaPacienteNutriProResults.ExameAvancadoResult;
 import br.com.atendepro.modules.nutri.application.result.ExperienciaPacienteNutriProResults.GrupoListaComprasResult;
+import br.com.atendepro.modules.nutri.application.result.ExperienciaPacienteNutriProResults.IndicadorComercialNutriProResult;
 import br.com.atendepro.modules.nutri.application.result.ExperienciaPacienteNutriProResults.IndicadorGerencialNutriProResult;
 import br.com.atendepro.modules.nutri.application.result.ExperienciaPacienteNutriProResults.ItemListaComprasResult;
 import br.com.atendepro.modules.nutri.application.result.ExperienciaPacienteNutriProResults.LembreteAcompanhamentoResult;
@@ -50,10 +51,15 @@ import br.com.atendepro.modules.nutri.application.result.ExperienciaPacienteNutr
 import br.com.atendepro.modules.nutri.application.result.ExperienciaPacienteNutriProResults.MaterialEducativoResult;
 import br.com.atendepro.modules.nutri.application.result.ExperienciaPacienteNutriProResults.MensagemAcompanhamentoResult;
 import br.com.atendepro.modules.nutri.application.result.ExperienciaPacienteNutriProResults.MetaAcompanhamentoResult;
+import br.com.atendepro.modules.nutri.application.result.ExperienciaPacienteNutriProResults.OportunidadeComercialNutriProResult;
 import br.com.atendepro.modules.nutri.application.result.ExperienciaPacienteNutriProResults.PerfilCarteiraNutriProResult;
+import br.com.atendepro.modules.nutri.application.result.ExperienciaPacienteNutriProResults.PrecificacaoComercialNutriProResult;
 import br.com.atendepro.modules.nutri.application.result.ExperienciaPacienteNutriProResults.RelatorioGerencialNutriProResult;
+import br.com.atendepro.modules.nutri.application.result.ExperienciaPacienteNutriProResults.RenovacaoComercialNutriProResult;
 import br.com.atendepro.modules.nutri.application.result.ExperienciaPacienteNutriProResults.RegistroDiarioResult;
 import br.com.atendepro.modules.nutri.application.result.ExperienciaPacienteNutriProResults.SubstituicaoAlimentarResult;
+import br.com.atendepro.modules.nutri.application.result.ExperienciaPacienteNutriProResults.TemplateComunicacaoNutriProResult;
+import br.com.atendepro.modules.nutri.application.result.ExperienciaPacienteNutriProResults.VisaoComercialNutriProResult;
 import br.com.atendepro.modules.nutri.application.result.MetricasNutriProResult;
 import br.com.atendepro.modules.nutri.application.result.PacienteProntuarioNutriProResult;
 import br.com.atendepro.modules.nutri.application.result.PacienteNutriResumoResult;
@@ -520,6 +526,69 @@ public class JdbcVisaoNutriProAdapter implements
     }
 
     @Override
+    public VisaoComercialNutriProResult consultarVisaoComercial(UUID empresaId, Clock clock) {
+        long pacientesAtivos = contar("select count(*) from clientes_pacientes where empresa_id = ? and area = ? and ativo = true", empresaId, AREA_NUTRI);
+        long pacientesComPlanoAtivo = contarPacientesComPlanoAtivo(empresaId);
+        long pacientesComRetorno = contarPacientesComRetornoFuturo(empresaId);
+        long pacientesSemRetorno = Math.max(0, pacientesAtivos - pacientesComRetorno);
+        long diarios30Dias = contar("""
+                select count(*)
+                from nutri_diario_alimentar
+                where empresa_id = ?
+                  and registrado_em >= now() - interval '30 days'
+                """, empresaId);
+        long diariosRevisados30Dias = contar("""
+                select count(*)
+                from nutri_diario_alimentar
+                where empresa_id = ?
+                  and status_revisao = 'REVISADO'
+                  and registrado_em >= now() - interval '30 days'
+                """, empresaId);
+        long retornos30Dias = contar("""
+                select count(*)
+                from agenda_compromissos agenda
+                join clientes_pacientes paciente on paciente.id = agenda.cliente_paciente_id
+                where agenda.empresa_id = ?
+                  and paciente.area = ?
+                  and agenda.status <> 'CANCELADO'
+                  and agenda.inicio::date between current_date and current_date + interval '30 days'
+                """, empresaId, AREA_NUTRI);
+        long pacotesEmRenovacao = contarPacotesEmRenovacao(empresaId);
+
+        BigDecimal adesaoAdministrativa = diarios30Dias == 0
+                ? BigDecimal.ZERO
+                : BigDecimal.valueOf(diariosRevisados30Dias)
+                .multiply(BigDecimal.valueOf(100))
+                .divide(BigDecimal.valueOf(diarios30Dias), 2, java.math.RoundingMode.HALF_EVEN);
+        BigDecimal receitaPrevista = BigDecimal.valueOf(retornos30Dias)
+                .multiply(new BigDecimal("160.00"))
+                .add(BigDecimal.valueOf(pacotesEmRenovacao).multiply(new BigDecimal("480.00")));
+
+        List<IndicadorComercialNutriProResult> indicadores = List.of(
+                indicadorComercial("pacientesAtivos", "Pacientes ativos", BigDecimal.valueOf(pacientesAtivos), "pacientes", "Carteira Nutri ativa na empresa selecionada.", pacientesAtivos > 0 ? "SAUDAVEL" : "ALERTA"),
+                indicadorComercial("semRetorno", "Sem retorno futuro", BigDecimal.valueOf(pacientesSemRetorno), "pacientes", "Pacientes ativos sem retorno agendado.", pacientesSemRetorno > 0 ? "ALERTA" : "SAUDAVEL"),
+                indicadorComercial("pacotesRenovacao", "Pacotes para revisar", BigDecimal.valueOf(pacotesEmRenovacao), "pacotes", "Planos ativos com sinal administrativo de renovacao.", pacotesEmRenovacao > 0 ? "ALERTA" : "SAUDAVEL"),
+                indicadorComercial("adesaoAdministrativa", "Adesao administrativa", adesaoAdministrativa, "%", "Percentual de registros de diario revisados nos ultimos 30 dias.", adesaoAdministrativa.compareTo(BigDecimal.valueOf(70)) >= 0 ? "SAUDAVEL" : "ALERTA"),
+                indicadorComercial("receitaPrevista", "Receita prevista", receitaPrevista, "BRL", "Estimativa comercial com retornos e renovacoes em aberto.", receitaPrevista.signum() > 0 ? "SAUDAVEL" : "PLANEJADO"),
+                indicadorComercial("comPlanoAtivo", "Com plano ativo", BigDecimal.valueOf(pacientesComPlanoAtivo), "pacientes", "Pacientes com plano alimentar ativo para acompanhamento.", pacientesComPlanoAtivo > 0 ? "SAUDAVEL" : "PLANEJADO")
+        );
+
+        List<OportunidadeComercialNutriProResult> oportunidades = new ArrayList<>();
+        oportunidades.addAll(listarOportunidadesSemRetorno(empresaId));
+        oportunidades.addAll(listarOportunidadesDiarioPendente(empresaId));
+
+        return new VisaoComercialNutriProResult(
+                empresaId,
+                Instant.now(clock),
+                indicadores,
+                oportunidades.stream().limit(8).toList(),
+                precificacoesComerciaisPadrao(),
+                listarRenovacoesComerciais(empresaId),
+                templatesComerciaisNutri()
+        );
+    }
+
+    @Override
     public RelatorioGerencialNutriProResult consultarRelatorioGerencial(UUID empresaId, Clock clock) {
         long pacientesAtivos = contar("select count(*) from clientes_pacientes where empresa_id = ? and area = ? and ativo = true", empresaId, AREA_NUTRI);
         long planosEmitidos = contar("select count(*) from nutri_planos_alimentares where empresa_id = ?", empresaId);
@@ -936,6 +1005,185 @@ public class JdbcVisaoNutriProAdapter implements
         } catch (EmptyResultDataAccessException exception) {
             return "Empresa selecionada";
         }
+    }
+
+    private IndicadorComercialNutriProResult indicadorComercial(
+            String codigo,
+            String titulo,
+            BigDecimal valor,
+            String unidade,
+            String descricao,
+            String status
+    ) {
+        return new IndicadorComercialNutriProResult(codigo, titulo, valor, unidade, descricao, status);
+    }
+
+    private List<OportunidadeComercialNutriProResult> listarOportunidadesSemRetorno(UUID empresaId) {
+        return jdbcTemplate.query("""
+                select paciente.id as paciente_id,
+                       paciente.nome as paciente_nome,
+                       max(agenda.inicio) as ultimo_atendimento
+                from clientes_pacientes paciente
+                left join agenda_compromissos agenda on agenda.cliente_paciente_id = paciente.id
+                    and agenda.empresa_id = paciente.empresa_id
+                    and agenda.status <> 'CANCELADO'
+                where paciente.empresa_id = ?
+                  and paciente.area = ?
+                  and paciente.ativo = true
+                group by paciente.id, paciente.nome
+                having count(case when agenda.inicio::date >= current_date then 1 end) = 0
+                order by max(agenda.inicio) nulls first
+                limit 5
+                """, (rs, rowNum) -> {
+                    Timestamp ultimoAtendimento = rs.getTimestamp("ultimo_atendimento");
+                    String evidencia = ultimoAtendimento == null
+                            ? "Sem historico de atendimento futuro ou realizado."
+                            : "Ultimo atendimento em " + ultimoAtendimento.toLocalDateTime().toLocalDate();
+                    return new OportunidadeComercialNutriProResult(
+                            rs.getObject("paciente_id", UUID.class),
+                            rs.getString("paciente_nome"),
+                            "RETORNO",
+                            "ALTA",
+                            "Paciente ativo sem retorno futuro agendado.",
+                            "Validar contexto e oferecer retorno de acompanhamento.",
+                            evidencia
+                    );
+                }, empresaId, AREA_NUTRI);
+    }
+
+    private List<OportunidadeComercialNutriProResult> listarOportunidadesDiarioPendente(UUID empresaId) {
+        return jdbcTemplate.query("""
+                select paciente.id as paciente_id,
+                       paciente.nome as paciente_nome,
+                       count(diario.id) as pendencias
+                from clientes_pacientes paciente
+                join nutri_diario_alimentar diario on diario.paciente_id = paciente.id
+                    and diario.empresa_id = paciente.empresa_id
+                where paciente.empresa_id = ?
+                  and paciente.area = ?
+                  and paciente.ativo = true
+                  and diario.status_revisao = 'PENDENTE'
+                  and diario.registrado_em >= now() - interval '30 days'
+                group by paciente.id, paciente.nome
+                order by count(diario.id) desc, paciente.nome
+                limit 5
+                """, (rs, rowNum) -> new OportunidadeComercialNutriProResult(
+                        rs.getObject("paciente_id", UUID.class),
+                        rs.getString("paciente_nome"),
+                        "ADESAO",
+                        rs.getLong("pendencias") >= 3 ? "ALTA" : "MEDIA",
+                        "Registros de diario alimentar aguardando revisao.",
+                        "Revisar registros e enviar check-in administrativo aprovado pelo profissional.",
+                        rs.getLong("pendencias") + " pendencias nos ultimos 30 dias."
+                ), empresaId, AREA_NUTRI);
+    }
+
+    private long contarPacotesEmRenovacao(UUID empresaId) {
+        return contar("""
+                select count(distinct plano.id)
+                from nutri_planos_alimentares plano
+                join clientes_pacientes paciente on paciente.id = plano.paciente_id
+                    and paciente.empresa_id = plano.empresa_id
+                where plano.empresa_id = ?
+                  and paciente.area = ?
+                  and paciente.ativo = true
+                  and plano.status = 'ATIVO'
+                  and (
+                    plano.atualizado_em < now() - interval '30 days'
+                    or not exists (
+                        select 1
+                        from agenda_compromissos agenda
+                        where agenda.empresa_id = plano.empresa_id
+                          and agenda.cliente_paciente_id = plano.paciente_id
+                          and agenda.status <> 'CANCELADO'
+                          and agenda.inicio::date >= current_date
+                    )
+                  )
+                """, empresaId, AREA_NUTRI);
+    }
+
+    private List<RenovacaoComercialNutriProResult> listarRenovacoesComerciais(UUID empresaId) {
+        return jdbcTemplate.query("""
+                select paciente.id as paciente_id,
+                       paciente.nome as paciente_nome,
+                       plano.id as plano_id,
+                       plano.objetivo,
+                       plano.atualizado_em,
+                       plano.atualizado_em < now() - interval '30 days' as plano_desatualizado,
+                       exists (
+                           select 1
+                           from agenda_compromissos agenda
+                           where agenda.empresa_id = plano.empresa_id
+                             and agenda.cliente_paciente_id = plano.paciente_id
+                             and agenda.status <> 'CANCELADO'
+                             and agenda.inicio::date >= current_date
+                       ) as tem_retorno_futuro
+                from nutri_planos_alimentares plano
+                join clientes_pacientes paciente on paciente.id = plano.paciente_id
+                    and paciente.empresa_id = plano.empresa_id
+                where plano.empresa_id = ?
+                  and paciente.area = ?
+                  and paciente.ativo = true
+                  and plano.status = 'ATIVO'
+                order by plano.atualizado_em asc
+                limit 6
+                """, (rs, rowNum) -> {
+                    boolean temRetornoFuturo = rs.getBoolean("tem_retorno_futuro");
+                    boolean planoAntigo = rs.getBoolean("plano_desatualizado");
+                    String status = !temRetornoFuturo ? "A_RENOVAR" : planoAntigo ? "REVISAR" : "OK";
+                    String descricao = rs.getString("objetivo") == null || rs.getString("objetivo").isBlank()
+                            ? "Plano ativo em acompanhamento."
+                            : "Objetivo atual: " + rs.getString("objetivo");
+                    String proximaAcao = !temRetornoFuturo
+                            ? "Agendar retorno ou revisar pacote com aprovacao humana."
+                            : "Confirmar continuidade no proximo atendimento.";
+                    return new RenovacaoComercialNutriProResult(
+                            rs.getObject("paciente_id", UUID.class),
+                            rs.getString("paciente_nome"),
+                            rs.getObject("plano_id", UUID.class),
+                            status,
+                            descricao,
+                            proximaAcao
+                    );
+                }, empresaId, AREA_NUTRI);
+    }
+
+    private List<PrecificacaoComercialNutriProResult> precificacoesComerciaisPadrao() {
+        return List.of(
+                new PrecificacaoComercialNutriProResult("consulta-inicial", "Consulta inicial", new BigDecimal("180.00"), new BigDecimal("240.00"), new BigDecimal("55.00"), "Sessao de avaliacao e plano inicial com margem administrativa alvo."),
+                new PrecificacaoComercialNutriProResult("retorno", "Retorno", new BigDecimal("120.00"), new BigDecimal("160.00"), new BigDecimal("50.00"), "Retorno individual para ajuste de plano e revisao de adesao."),
+                new PrecificacaoComercialNutriProResult("acompanhamento-mensal", "Acompanhamento mensal", new BigDecimal("360.00"), new BigDecimal("480.00"), new BigDecimal("55.00"), "Pacote mensal com retornos, revisao de diario e suporte administrativo."),
+                new PrecificacaoComercialNutriProResult("pacote-quatro-retornos", "Pacote 4 retornos", new BigDecimal("520.00"), new BigDecimal("680.00"), new BigDecimal("52.00"), "Pacote comercial para continuidade sem promessa clinica automatizada.")
+        );
+    }
+
+    private List<TemplateComunicacaoNutriProResult> templatesComerciaisNutri() {
+        return List.of(
+                new TemplateComunicacaoNutriProResult(
+                        "retorno-acompanhamento",
+                        "Retorno de acompanhamento",
+                        "Paciente ativo sem retorno futuro.",
+                        "Oi, tudo bem? Estou passando para verificar se faz sentido agendarmos seu retorno de acompanhamento nutricional nesta semana. Me diga os melhores horarios para eu conferir a agenda.",
+                        true,
+                        false
+                ),
+                new TemplateComunicacaoNutriProResult(
+                        "renovacao-pacote",
+                        "Renovacao de pacote",
+                        "Plano ativo com sinal de revisao comercial.",
+                        "Oi, tudo bem? Seu acompanhamento atual chegou ao momento de revisao. Posso te enviar as opcoes de continuidade para mantermos os ajustes do plano de forma organizada?",
+                        true,
+                        false
+                ),
+                new TemplateComunicacaoNutriProResult(
+                        "checkin-adesao",
+                        "Check-in de adesao",
+                        "Registros pendentes ou baixa interacao recente.",
+                        "Oi, tudo bem? Vi que temos alguns pontos do acompanhamento para revisar. Pode me contar como foi a adesao ao plano nos ultimos dias para ajustarmos no proximo contato?",
+                        true,
+                        false
+                )
+        );
     }
 
     private long contarAgendaNutri(UUID empresaId, LocalDate inicio, LocalDate fim) {
