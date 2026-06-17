@@ -18,6 +18,10 @@ public record SugestoesPrecificacaoAssistidaResult(
         BigDecimal precoVenda,
         BigDecimal margemRealPercentual,
         String resumo,
+        String policyVersion,
+        String promptVersion,
+        String disclaimer,
+        boolean requerAprovacaoHumana,
         List<SugestaoPrecificacaoAssistidaResult> sugestoes,
         Instant geradoEm
 ) {

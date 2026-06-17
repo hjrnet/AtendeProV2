@@ -1,7 +1,7 @@
 import type { LucideIcon } from "lucide-react";
-import { FileCheck2, Scale, ShieldCheck } from "lucide-react";
+import { FileCheck2, Scale, ShieldCheck, Sparkles } from "lucide-react";
 
-export type DocumentoLegalSlug = "termos" | "privacidade" | "consentimento";
+export type DocumentoLegalSlug = "termos" | "privacidade" | "consentimento" | "politica-ia";
 
 export type DocumentoLegal = {
   slug: DocumentoLegalSlug;
@@ -91,6 +91,32 @@ export const documentosLegais: Record<DocumentoLegalSlug, DocumentoLegal> = {
           "Nao armazenar fotos reais sem storage seguro, consentimento especifico e auditoria.",
           "Titular pode pedir revisao, exportacao, exclusao ou anonimizacao conforme aplicavel.",
           "Consentimento deve estar vinculado ao cliente/paciente quando houver dado sensivel."
+        ]
+      }
+    ]
+  },
+  "politica-ia": {
+    slug: "politica-ia",
+    titulo: "Politica de IA e minimizacao Beauty IA",
+    subtitulo: "Guardrails para recomendacoes financeiras e operacionais com aprovacao humana.",
+    versao: "R40-2026-06-16",
+    status: "Obrigatoria para piloto controlado",
+    icone: Sparkles,
+    secoes: [
+      {
+        titulo: "Uso permitido",
+        itens: [
+          "IA limitada a explicar calculos financeiros e operacionais ja calculados pelo backend.",
+          "Sugestoes de preco, pacote, estoque ou mensagem exigem aprovacao humana antes de qualquer acao.",
+          "Versoes de politica e prompt devem acompanhar as respostas do Copiloto de Lucro."
+        ]
+      },
+      {
+        titulo: "Minimizacao e proibicoes",
+        itens: [
+          "Nao enviar nomes completos, fotos, anamnese, documentos, telefones, emails ou historico clinico quando um resumo operacional bastar.",
+          "Nao realizar diagnostico, prescricao, triagem, prognostico ou recomendacao clinica.",
+          "Logs devem registrar apenas metadados minimos: empresa, usuario, simulacao, versoes, status e contagem de sugestoes."
         ]
       }
     ]

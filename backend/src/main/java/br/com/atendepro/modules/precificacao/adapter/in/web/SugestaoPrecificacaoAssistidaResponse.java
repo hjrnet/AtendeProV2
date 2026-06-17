@@ -5,10 +5,16 @@ import br.com.atendepro.modules.precificacao.application.result.SugestaoPrecific
 public record SugestaoPrecificacaoAssistidaResponse(
         String tipo,
         String titulo,
-        String descricao
+        String descricao,
+        boolean requerAprovacaoHumana
 ) {
 
     public static SugestaoPrecificacaoAssistidaResponse de(SugestaoPrecificacaoAssistidaResult result) {
-        return new SugestaoPrecificacaoAssistidaResponse(result.tipo(), result.titulo(), result.descricao());
+        return new SugestaoPrecificacaoAssistidaResponse(
+                result.tipo(),
+                result.titulo(),
+                result.descricao(),
+                result.requerAprovacaoHumana()
+        );
     }
 }

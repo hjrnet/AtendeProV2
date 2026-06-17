@@ -11,6 +11,7 @@ O AtendePro Beauty IA pode ser usado em piloto controlado para apoiar calculos f
 
 - O piloto nao libera pagamento real, checkout de producao ou venda ampla.
 - O Copiloto de Lucro nao realiza diagnostico, prescricao, recomendacao clinica ou decisao automatica.
+- Recomendacoes assistidas devem seguir a Politica de IA e minimizacao R40.
 - A empresa participante deve manter dados corretos e ter autorizacao para tratar dados de clientes/pacientes quando aplicavel.
 - O AtendePro pode bloquear a empresa ou funcionalidade em caso de incidente, uso fora do escopo ou risco de dados.
 - Dados demo e dados reais devem permanecer separados.
@@ -27,6 +28,7 @@ O AtendePro Beauty IA pode ser usado em piloto controlado para apoiar calculos f
 - Manter trilhas de auditoria e controles proporcionais ao piloto.
 - Fornecer caminho operacional para exportacao, exclusao ou anonimizacao conforme aplicavel.
 - Minimizar dados usados em IA.
+- Versionar politica/prompt e exigir aprovacao humana para sugestoes acionaveis.
 - Manter rollback operacional para bloqueio de empresa ou feature.
 
 ## Limites

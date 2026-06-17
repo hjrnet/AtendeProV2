@@ -565,7 +565,7 @@ Tasks:
 
 ## R40 — Producao Controlada, LGPD e Seguranca
 
-Status: EM_ANDAMENTO desde 2026-06-16.
+Status: CONCLUIDA em 2026-06-16.
 
 Objetivo: permitir uso do Beauty IA com dados reais em piloto controlado, com LGPD, seguranca operacional, separacao demo/producao e politica de IA segura antes de venda ampla.
 
@@ -588,7 +588,7 @@ Tasks:
 - TASK-R40-005: Auditoria de acesso a dados sensiveis — CONCLUIDA.
 - TASK-R40-006: Hardening de CORS, headers, rate limit, sessao e secrets — CONCLUIDA.
 - TASK-R40-007: Separacao rigida de dados demo e producao — CONCLUIDA.
-- TASK-R40-008: Politica de IA e minimizacao de dados sensiveis — PENDENTE.
+- TASK-R40-008: Politica de IA e minimizacao de dados sensiveis — CONCLUIDA.
 
 ## Roadmap futuro candidato Beauty IA pos-R40
 

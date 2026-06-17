@@ -432,7 +432,7 @@ Cada TASK é uma AI Work Order oficial. O agente só pode executar tasks listada
 | TASK-R40-005 | Auditoria de acesso a dados sensiveis | Registrar e consultar acessos administrativos ou profissionais a dados sensiveis do piloto. | CONCLUIDA |
 | TASK-R40-006 | Hardening de CORS, headers, rate limit, sessao e secrets | Revisar configuracoes de seguranca para ambiente de piloto controlado com dados reais. | CONCLUIDA |
 | TASK-R40-007 | Separacao rigida de dados demo e producao | Blindar ambiente demo, seeds, reset local e flags para impedir mistura com dados reais. | CONCLUIDA |
-| TASK-R40-008 | Politica de IA e minimizacao de dados sensiveis | Formalizar e aplicar guardrails de IA financeira/operacional com minima exposicao de dados pessoais. | PENDENTE |
+| TASK-R40-008 | Politica de IA e minimizacao de dados sensiveis | Formalizar e aplicar guardrails de IA financeira/operacional com minima exposicao de dados pessoais. | CONCLUIDA |
 
 ## Design Pre-R40
 

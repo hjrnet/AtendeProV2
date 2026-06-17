@@ -69,6 +69,16 @@ Separacao demo/producao:
 - tratar qualquer seed, reset ou usuario demo como dado ficticio e bloqueante para piloto real.
 - em bancos piloto/prod ja existentes, executar `scripts/validate-demo-isolation.ps1` antes da abertura para detectar `DEMO%`, emails `@atendepro.local` e o changeset demo `0020`.
 
+Politica de IA segura:
+
+- politica vigente: `POLITICA_IA_MINIMIZACAO_R40_V1`;
+- prompt vigente do Copiloto de Lucro: `COPILOTO_LUCRO_R40_V1`;
+- IA limitada a explicacao financeira/operacional de dados calculados pelo backend;
+- qualquer sugestao acionavel exige aprovacao humana;
+- logs de geracao guardam apenas metadados minimos;
+- prompts/logs nao devem conter fotos, anamnese, contatos, documentos ou historico clinico;
+- provedor LLM externo continua fora do escopo da R40.
+
 Regra de decisao:
 
 - se qualquer item bloqueante estiver pendente, o piloto real nao deve ser aberto;

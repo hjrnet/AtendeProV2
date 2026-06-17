@@ -70,6 +70,9 @@ type ResultadoFinanceiroBeautyIa = {
   decisao: string;
 };
 
+const POLITICA_IA_R40 = "POLITICA_IA_MINIMIZACAO_R40_V1";
+const PROMPT_COPILOTO_R40 = "COPILOTO_LUCRO_R40_V1";
+
 const etapasWizardBeautyIa: EtapaWizardBeautyIaConfig[] = [
   {
     id: "negocio",
@@ -848,6 +851,9 @@ function ResultadoLucroWizardBeautyIa({
             <p className="text-sm font-semibold text-card-foreground">Copiloto seguro para decisao financeira</p>
             <p className="mt-1 text-xs leading-5 text-muted-foreground">
               A recomendacao usa apenas custo, preco, kit e margem. Ela nao faz diagnostico, prescricao ou decisao clinica automatica.
+            </p>
+            <p className="mt-2 text-[11px] font-semibold uppercase tracking-normal text-rose-900">
+              {POLITICA_IA_R40} · {PROMPT_COPILOTO_R40} · aprovacao humana obrigatoria
             </p>
           </div>
         </div>

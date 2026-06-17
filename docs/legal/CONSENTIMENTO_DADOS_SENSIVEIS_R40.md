@@ -22,6 +22,8 @@ Fotos reais de antes/depois e anexos sensiveis nao devem ser armazenados sem sto
 
 A IA, quando habilitada, deve explicar resultados financeiros e operacionais. Ela nao substitui profissional habilitado e nao deve realizar diagnostico, prescricao ou recomendacao clinica.
 
+Recomendacoes assistidas exigem aprovacao humana antes de qualquer alteracao comercial, tarefa operacional ou comunicacao ao cliente/paciente. Dados sensiveis nao devem ser enviados a prompts ou logs quando um resumo operacional bastar.
+
 ## Direitos
 
 O titular pode solicitar informacao, acesso, correcao, exportacao, exclusao ou anonimizacao conforme aplicavel.

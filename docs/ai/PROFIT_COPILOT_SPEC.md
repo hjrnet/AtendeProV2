@@ -1,8 +1,9 @@
 # Profit Copilot - especificacao segura
 
-Status: especificacao R37  
-Produto: AtendePro Beauty IA  
+Status: especificacao R37, reforcada pela politica R40
+Produto: AtendePro Beauty IA
 Nome de produto: Copiloto de Lucro
+Politica vigente: `POLITICA_IA_MINIMIZACAO_R40_V1`
 
 ## Objetivo
 
@@ -98,7 +99,7 @@ A IA interpreta:
 - Nao enviar WhatsApp automaticamente.
 - Nao inventar benchmark.
 - Nao usar dados sensiveis se um resumo operacional basta.
-- Registrar prompt, versao, entrada resumida, saida, usuario e tenant.
+- Registrar somente metadados minimos de geracao: politica, prompt, status, quantidade de sugestoes, usuario quando disponivel e tenant.
 - Permitir feedback: util / nao util.
 
 ## Testes esperados

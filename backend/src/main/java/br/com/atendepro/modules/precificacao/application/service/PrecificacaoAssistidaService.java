@@ -5,14 +5,18 @@ import java.time.Clock;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
 
+import br.com.atendepro.modules.adminsaas.application.command.RegistrarEventoAuditoriaAdminSaasCommand;
+import br.com.atendepro.modules.adminsaas.application.port.out.RegistrarEventoAuditoriaAdminSaasPort;
 import br.com.atendepro.modules.auth.application.permission.PermissaoAcessoService;
 import br.com.atendepro.modules.auth.domain.model.PermissaoAcesso;
 import br.com.atendepro.modules.empresa.application.context.TenantAccessService;
+import br.com.atendepro.modules.empresa.application.context.TenantContextHolder;
 import br.com.atendepro.modules.precificacao.application.port.in.GerarSugestoesPrecificacaoAssistidaUseCase;
 import br.com.atendepro.modules.precificacao.application.port.out.CarregarSimulacaoPrecificacaoPorIdPort;
 import br.com.atendepro.modules.precificacao.application.result.SugestaoPrecificacaoAssistidaResult;
@@ -25,20 +29,28 @@ import br.com.atendepro.shared.domain.exception.BusinessException;
 @Profile("!test")
 public class PrecificacaoAssistidaService implements GerarSugestoesPrecificacaoAssistidaUseCase {
 
+    public static final String POLICY_VERSION = "POLITICA_IA_MINIMIZACAO_R40_V1";
+    public static final String PROMPT_VERSION = "COPILOTO_LUCRO_R40_V1";
+    public static final String DISCLAIMER =
+            "Recomendacao financeira e operacional. Nao e diagnostico, prescricao ou decisao clinica; qualquer acao exige aprovacao humana.";
+
     private final CarregarSimulacaoPrecificacaoPorIdPort carregarSimulacaoPrecificacaoPorIdPort;
     private final TenantAccessService tenantAccessService;
     private final PermissaoAcessoService permissaoAcessoService;
+    private final RegistrarEventoAuditoriaAdminSaasPort registrarEventoAuditoriaAdminSaasPort;
     private final Clock clock;
 
     public PrecificacaoAssistidaService(
             CarregarSimulacaoPrecificacaoPorIdPort carregarSimulacaoPrecificacaoPorIdPort,
             TenantAccessService tenantAccessService,
             PermissaoAcessoService permissaoAcessoService,
+            RegistrarEventoAuditoriaAdminSaasPort registrarEventoAuditoriaAdminSaasPort,
             Clock clock
     ) {
         this.carregarSimulacaoPrecificacaoPorIdPort = carregarSimulacaoPrecificacaoPorIdPort;
         this.tenantAccessService = tenantAccessService;
         this.permissaoAcessoService = permissaoAcessoService;
+        this.registrarEventoAuditoriaAdminSaasPort = registrarEventoAuditoriaAdminSaasPort;
         this.clock = clock;
     }
 
@@ -49,8 +61,11 @@ public class PrecificacaoAssistidaService implements GerarSugestoesPrecificacaoA
                 .orElseThrow(() -> new BusinessException(
                         "PRECIFICACAO_SIMULACAO_NAO_ENCONTRADA",
                         "Simulacao de precificacao nao encontrada."
-                ));
+        ));
         tenantAccessService.validarAcessoEmpresa(simulacao.empresaId());
+
+        List<SugestaoPrecificacaoAssistidaResult> sugestoes = sugestoes(simulacao);
+        registrarAuditoria(simulacao, sugestoes.size());
 
         return new SugestoesPrecificacaoAssistidaResult(
                 simulacao.id(),
@@ -63,7 +78,11 @@ public class PrecificacaoAssistidaService implements GerarSugestoesPrecificacaoA
                 simulacao.precoVenda(),
                 simulacao.margemRealPercentual(),
                 resumo(simulacao),
-                sugestoes(simulacao),
+                POLICY_VERSION,
+                PROMPT_VERSION,
+                DISCLAIMER,
+                true,
+                sugestoes,
                 Instant.now(clock)
         );
     }
@@ -87,30 +106,53 @@ public class PrecificacaoAssistidaService implements GerarSugestoesPrecificacaoA
             sugestoes.add(new SugestaoPrecificacaoAssistidaResult(
                     "AJUSTE_PRECO",
                     "Subir ao menos ate o preco minimo",
-                    "O preco de venda deve cobrir o custo real antes de qualquer margem comercial."
+                    "O preco de venda deve cobrir o custo real antes de qualquer margem comercial.",
+                    true
             ));
         }
         if (simulacao.precoVenda().compareTo(simulacao.precoRecomendado()) < 0) {
             sugestoes.add(new SugestaoPrecificacaoAssistidaResult(
                     "AJUSTE_PRECO",
                     "Aproximar do preco recomendado",
-                    "Use o preco recomendado como referencia para proteger a margem desejada."
+                    "Use o preco recomendado como referencia para proteger a margem desejada.",
+                    true
             ));
         }
         if (simulacao.margemRealPercentual().compareTo(new BigDecimal("20.00")) < 0) {
             sugestoes.add(new SugestaoPrecificacaoAssistidaResult(
                     "REVISAO_CUSTOS",
                     "Revisar insumos, sala e tempo profissional",
-                    "Margens abaixo de 20% ficam sensiveis a descontos, atrasos e custos nao previstos."
+                    "Margens abaixo de 20% ficam sensiveis a descontos, atrasos e custos nao previstos.",
+                    true
             ));
         }
         if (simulacao.statusMargem() == StatusMargemPrecificacao.SAUDAVEL) {
             sugestoes.add(new SugestaoPrecificacaoAssistidaResult(
                     "COMERCIAL",
                     "Manter preco como referencia comercial",
-                    "A simulacao indica margem saudavel; use este valor como base para pacotes e negociacoes."
+                    "A simulacao indica margem saudavel; use este valor como base para pacotes e negociacoes.",
+                    true
             ));
         }
         return sugestoes;
+    }
+
+    private void registrarAuditoria(SimulacaoPrecificacao simulacao, int quantidadeSugestoes) {
+        registrarEventoAuditoriaAdminSaasPort.registrarEvento(new RegistrarEventoAuditoriaAdminSaasCommand(
+                "IA_FINANCEIRA_SUGESTAO_GERADA",
+                "BAIXA",
+                "Sugestao deterministica do Copiloto de Lucro gerada com dados minimizados.",
+                simulacao.empresaId(),
+                TenantContextHolder.contextoAtual().map(contexto -> contexto.usuarioId()).orElse(null),
+                "PRECIFICACAO_SIMULACAO",
+                simulacao.id(),
+                Map.of(
+                        "policyVersion", POLICY_VERSION,
+                        "promptVersion", PROMPT_VERSION,
+                        "statusMargem", simulacao.statusMargem().name(),
+                        "quantidadeSugestoes", String.valueOf(quantidadeSugestoes),
+                        "dadosUsados", "custo-preco-margem"
+                )
+        ));
     }
 }

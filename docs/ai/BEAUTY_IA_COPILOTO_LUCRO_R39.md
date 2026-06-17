@@ -1,9 +1,10 @@
 # Beauty IA - Copiloto de Lucro seguro R39
 
-Status: documento complementar R39
+Status: documento complementar R39, reforcado pela politica R40
 Task relacionada: TASK-R39-006
 Produto: AtendePro Beauty IA
 Nome comercial: Copiloto de Lucro
+Politica vigente: `POLITICA_IA_MINIMIZACAO_R40_V1`
 
 ## Objetivo
 
@@ -129,19 +130,19 @@ Quando dados relevantes estiverem ausentes, o Copiloto deve:
 
 ## Auditoria e rastreabilidade
 
-Registrar para cada resposta:
+Registrar para cada resposta apenas metadados minimos:
 
 - tenant;
 - usuario;
 - origem da solicitacao;
 - versao do prompt;
 - versao do modelo, se aplicavel;
-- entrada minimizada;
-- resposta gerada;
+- status financeiro/operacional resumido;
+- quantidade de sugestoes;
 - data e hora;
 - feedback util ou nao util, quando informado.
 
-O registro nao deve armazenar dados clinicos sensiveis quando um resumo operacional for suficiente.
+O registro nao deve armazenar prompt completo, resposta completa, dados clinicos sensiveis ou identificadores pessoais de cliente/paciente quando um resumo operacional for suficiente.
 
 ## Criterios de aceite da R39
 

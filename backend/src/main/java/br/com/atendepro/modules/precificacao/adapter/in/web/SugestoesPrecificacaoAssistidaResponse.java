@@ -19,6 +19,10 @@ public record SugestoesPrecificacaoAssistidaResponse(
         BigDecimal precoVenda,
         BigDecimal margemRealPercentual,
         String resumo,
+        String policyVersion,
+        String promptVersion,
+        String disclaimer,
+        boolean requerAprovacaoHumana,
         List<SugestaoPrecificacaoAssistidaResponse> sugestoes,
         Instant geradoEm
 ) {
@@ -35,6 +39,10 @@ public record SugestoesPrecificacaoAssistidaResponse(
                 result.precoVenda(),
                 result.margemRealPercentual(),
                 result.resumo(),
+                result.policyVersion(),
+                result.promptVersion(),
+                result.disclaimer(),
+                result.requerAprovacaoHumana(),
                 result.sugestoes().stream().map(SugestaoPrecificacaoAssistidaResponse::de).toList(),
                 result.geradoEm()
         );

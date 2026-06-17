@@ -42,6 +42,8 @@ Definir criterios minimos para permitir uso do Beauty IA com dados reais em pilo
 | Hardening de ambiente | Obrigatorio | Sim | CORS, headers, rate limit, sessao e secrets revisados. |
 | Backup e restore | Obrigatorio | Sim | Rotina de backup e evidencia de restore testado. |
 | IA segura | Obrigatorio | Sim | Politica de minimizacao e bloqueio de recomendacao clinica. |
+| IA com aprovacao humana | Obrigatorio | Sim | `policyVersion`, `promptVersion`, disclaimer e sugestoes acionaveis com aprovacao humana. |
+| Auditoria de IA minimizada | Obrigatorio | Sim | Apenas metadados minimos, sem prompt/resposta completos ou dados clinicos. |
 | Suporte ativo | Obrigatorio | Sim | Canal, responsavel e horario de atendimento. |
 | Rollback definido | Obrigatorio | Sim | Procedimento de bloqueio, exportacao e comunicacao. |
 | Pagamento real | Fora do escopo | Nao aplicavel | Deve permanecer desabilitado na R40. |

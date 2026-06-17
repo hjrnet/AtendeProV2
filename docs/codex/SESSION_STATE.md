@@ -1108,3 +1108,13 @@ autopilot release para concluir tasks pendentes de uma release com limite contro
 - Web Admin SaaS passou a exibir reset demo somente quando `NEXT_PUBLIC_DEMO_ENABLED=true`.
 - Criado `scripts/validate-demo-isolation.ps1` para validar bancos piloto/prod existentes contra massa demo antiga antes de abrir piloto real.
 - Proxima task recomendada: TASK-R40-008.
+
+## Atualizacao R40 IA segura e fechamento - 2026-06-16
+
+- TASK-R40-008 concluida.
+- Criada politica `POLITICA_IA_MINIMIZACAO_R40_V1` e prompt versionado `COPILOTO_LUCRO_R40_V1` para o Copiloto de Lucro.
+- Catalogo LGPD e pagina publica `/politica-ia` passaram a expor a politica de IA e minimizacao.
+- Precificacao assistida retorna versoes, disclaimer e aprovacao humana obrigatoria.
+- Auditoria do Copiloto registra apenas metadados minimos: empresa, usuario, simulacao, status, quantidade de sugestoes e versoes.
+- UI Beauty IA reforca que a recomendacao e financeira/operacional, sem IA clinica e sem acao automatica.
+- R40 concluida; proxima release permanece A_DEFINIR ate cadastro oficial em governanca.

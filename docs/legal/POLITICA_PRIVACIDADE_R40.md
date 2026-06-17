@@ -14,6 +14,7 @@ O piloto pode tratar dados de empresa, usuarios profissionais, clientes/paciente
 - Registrar auditoria e seguranca.
 - Gerar relatorios financeiros/operacionais.
 - Atender solicitacoes de titulares conforme aplicavel.
+- Gerar recomendacoes assistidas com dados minimizados, quando habilitadas no escopo do piloto.
 
 ## Dados sensiveis
 
@@ -25,11 +26,11 @@ O titular pode solicitar informacao, acesso, correcao, exportacao, exclusao ou a
 
 ## Compartilhamento
 
-O AtendePro nao deve vender dados pessoais. Suboperadores tecnicos podem existir em infraestrutura, observabilidade ou suporte, sempre com minimizacao.
+O AtendePro nao deve vender dados pessoais. Suboperadores tecnicos podem existir em infraestrutura, observabilidade ou suporte, sempre com minimizacao. Provedores externos de LLM permanecem fora do piloto ate nova avaliacao especifica.
 
 ## Seguranca e retencao
 
-O piloto deve usar controles de acesso, tenant, auditoria, backup, rollback e separacao demo/producao. A retencao deve ser limitada ao escopo do piloto e a obrigacoes operacionais ou legais.
+O piloto deve usar controles de acesso, tenant, auditoria, backup, rollback e separacao demo/producao. A retencao deve ser limitada ao escopo do piloto e a obrigacoes operacionais ou legais. Logs de IA devem guardar apenas metadados minimos de politica, prompt, status e contagem de sugestoes.
 
 ## Limite
 

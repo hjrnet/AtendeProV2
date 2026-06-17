@@ -72,6 +72,20 @@ public record DocumentoLgpd(
                         ),
                         true,
                         VIGENCIA_R40
+                ),
+                new DocumentoLgpd(
+                        TipoDocumentoLgpd.POLITICA_IA_MINIMIZACAO,
+                        VERSAO_R40,
+                        "Politica de IA e minimizacao Beauty IA",
+                        "Guardrails para uso financeiro/operacional de IA sem decisao clinica ou automacao autonoma.",
+                        List.of(
+                                "IA limitada a explicacao financeira e operacional de calculos ja feitos pelo backend;",
+                                "dados pessoais e sensiveis devem ser minimizados antes de qualquer geracao;",
+                                "prompts, respostas e logs nao devem armazenar anamnese, fotos, documentos ou contatos;",
+                                "qualquer acao comercial, mensagem, preco ou tarefa exige aprovacao humana"
+                        ),
+                        true,
+                        VIGENCIA_R40
                 )
         );
     }

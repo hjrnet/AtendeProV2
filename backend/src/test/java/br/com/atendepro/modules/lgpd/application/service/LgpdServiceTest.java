@@ -34,13 +34,14 @@ class LgpdServiceTest {
     void deveConsultarDocumentosObrigatoriosR40() {
         var documentos = service.consultarDocumentosObrigatorios();
 
-        assertThat(documentos).hasSize(3);
+        assertThat(documentos).hasSize(4);
         assertThat(documentos)
                 .extracting("tipo")
                 .containsExactly(
                         TipoDocumentoLgpd.TERMOS_USO,
                         TipoDocumentoLgpd.POLITICA_PRIVACIDADE,
-                        TipoDocumentoLgpd.CONSENTIMENTO_DADOS_SENSIVEIS
+                        TipoDocumentoLgpd.CONSENTIMENTO_DADOS_SENSIVEIS,
+                        TipoDocumentoLgpd.POLITICA_IA_MINIMIZACAO
                 );
         assertThat(documentos).allSatisfy(documento -> {
             assertThat(documento.versao()).isEqualTo(DocumentoLgpd.VERSAO_R40);

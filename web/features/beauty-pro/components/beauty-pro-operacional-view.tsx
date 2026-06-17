@@ -80,6 +80,9 @@ type FocoWorkspaceBeautyPro =
   | "beauty-estoque"
   | "beauty-termos";
 
+const POLITICA_IA_R40 = "POLITICA_IA_MINIMIZACAO_R40_V1";
+const PROMPT_COPILOTO_R40 = "COPILOTO_LUCRO_R40_V1";
+
 type Icone = typeof Scissors;
 
 type AbaFichaBeauty = "resumo" | "anamnese" | "contraindicacoes" | "procedimentos" | "historico" | "alertas";
@@ -746,6 +749,10 @@ function PainelLucroRealBeautyIa({
             <div className="border-b border-rose-100 pb-3">
               <p className="text-sm font-semibold text-card-foreground">Copiloto de Lucro</p>
               <p className="mt-1 text-xs leading-5 text-muted-foreground">Recomendacoes financeiras explicaveis. Nenhuma sugestao clinica e aplicada automaticamente.</p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <span className="rounded-md border border-rose-200 bg-white px-2 py-1 text-[11px] font-semibold text-rose-900">{POLITICA_IA_R40}</span>
+                <span className="rounded-md border border-rose-200 bg-white px-2 py-1 text-[11px] font-semibold text-rose-900">{PROMPT_COPILOTO_R40}</span>
+              </div>
             </div>
             <div className="mt-3 grid gap-3">
               {recomendacoes.map((recomendacao) => (
@@ -769,6 +776,7 @@ function PainelLucroRealBeautyIa({
                     </span>
                   </div>
                   <p className="mt-2 text-xs font-medium text-rose-900">{recomendacao.acao}</p>
+                  <p className="mt-2 text-[11px] font-semibold uppercase tracking-normal text-muted-foreground">Requer aprovacao humana</p>
                 </article>
               ))}
             </div>
@@ -3056,7 +3064,7 @@ function gerarRecomendacoesLucroBeautyIa(simulacoes: SimulacaoBeautyPro[]) {
       {
         titulo: "Cadastrar procedimento piloto",
         descricao: "Comece por um procedimento de alta demanda com preco, custo de insumos, tempo e margem desejada.",
-        acao: "Depois do cadastro, a Beauty IA calcula lucro real e preco recomendado.",
+        acao: "Depois do cadastro, a Beauty IA calcula lucro real e preco recomendado para aprovacao humana.",
         prioridade: "MEDIA" as const
       }
     ];
@@ -3080,7 +3088,7 @@ function gerarRecomendacoesLucroBeautyIa(simulacoes: SimulacaoBeautyPro[]) {
       return {
         titulo: `Ajustar preco de ${simulacao.nomeProcedimento}`,
         descricao: `A margem esta abaixo do alvo e o preco praticado e ${formatarMoeda(simulacao.precoVenda)}.`,
-        acao: `Simular aumento ate ${formatarMoeda(simulacao.precoRecomendado)} ou reduzir insumos sem afetar a entrega.`,
+        acao: `Preparar simulacao ate ${formatarMoeda(simulacao.precoRecomendado)} para aprovacao antes de mudar a oferta.`,
         prioridade: "MEDIA" as const
       };
     }

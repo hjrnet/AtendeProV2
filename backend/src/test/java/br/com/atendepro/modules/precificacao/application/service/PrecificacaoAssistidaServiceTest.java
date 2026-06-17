@@ -7,6 +7,8 @@ import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -14,6 +16,8 @@ import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
+import br.com.atendepro.modules.adminsaas.application.command.RegistrarEventoAuditoriaAdminSaasCommand;
+import br.com.atendepro.modules.adminsaas.application.port.out.RegistrarEventoAuditoriaAdminSaasPort;
 import br.com.atendepro.modules.auth.application.permission.PermissaoAcessoService;
 import br.com.atendepro.modules.auth.domain.model.PerfilAcesso;
 import br.com.atendepro.modules.empresa.application.context.TenantAccessService;
@@ -40,22 +44,36 @@ class PrecificacaoAssistidaServiceTest {
 
     @Test
     void deveGerarSugestoesParaPrecoEmPrejuizo() {
-        TenantContextHolder.definir(new TenantContext(EMPRESA_ID, UUID.randomUUID(), Set.of(PerfilAcesso.EMPRESA_ADMIN)));
-        var service = service(simulacao(new BigDecimal("140.00")));
+        UUID usuarioId = UUID.randomUUID();
+        TenantContextHolder.definir(new TenantContext(EMPRESA_ID, usuarioId, Set.of(PerfilAcesso.EMPRESA_ADMIN)));
+        var auditoriaPort = new FakeAuditoriaPort();
+        var service = service(simulacao(new BigDecimal("140.00")), auditoriaPort);
 
         var result = service.gerarSugestoes(SIMULACAO_ID);
 
         assertThat(result.statusMargem()).isEqualTo(StatusMargemPrecificacao.PREJUIZO);
         assertThat(result.resumo()).contains("prejuizo");
+        assertThat(result.policyVersion()).isEqualTo(PrecificacaoAssistidaService.POLICY_VERSION);
+        assertThat(result.promptVersion()).isEqualTo(PrecificacaoAssistidaService.PROMPT_VERSION);
+        assertThat(result.disclaimer()).contains("financeira", "operacional", "aprovacao humana");
+        assertThat(result.requerAprovacaoHumana()).isTrue();
         assertThat(result.sugestoes()).extracting("tipo")
                 .contains("AJUSTE_PRECO", "REVISAO_CUSTOS");
+        assertThat(result.sugestoes()).allMatch(sugestao -> sugestao.requerAprovacaoHumana());
         assertThat(result.geradoEm()).isEqualTo(Instant.parse("2026-06-07T10:00:00Z"));
+        assertThat(auditoriaPort.ultimoEvento.tipo()).isEqualTo("IA_FINANCEIRA_SUGESTAO_GERADA");
+        assertThat(auditoriaPort.ultimoEvento.usuarioId()).isEqualTo(usuarioId);
+        assertThat(auditoriaPort.ultimoEvento.metadados())
+                .containsEntry("policyVersion", PrecificacaoAssistidaService.POLICY_VERSION)
+                .containsEntry("promptVersion", PrecificacaoAssistidaService.PROMPT_VERSION)
+                .containsEntry("dadosUsados", "custo-preco-margem");
+        assertThat(auditoriaPort.ultimoEvento.metadados()).doesNotContainKeys("nomeProcedimento", "prompt", "resposta");
     }
 
     @Test
     void deveGerarSugestaoComercialParaPrecoSaudavel() {
         TenantContextHolder.definir(new TenantContext(EMPRESA_ID, UUID.randomUUID(), Set.of(PerfilAcesso.PROFISSIONAL)));
-        var service = service(simulacao(new BigDecimal("260.00")));
+        var service = service(simulacao(new BigDecimal("260.00")), new FakeAuditoriaPort());
 
         var result = service.gerarSugestoes(SIMULACAO_ID);
 
@@ -70,6 +88,7 @@ class PrecificacaoAssistidaServiceTest {
                 id -> Optional.empty(),
                 new TenantAccessService(),
                 new PermissaoAcessoService(),
+                new FakeAuditoriaPort(),
                 CLOCK
         );
 
@@ -78,11 +97,12 @@ class PrecificacaoAssistidaServiceTest {
                 .hasMessage("Simulacao de precificacao nao encontrada.");
     }
 
-    private PrecificacaoAssistidaService service(SimulacaoPrecificacao simulacao) {
+    private PrecificacaoAssistidaService service(SimulacaoPrecificacao simulacao, RegistrarEventoAuditoriaAdminSaasPort auditoriaPort) {
         return new PrecificacaoAssistidaService(
                 id -> Optional.of(simulacao),
                 new TenantAccessService(),
                 new PermissaoAcessoService(),
+                auditoriaPort,
                 CLOCK
         );
     }
@@ -131,5 +151,17 @@ class PrecificacaoAssistidaServiceTest {
                 Instant.parse("2026-06-07T09:00:00Z"),
                 Instant.parse("2026-06-07T09:00:00Z")
         );
+    }
+
+    private static class FakeAuditoriaPort implements RegistrarEventoAuditoriaAdminSaasPort {
+
+        private RegistrarEventoAuditoriaAdminSaasCommand ultimoEvento;
+        private final Map<String, RegistrarEventoAuditoriaAdminSaasCommand> eventosPorTipo = new LinkedHashMap<>();
+
+        @Override
+        public void registrarEvento(RegistrarEventoAuditoriaAdminSaasCommand command) {
+            ultimoEvento = command;
+            eventosPorTipo.put(command.tipo(), command);
+        }
     }
 }

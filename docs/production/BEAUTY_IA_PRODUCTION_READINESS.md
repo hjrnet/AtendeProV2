@@ -1,6 +1,6 @@
 # Beauty IA - production readiness checklist
 
-Status: checklist inicial R37  
+Status: checklist atualizado R40
 Objetivo: listar itens de prontidao para piloto real controlado.
 
 ## Resumo
@@ -17,13 +17,13 @@ Objetivo: listar itens de prontidao para piloto real controlado.
 | Logs e metricas | Pronto base | Media | Actuator, Prometheus e logs estruturados. |
 | Auditoria sensivel | Parcial | Alta | Admin SaaS tem trilha, ampliar para acesso a dados sensiveis. |
 | Tenant isolation | Pronto base | Alta | Existe nos endpoints principais, precisa auditoria por fluxo critico. |
-| Termos de uso | Bloqueante | Alta | Criar termo operacional antes do piloto real. |
-| Politica de privacidade | Bloqueante | Alta | Criar politica LGPD antes do piloto real. |
-| Consentimento cliente/paciente | Bloqueante | Alta | Necessario para dados sensiveis e evidencias. |
-| Exportacao/exclusao de dados | Bloqueante | Alta | Implementar ou documentar processo manual controlado. |
+| Termos de uso | Pronto base | Alta | Documento R40 criado; revisar juridicamente antes de uso externo amplo. |
+| Politica de privacidade | Pronto base | Alta | Documento R40 criado; revisar juridicamente antes de uso externo amplo. |
+| Consentimento cliente/paciente | Pronto base | Alta | Documento R40 criado e aceite versionado no backend. |
+| Exportacao/exclusao de dados | Pronto base | Alta | Exportacao JSON e anonimizacao implementadas; exclusao fisica segue conforme base legal. |
 | Upload seguro | Bloqueante se houver fotos | Alta | Nao vender antes/depois real sem storage seguro. |
-| IA segura | Parcial | Alta | Especificada; falta implementacao com minimizacao de dados. |
-| Dados demo separados | Parcial | Alta | Seed local existe; validar impossibilidade em producao. |
+| IA segura | Pronto base | Alta | Politica R40, contrato com versoes, aprovacao humana e auditoria minimizada. |
+| Dados demo separados | Pronto base | Alta | Flags, contexto Liquibase e validador de banco existente implementados. |
 | Feature flags beta | Parcial | Media | R37 inicia flag de foco Beauty IA no web. |
 
 ## Itens obrigatorios para piloto real
@@ -41,6 +41,7 @@ Objetivo: listar itens de prontidao para piloto real controlado.
 - dados demo separados de producao;
 - feature flags para beta;
 - logs e monitoramento de erro.
+- politica de IA R40 com aprovacao humana obrigatoria.
 
 ## Upload de fotos/documentos
 

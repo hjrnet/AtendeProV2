@@ -82,6 +82,9 @@ export function PaginaDocumentoLegal({ documento }: PaginaDocumentoLegalProps) {
                 <Link className="text-sm font-semibold text-[#0f766e] hover:text-[#0b5f59]" href="/consentimento">
                   Consentimento
                 </Link>
+                <Link className="text-sm font-semibold text-[#0f766e] hover:text-[#0b5f59]" href="/politica-ia">
+                  Politica de IA
+                </Link>
               </div>
             </div>
           </aside>
