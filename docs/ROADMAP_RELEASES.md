@@ -643,15 +643,13 @@ Tasks:
 - TASK-R42-008: Definir logs financeiros e auditoria de cobrança — CONCLUIDA.
 - TASK-R42-009: Aprovar R42 e preparar transicao — CONCLUIDA.
 
-## Roadmap futuro candidato Beauty IA pos-R42
+## R43 — Retencao, Comunicacao e Pos-venda Beauty
 
-Estas etapas sao candidatas futuras derivadas do R42. Elas ainda nao estao cadastradas em `docs/RELEASE_STATUS.yaml`; antes de qualquer execucao, a release correspondente deve ser formalizada em governanca para evitar divergencia documental.
-
-### R43 candidata — Retencao, Comunicacao e Pos-venda Beauty
+Status: CONCLUIDA em 2026-06-17.
 
 Objetivo: aumentar recorrencia e valor percebido depois do primeiro calculo de lucro.
 
-Escopo planejado:
+Entregas planejadas:
 
 - retorno recomendado;
 - reativacao de clientes sem procedimento recente;
@@ -659,6 +657,21 @@ Escopo planejado:
 - renovacao de pacotes;
 - alertas de estoque, validade e margem por procedimento;
 - oportunidades comerciais baseadas em agenda, pacotes e consumo.
+
+Tasks:
+
+- TASK-R43-001: Formalizar R43 e backlog oficial — CONCLUIDA.
+- TASK-R43-002: Definir fluxo de retorno recomendado — CONCLUIDA.
+- TASK-R43-003: Definir reativacao de clientes sem procedimento recente — CONCLUIDA.
+- TASK-R43-004: Formalizar comunicação WhatsApp-ready — CONCLUIDA.
+- TASK-R43-005: Formalizar renovacao de pacotes — CONCLUIDA.
+- TASK-R43-006: Definir alertas por estoque, validade e margem por procedimento — CONCLUIDA.
+- TASK-R43-007: Definir oportunidades comerciais por agenda, pacote e consumo — CONCLUIDA.
+- TASK-R43-008: Aprovar R43 e preparar transicao — CONCLUIDA.
+
+## Roadmap futuro candidato Beauty IA pos-R43
+
+Estas etapas sao candidatas futuras derivadas do R43. Elas ainda nao estao cadastradas em `docs/RELEASE_STATUS.yaml`; antes de qualquer execucao, a release correspondente deve ser formalizada em governanca para evitar divergencia documental.
 
 ### R44 candidata — Nutri como segunda vertical comercial
 

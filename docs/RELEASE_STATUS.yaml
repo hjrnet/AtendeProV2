@@ -1,7 +1,7 @@
 ﻿project: AtendePro
 strategy: professional_complete
-current_release: R42
-last_completed_task: TASK-R42-009
+current_release: R43
+last_completed_task: TASK-R43-008
 next_task: A_DEFINIR
 releases:
   R0:
@@ -423,3 +423,15 @@ releases:
       TASK-R42-007: CONCLUIDA
       TASK-R42-008: CONCLUIDA
       TASK-R42-009: CONCLUIDA
+  R43:
+    name: "R43 — Retencao, Comunicacao e Pos-venda Beauty"
+    status: CONCLUIDA
+    tasks:
+      TASK-R43-001: CONCLUIDA
+      TASK-R43-002: CONCLUIDA
+      TASK-R43-003: CONCLUIDA
+      TASK-R43-004: CONCLUIDA
+      TASK-R43-005: CONCLUIDA
+      TASK-R43-006: CONCLUIDA
+      TASK-R43-007: CONCLUIDA
+      TASK-R43-008: CONCLUIDA

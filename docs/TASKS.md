@@ -461,6 +461,19 @@ Cada TASK é uma AI Work Order oficial. O agente só pode executar tasks listada
 | TASK-R42-008 | Definir logs financeiros e auditoria de cobrança | Definir eventos, payloads e trilha mínima para auditoria de checkout, assinatura, webhook e status financeiros. | CONCLUIDA |
 | TASK-R42-009 | Aprovar R42 e preparar transicao | Consolidar go/no-go de R42, atualizar estado operacional e preparar entrada na R43. | CONCLUIDA |
 
+## R43 — Retencao, Comunicacao e Pos-venda Beauty
+
+| Task | Nome | Descricao | Status |
+| --- | --- | --- | --- |
+| TASK-R43-001 | Formalizar R43 e backlog oficial | Cadastrar a release de retenção com objetivo de aumentar recorrência e valor percebido pós onboarding. | CONCLUIDA |
+| TASK-R43-002 | Definir fluxo de retorno recomendado | Documentar regras de retorno recomendado por perfil, etapa e risco de churn. | CONCLUIDA |
+| TASK-R43-003 | Definir reativacao de clientes sem procedimento recente | Definir critérios, gatilhos e jornada para recuperar clientes em risco de inatividade. | CONCLUIDA |
+| TASK-R43-004 | Formalizar comunicacao WhatsApp-ready | Definir templates, timing e trilha operacional para mensagem orientada a retorno/comercial sem automação opaca. | CONCLUIDA |
+| TASK-R43-005 | Formalizar renovacao de pacotes | Definir regras de renovações, lembretes, retenção e impacto em visibilidade de valor. | CONCLUIDA |
+| TASK-R43-006 | Definir alertas por estoque, validade e margem | Formalizar alertas inteligentes de risco operacional e impacto financeiro por procedimento. | CONCLUIDA |
+| TASK-R43-007 | Definir oportunidades comerciais por agenda, pacote e consumo | Definir sugestões comerciais e priorização com base em dados de agenda, consumo e pacote. | CONCLUIDA |
+| TASK-R43-008 | Aprovar R43 e preparar transicao | Consolidar go/no-go de R43 e preparar transição para R44. | CONCLUIDA |
+
 ## Design Pre-R40
 
 | Task | Nome | Descricao | Status |

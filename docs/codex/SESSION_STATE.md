@@ -4,13 +4,13 @@
 AtendePro — SaaS profissional completo.
 
 ## Release atual
-R42 — Pagamento Real e Comercializacao Self-Service (concluida).
+R43 — Retencao, Comunicacao e Pos-venda Beauty (concluida).
 
 ## Última task concluída
-TASK-R42-009 — Aprovar R42 e preparar transicao.
+TASK-R43-008 — Aprovar R43 e preparar transicao.
 
 ## Próxima task recomendada
-A_DEFINIR (proxima release candidata: R43).
+A_DEFINIR (proxima release candidata: R44).
 
 ## Modo recomendado
 multiagente para arquitetura e fundamentos.
@@ -1157,3 +1157,37 @@ autopilot release para concluir tasks pendentes de uma release com limite contro
   - `docs/architecture/PAGAMENTOS_R42_SELF_SERVICE.md`
   - `docs/codex/tasks/TASK-R42-001.md` até `docs/codex/tasks/TASK-R42-009.md`
 - Proxima release candidata: R43.
+
+## Atualizacao R43 planejamento - 2026-06-17
+
+- Release R43 iniciada em modo governanca para consolidar retenção, comunicação ativa e pós-venda de Beauty IA.
+- TASK-R43-001 concluida para cadastrar R43 em `docs/RELEASE_STATUS.yaml`, `docs/TASKS.md`, `docs/ROADMAP_RELEASES.md`, `docs/releases/R43.md` e `docs/codex/tasks/`.
+- Backlog oficial da R43 definido:
+  - TASK-R43-002: Fluxo de retorno recomendado por cliente e fase.
+  - TASK-R43-003: Reativação de clientes sem procedimento recente.
+  - TASK-R43-004: Comunicação WhatsApp-ready sem automação opaca.
+  - TASK-R43-005: Formalização de renovação de pacotes.
+  - TASK-R43-006: Alertas de estoque, validade e margem por procedimento.
+  - TASK-R43-007: Oportunidades comerciais por agenda, pacote e consumo.
+  - TASK-R43-008: Aprovar e encerrar R43.
+- Proxima task recomendada: TASK-R43-002.
+
+## Atualizacao R43 conclusao - 2026-06-17
+
+- TASK-R43-001 concluida para formalizar R43 em governanca.
+- TASK-R43-002 concluida com regras de retorno recomendado e critérios por perfil.
+- TASK-R43-003 concluida com trilha de reativação para clientes inativos ou de risco.
+- TASK-R43-004 concluida com padrão de comunicação pronta para WhatsApp-ready.
+- TASK-R43-005 concluida com operação de renovação de pacotes e critérios de retenção.
+- TASK-R43-006 concluida com alertas acionáveis de estoque, validade e margem por procedimento.
+- TASK-R43-007 concluida com priorização de oportunidades comerciais por sinais de agenda, pacote e consumo.
+- TASK-R43-008 concluida consolidando encerramento de R43 e transição para R44.
+- R43 marcada como concluída em estado oficial, com:
+  - `docs/RELEASE_STATUS.yaml`
+  - `docs/TASKS.md`
+  - `docs/ROADMAP_RELEASES.md`
+  - `docs/releases/R43.md`
+  - `docs/product/BEAUTY_IA_RETENCAO_COMUNICACAO_POSVENDA_R43.md`
+  - `docs/production/R43_RETENCAO_COMUNICACAO_POSVENDA_BEAUTY_IA.md`
+  - `docs/codex/tasks/TASK-R43-001.md` até `docs/codex/tasks/TASK-R43-008.md`
+- Proxima release candidata: R44.
