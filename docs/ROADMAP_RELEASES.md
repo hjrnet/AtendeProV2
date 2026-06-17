@@ -669,15 +669,13 @@ Tasks:
 - TASK-R43-007: Definir oportunidades comerciais por agenda, pacote e consumo — CONCLUIDA.
 - TASK-R43-008: Aprovar R43 e preparar transicao — CONCLUIDA.
 
-## Roadmap futuro candidato Beauty IA pos-R43
+## R44 — Nutri como segunda vertical comercial
 
-Estas etapas sao candidatas futuras derivadas do R43. Elas ainda nao estao cadastradas em `docs/RELEASE_STATUS.yaml`; antes de qualquer execucao, a release correspondente deve ser formalizada em governanca para evitar divergencia documental.
-
-### R44 candidata — Nutri como segunda vertical comercial
+Status: CONCLUIDA em 2026-06-17.
 
 Objetivo: retomar Nutri somente depois de Beauty IA validar valor real.
 
-Foco planejado:
+Entregas planejadas:
 
 - recorrencia;
 - adesao;
@@ -686,3 +684,19 @@ Foco planejado:
 - precificacao de consulta/pacote;
 - gestao do consultorio;
 - IA administrativa, nao clinica.
+
+Tasks:
+
+- TASK-R44-001: Formalizar R44 e backlog oficial — CONCLUIDA.
+- TASK-R44-002: Auditar base Nutri existente — CONCLUIDA.
+- TASK-R44-003: Definir matriz funcional Nutri comercial — CONCLUIDA.
+- TASK-R44-004: Planejar precificacao de consulta, pacote e acompanhamento — CONCLUIDA.
+- TASK-R44-005: Definir recorrencia, adesao e retorno inteligente — CONCLUIDA.
+- TASK-R44-006: Definir renovacao de planos e pacotes Nutri — CONCLUIDA.
+- TASK-R44-007: Planejar gestao do consultorio Nutri — CONCLUIDA.
+- TASK-R44-008: Formalizar politica de IA administrativa sem IA clinica — CONCLUIDA.
+- TASK-R44-009: Aprovar R44 e preparar transicao — CONCLUIDA.
+
+## Roadmap futuro candidato pos-R44
+
+A proxima release permanece A_DEFINIR ate nova decisao de produto e cadastro oficial em `docs/RELEASE_STATUS.yaml`.

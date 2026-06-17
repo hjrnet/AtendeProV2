@@ -1,7 +1,7 @@
 ﻿project: AtendePro
 strategy: professional_complete
-current_release: R43
-last_completed_task: TASK-R43-008
+current_release: R44
+last_completed_task: TASK-R44-009
 next_task: A_DEFINIR
 releases:
   R0:
@@ -435,3 +435,16 @@ releases:
       TASK-R43-006: CONCLUIDA
       TASK-R43-007: CONCLUIDA
       TASK-R43-008: CONCLUIDA
+  R44:
+    name: "R44 — Nutri como segunda vertical comercial"
+    status: CONCLUIDA
+    tasks:
+      TASK-R44-001: CONCLUIDA
+      TASK-R44-002: CONCLUIDA
+      TASK-R44-003: CONCLUIDA
+      TASK-R44-004: CONCLUIDA
+      TASK-R44-005: CONCLUIDA
+      TASK-R44-006: CONCLUIDA
+      TASK-R44-007: CONCLUIDA
+      TASK-R44-008: CONCLUIDA
+      TASK-R44-009: CONCLUIDA

@@ -474,6 +474,20 @@ Cada TASK é uma AI Work Order oficial. O agente só pode executar tasks listada
 | TASK-R43-007 | Definir oportunidades comerciais por agenda, pacote e consumo | Definir sugestões comerciais e priorização com base em dados de agenda, consumo e pacote. | CONCLUIDA |
 | TASK-R43-008 | Aprovar R43 e preparar transicao | Consolidar go/no-go de R43 e preparar transição para R44. | CONCLUIDA |
 
+## R44 — Nutri como segunda vertical comercial
+
+| Task | Nome | Descricao | Status |
+| --- | --- | --- | --- |
+| TASK-R44-001 | Formalizar R44 e backlog oficial | Cadastrar a release Nutri comercial como segunda vertical depois de Beauty IA, sem escopo clinico. | CONCLUIDA |
+| TASK-R44-002 | Auditar base Nutri existente | Levantar capacidades Nutri ja presentes e separar o que e comercial, operacional ou clinico. | CONCLUIDA |
+| TASK-R44-003 | Definir matriz funcional Nutri comercial | Criar matriz de funcionalidades orientada a recorrencia, adesao, consultorio e receita. | CONCLUIDA |
+| TASK-R44-004 | Planejar precificacao de consulta e pacote | Definir modelo de preco para consulta, acompanhamento, pacote e margem administrativa. | CONCLUIDA |
+| TASK-R44-005 | Definir recorrencia, adesao e retorno inteligente | Planejar sinais de adesao, retorno e continuidade sem gerar recomendacao clinica. | CONCLUIDA |
+| TASK-R44-006 | Definir renovacao de planos e pacotes Nutri | Formalizar renovacao de acompanhamento e pacotes com aviso, decisao humana e historico. | CONCLUIDA |
+| TASK-R44-007 | Planejar gestao do consultorio Nutri | Definir fluxo operacional de agenda, pacientes, documentos, tarefas e indicadores administrativos. | CONCLUIDA |
+| TASK-R44-008 | Formalizar IA administrativa sem IA clinica | Registrar politica de IA para explicacao, organizacao e apoio administrativo, sem prescricao ou conduta. | CONCLUIDA |
+| TASK-R44-009 | Aprovar R44 e preparar transicao | Consolidar go/no-go de R44 e deixar a proxima release como A_DEFINIR. | CONCLUIDA |
+
 ## Design Pre-R40
 
 | Task | Nome | Descricao | Status |

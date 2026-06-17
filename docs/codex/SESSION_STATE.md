@@ -4,13 +4,13 @@
 AtendePro — SaaS profissional completo.
 
 ## Release atual
-R43 — Retencao, Comunicacao e Pos-venda Beauty (concluida).
+R44 — Nutri como segunda vertical comercial (concluida).
 
 ## Última task concluída
-TASK-R43-008 — Aprovar R43 e preparar transicao.
+TASK-R44-009 — Aprovar R44 e preparar transicao.
 
 ## Próxima task recomendada
-A_DEFINIR (proxima release candidata: R44).
+A_DEFINIR.
 
 ## Modo recomendado
 multiagente para arquitetura e fundamentos.
@@ -1191,3 +1191,40 @@ autopilot release para concluir tasks pendentes de uma release com limite contro
   - `docs/production/R43_RETENCAO_COMUNICACAO_POSVENDA_BEAUTY_IA.md`
   - `docs/codex/tasks/TASK-R43-001.md` até `docs/codex/tasks/TASK-R43-008.md`
 - Proxima release candidata: R44.
+
+## Atualizacao R44 planejamento - 2026-06-17
+
+- Release R44 iniciada em modo governanca para retomar Nutri como segunda vertical comercial.
+- Escopo delimitado como administrativo/comercial, sem IA clinica, sem prescricao, sem diagnostico e sem recomendacao terapeutica.
+- TASK-R44-001 concluida para cadastrar R44 em `docs/RELEASE_STATUS.yaml`, `docs/TASKS.md`, `docs/ROADMAP_RELEASES.md`, `docs/releases/R44.md` e `docs/codex/tasks/`.
+- Backlog oficial da R44 definido:
+  - TASK-R44-002: Auditoria da base Nutri existente.
+  - TASK-R44-003: Matriz funcional Nutri comercial.
+  - TASK-R44-004: Precificacao de consulta, pacote e acompanhamento.
+  - TASK-R44-005: Recorrencia, adesao e retorno inteligente.
+  - TASK-R44-006: Renovacao de planos e pacotes Nutri.
+  - TASK-R44-007: Gestao do consultorio Nutri.
+  - TASK-R44-008: IA administrativa sem IA clinica.
+  - TASK-R44-009: Aprovar e encerrar R44.
+- Proxima task recomendada: TASK-R44-002.
+
+## Atualizacao R44 conclusao - 2026-06-17
+
+- TASK-R44-001 concluida para formalizar R44 em governanca.
+- TASK-R44-002 concluida com separacao entre capacidades Nutri comerciais/operacionais e limites clinicos.
+- TASK-R44-003 concluida com matriz funcional de segunda vertical comercial.
+- TASK-R44-004 concluida com modelo de precificacao de consulta, pacote e acompanhamento.
+- TASK-R44-005 concluida com regras de recorrencia, adesao e retorno inteligente administrativo.
+- TASK-R44-006 concluida com estrategia de renovacao de planos e pacotes Nutri.
+- TASK-R44-007 concluida com operacao de consultorio Nutri orientada a agenda, documentos, tarefas e indicadores.
+- TASK-R44-008 concluida com politica de IA administrativa, sem IA clinica.
+- TASK-R44-009 concluida consolidando encerramento da release e deixando a proxima etapa como A_DEFINIR.
+- R44 marcada como concluida em estado oficial, com:
+  - `docs/RELEASE_STATUS.yaml`
+  - `docs/TASKS.md`
+  - `docs/ROADMAP_RELEASES.md`
+  - `docs/releases/R44.md`
+  - `docs/product/NUTRI_SEGUNDA_VERTICAL_COMERCIAL_R44.md`
+  - `docs/production/R44_NUTRI_OPERACAO_COMERCIAL.md`
+  - `docs/codex/tasks/TASK-R44-001.md` ate `docs/codex/tasks/TASK-R44-009.md`
+- Proxima release recomendada: A_DEFINIR.
