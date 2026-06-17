@@ -24,6 +24,8 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import br.com.atendepro.modules.auth.application.port.out.CriptografarSenhaPort;
+import br.com.atendepro.modules.demo.application.DemoDataProperties;
+import br.com.atendepro.shared.domain.exception.ValidationException;
 
 @Component
 @Profile("local")
@@ -36,25 +38,32 @@ public class DadosDemoLocalRunner implements ApplicationRunner {
     private final JdbcTemplate jdbcTemplate;
     private final CriptografarSenhaPort criptografarSenhaPort;
     private final Clock clock;
+    private final DemoDataProperties demoDataProperties;
 
     public DadosDemoLocalRunner(
             JdbcTemplate jdbcTemplate,
             CriptografarSenhaPort criptografarSenhaPort,
-            Clock clock
+            Clock clock,
+            DemoDataProperties demoDataProperties
     ) {
         this.jdbcTemplate = jdbcTemplate;
         this.criptografarSenhaPort = criptografarSenhaPort;
         this.clock = clock;
+        this.demoDataProperties = demoDataProperties;
     }
 
     @Override
     @Transactional
     public void run(ApplicationArguments args) {
+        if (!demoDataProperties.habilitado()) {
+            return;
+        }
         popularDadosDemo();
     }
 
     @Transactional
     public void popularDadosDemo() {
+        validarDemoHabilitada();
         ContextoDemo contexto = new ContextoDemo(Instant.now(clock), LocalDate.now(clock));
         Map<String, UUID> empresas = popularEmpresas();
         Map<String, UUID> planos = popularPlanos();
@@ -68,6 +77,12 @@ public class DadosDemoLocalRunner implements ApplicationRunner {
         popularAgenda(empresas, usuarios, contexto);
         popularSpaces(empresas, contexto);
         popularSimulacoes(empresas, servicos, contexto);
+    }
+
+    private void validarDemoHabilitada() {
+        if (!demoDataProperties.habilitado()) {
+            throw new ValidationException("Dados demo estao desabilitados para este ambiente.");
+        }
     }
 
     private Map<String, UUID> popularEmpresas() {

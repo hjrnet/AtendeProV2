@@ -49,6 +49,7 @@ public class ProductionHardeningGuard implements ApplicationRunner {
         validarJwt(erros);
         validarCors(erros);
         validarHardening(erros);
+        validarDemo(erros);
 
         if (!erros.isEmpty()) {
             throw new IllegalStateException("Hardening de producao invalido: " + String.join("; ", erros));
@@ -118,6 +119,15 @@ public class ProductionHardeningGuard implements ApplicationRunner {
         }
         if (hardeningProperties.rateLimit().authRequestsPerMinute() > 30) {
             erros.add("rate limit de autenticacao deve ser igual ou inferior a 30 requisicoes/minuto");
+        }
+    }
+
+    private void validarDemo(List<String> erros) {
+        if (environment.getProperty("app.demo.enabled", Boolean.class, false)) {
+            erros.add("dados demo devem estar desabilitados em prod/piloto");
+        }
+        if (environment.getProperty("app.demo.reset-enabled", Boolean.class, false)) {
+            erros.add("reset demo deve estar desabilitado em prod/piloto");
         }
     }
 }

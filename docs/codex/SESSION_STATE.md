@@ -1097,3 +1097,14 @@ autopilot release para concluir tasks pendentes de uma release com limite contro
 - Permissoes protegidas agora exigem contexto autenticado.
 - Testes focados de permissao, tenant, guard, rate limit e headers executados com sucesso.
 - Proxima task recomendada: TASK-R40-007.
+
+## Atualizacao R40 separacao demo/producao - 2026-06-16
+
+- TASK-R40-007 concluida.
+- Criada configuracao `app.demo.*` para habilitar dados demo, reset demo e rotulo de ambiente.
+- Runner de dados demo e reset Admin SaaS passam a validar flags antes de executar, mantendo reset bloqueavel mesmo no profile local.
+- Seeds Liquibase de massa demo foram marcados com contexto/label `demo`; local usa contexto `local,demo`, enquanto piloto/prod usam contextos sem demo.
+- Perfis `prod` e `piloto` mantem demo/reset desabilitados, e o guard de hardening bloqueia inicializacao insegura.
+- Web Admin SaaS passou a exibir reset demo somente quando `NEXT_PUBLIC_DEMO_ENABLED=true`.
+- Criado `scripts/validate-demo-isolation.ps1` para validar bancos piloto/prod existentes contra massa demo antiga antes de abrir piloto real.
+- Proxima task recomendada: TASK-R40-008.

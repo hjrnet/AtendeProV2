@@ -2,6 +2,8 @@ databaseChangeLog:
   - changeSet:
       id: 0020-insert-dados-demo-precificacao
       author: codex
+      context: demo
+      labels: demo
       changes:
         - sql:
             splitStatements: true

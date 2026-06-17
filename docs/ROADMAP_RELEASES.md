@@ -587,7 +587,7 @@ Tasks:
 - TASK-R40-004: Exportacao, exclusao e anonimizacao de dados — CONCLUIDA.
 - TASK-R40-005: Auditoria de acesso a dados sensiveis — CONCLUIDA.
 - TASK-R40-006: Hardening de CORS, headers, rate limit, sessao e secrets — CONCLUIDA.
-- TASK-R40-007: Separacao rigida de dados demo e producao — PENDENTE.
+- TASK-R40-007: Separacao rigida de dados demo e producao — CONCLUIDA.
 - TASK-R40-008: Politica de IA e minimizacao de dados sensiveis — PENDENTE.
 
 ## Roadmap futuro candidato Beauty IA pos-R40

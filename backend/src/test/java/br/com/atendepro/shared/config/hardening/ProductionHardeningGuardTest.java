@@ -28,7 +28,9 @@ class ProductionHardeningGuardTest {
     @Test
     void deveBloquearPerfilProdComConfiguracaoLocalOuInsegura() {
         var guard = new ProductionHardeningGuard(
-                new MockEnvironment().withProperty("spring.profiles.active", "prod"),
+                new MockEnvironment()
+                        .withProperty("spring.profiles.active", "prod")
+                        .withProperty("app.demo.enabled", "true"),
                 new CorsProperties(List.of("http://localhost:3000")),
                 new JwtAutenticacaoProperties("atendepro-prod", "troque-este-segredo-localmente", 60, 7, 30, true, true),
                 propriedadesHardening(true, true, true, 30)
@@ -39,7 +41,8 @@ class ProductionHardeningGuardTest {
                 .hasMessageContaining("JWT_SECRET nao pode usar segredo local/teste versionado")
                 .hasMessageContaining("CORS de producao nao pode apontar para localhost")
                 .hasMessageContaining("X-Empresa-Id sem JWT deve estar desabilitado")
-                .hasMessageContaining("contexto autenticado deve ser obrigatorio");
+                .hasMessageContaining("contexto autenticado deve ser obrigatorio")
+                .hasMessageContaining("dados demo devem estar desabilitados");
     }
 
     @Test
@@ -47,7 +50,9 @@ class ProductionHardeningGuardTest {
         var guard = new ProductionHardeningGuard(
                 new MockEnvironment()
                         .withProperty("spring.profiles.active", "piloto")
-                        .withProperty("app.security.exigir-contexto-autenticado", "true"),
+                        .withProperty("app.security.exigir-contexto-autenticado", "true")
+                        .withProperty("app.demo.enabled", "false")
+                        .withProperty("app.demo.reset-enabled", "false"),
                 new CorsProperties(List.of("https://piloto.atendepro.com.br")),
                 new JwtAutenticacaoProperties(
                         "atendepro-piloto",
@@ -62,6 +67,32 @@ class ProductionHardeningGuardTest {
         );
 
         assertThatCode(() -> guard.run(null)).doesNotThrowAnyException();
+    }
+
+    @Test
+    void deveBloquearPerfilPilotoComResetDemoHabilitado() {
+        var guard = new ProductionHardeningGuard(
+                new MockEnvironment()
+                        .withProperty("spring.profiles.active", "piloto")
+                        .withProperty("app.security.exigir-contexto-autenticado", "true")
+                        .withProperty("app.demo.enabled", "false")
+                        .withProperty("app.demo.reset-enabled", "true"),
+                new CorsProperties(List.of("https://piloto.atendepro.com.br")),
+                new JwtAutenticacaoProperties(
+                        "atendepro-piloto",
+                        "segredo-controlado-com-mais-de-32-caracteres",
+                        30,
+                        3,
+                        15,
+                        false,
+                        false
+                ),
+                propriedadesHardening(true, true, true, 10)
+        );
+
+        assertThatThrownBy(() -> guard.run(null))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("reset demo deve estar desabilitado em prod/piloto");
     }
 
     private HardeningProperties propriedadesHardening(

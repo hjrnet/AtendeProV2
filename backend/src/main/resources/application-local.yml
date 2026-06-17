@@ -5,8 +5,13 @@ spring:
     password: ${SPRING_DATASOURCE_PASSWORD:${POSTGRES_PASSWORD:atendepro}}
   liquibase:
     change-log: classpath:db/changelog/db.changelog-master.yaml
+    contexts: local,demo
 
 app:
+  demo:
+    enabled: ${APP_DEMO_ENABLED:true}
+    reset-enabled: ${APP_DEMO_RESET_ENABLED:true}
+    environment: ${APP_DEMO_ENVIRONMENT:local}
   bootstrap:
     admin:
       enabled: ${APP_BOOTSTRAP_ADMIN_ENABLED:true}

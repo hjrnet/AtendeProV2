@@ -59,6 +59,16 @@ Hardening minimo para piloto controlado:
 
 O backend falha na inicializacao em `prod`/`piloto` se essas condicoes essenciais estiverem inseguras.
 
+Separacao demo/producao:
+
+- executar dados reais somente com profile `piloto` ou `prod`;
+- manter `app.demo.enabled=false` e `app.demo.reset-enabled=false` em piloto/producao;
+- manter `spring.liquibase.contexts` sem `demo` em piloto/producao;
+- reservar `spring.liquibase.contexts=local,demo` para ambiente local demonstrativo;
+- manter `NEXT_PUBLIC_DEMO_ENABLED` desligado em builds web de piloto/producao;
+- tratar qualquer seed, reset ou usuario demo como dado ficticio e bloqueante para piloto real.
+- em bancos piloto/prod ja existentes, executar `scripts/validate-demo-isolation.ps1` antes da abertura para detectar `DEMO%`, emails `@atendepro.local` e o changeset demo `0020`.
+
 Regra de decisao:
 
 - se qualquer item bloqueante estiver pendente, o piloto real nao deve ser aberto;

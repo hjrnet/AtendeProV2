@@ -17,6 +17,7 @@ import br.com.atendepro.modules.adminsaas.application.port.out.RegistrarEventoAu
 import br.com.atendepro.modules.adminsaas.application.result.ResetDemoAdminSaasResult;
 import br.com.atendepro.modules.auth.application.permission.PermissaoAcessoService;
 import br.com.atendepro.modules.auth.domain.model.PermissaoAcesso;
+import br.com.atendepro.modules.demo.application.DemoDataProperties;
 import br.com.atendepro.modules.empresa.application.context.TenantContextHolder;
 import br.com.atendepro.shared.domain.exception.ValidationException;
 
@@ -24,23 +25,24 @@ import br.com.atendepro.shared.domain.exception.ValidationException;
 @Profile("local")
 public class AdminSaasDemoResetService implements ResetarDemoAdminSaasUseCase {
 
-    private static final String AMBIENTE_LOCAL = "local";
-
     private final PermissaoAcessoService permissaoAcessoService;
     private final RepopularDadosDemoPort repopularDadosDemoPort;
     private final RegistrarEventoAuditoriaAdminSaasPort registrarEventoAuditoriaAdminSaasPort;
     private final Clock clock;
+    private final DemoDataProperties demoDataProperties;
 
     public AdminSaasDemoResetService(
             PermissaoAcessoService permissaoAcessoService,
             RepopularDadosDemoPort repopularDadosDemoPort,
             RegistrarEventoAuditoriaAdminSaasPort registrarEventoAuditoriaAdminSaasPort,
-            Clock clock
+            Clock clock,
+            DemoDataProperties demoDataProperties
     ) {
         this.permissaoAcessoService = permissaoAcessoService;
         this.repopularDadosDemoPort = repopularDadosDemoPort;
         this.registrarEventoAuditoriaAdminSaasPort = registrarEventoAuditoriaAdminSaasPort;
         this.clock = clock;
+        this.demoDataProperties = demoDataProperties;
     }
 
     @Override
@@ -51,6 +53,7 @@ public class AdminSaasDemoResetService implements ResetarDemoAdminSaasUseCase {
         }
 
         boolean executado = command.confirmarReset();
+        validarDemoHabilitada(executado);
         if (executado) {
             repopularDadosDemoPort.repopularDadosDemo();
         }
@@ -66,7 +69,7 @@ public class AdminSaasDemoResetService implements ResetarDemoAdminSaasUseCase {
                 null,
                 Map.of(
                         "perfil", command.perfil().name(),
-                        "ambiente", AMBIENTE_LOCAL,
+                        "ambiente", demoDataProperties.ambiente(),
                         "confirmarReset", Boolean.toString(command.confirmarReset())
                 )
         ));
@@ -76,12 +79,21 @@ public class AdminSaasDemoResetService implements ResetarDemoAdminSaasUseCase {
                 command.perfil().rotulo(),
                 executado ? "RESET_EXECUTADO" : "RESET_PREPARADO",
                 executado,
-                AMBIENTE_LOCAL,
+                demoDataProperties.ambiente(),
                 command.perfil().etapas(),
                 command.perfil().credenciais(),
                 avisos(command.motivo()),
                 Instant.now(clock)
         );
+    }
+
+    private void validarDemoHabilitada(boolean executado) {
+        if (!demoDataProperties.habilitado()) {
+            throw new ValidationException("Dados demo estao desabilitados para este ambiente.");
+        }
+        if (executado && !demoDataProperties.resetHabilitado()) {
+            throw new ValidationException("Reset demo esta desabilitado para este ambiente.");
+        }
     }
 
     private UUID empresaAtualId() {
@@ -101,7 +113,7 @@ public class AdminSaasDemoResetService implements ResetarDemoAdminSaasUseCase {
                 ? "Reset solicitado pelo Admin SaaS local."
                 : motivo.trim();
         return List.of(
-                "Operacao disponivel somente no profile local.",
+                "Operacao disponivel somente com app.demo.enabled=true em ambiente local/demo.",
                 "Reset idempotente: recria/upserta massa demo conhecida sem apagar dados reais externos.",
                 "Gateway, cobranca e webhooks reais nao sao acionados.",
                 motivoTratado

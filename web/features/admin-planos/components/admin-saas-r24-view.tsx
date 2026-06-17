@@ -56,6 +56,7 @@ const perfisDemo = [
 export function AdminSaasR24View() {
   const [planoSelecionadoCodigo, setPlanoSelecionadoCodigo] = useState<string | null>(null);
   const [acaoComercial, setAcaoComercial] = useState<string | null>(null);
+  const demoResetEnabled = process.env.NEXT_PUBLIC_DEMO_ENABLED === "true";
 
   const planosQuery = useQuery({
     queryKey: ["admin-planos", "r24-checkout"],
@@ -207,33 +208,39 @@ export function AdminSaasR24View() {
 
         <section className="rounded-xl border bg-card p-4 shadow-sm">
           <CabecalhoR24 icon={DatabaseZap} titulo="Ambiente demo/reset por perfil" descricao="Preparação segura para Nutri, Beauty, gestor, investidor e suporte." />
-          <div className="mt-4 grid gap-3 sm:grid-cols-2">
-            {perfisDemo.map((perfil) => (
-              <article key={perfil.perfil} className="rounded-lg border bg-background p-3">
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <p className="text-sm font-semibold text-card-foreground">{perfil.label}</p>
-                    <p className="mt-1 text-sm leading-6 text-muted-foreground">{perfil.descricao}</p>
+          {demoResetEnabled ? (
+            <div className="mt-4 grid gap-3 sm:grid-cols-2">
+              {perfisDemo.map((perfil) => (
+                <article key={perfil.perfil} className="rounded-lg border bg-background p-3">
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <p className="text-sm font-semibold text-card-foreground">{perfil.label}</p>
+                      <p className="mt-1 text-sm leading-6 text-muted-foreground">{perfil.descricao}</p>
+                    </div>
+                    <ShieldCheck className="h-5 w-5 text-emerald-700" />
                   </div>
-                  <ShieldCheck className="h-5 w-5 text-emerald-700" />
-                </div>
-                <p className="mt-2 rounded-md border bg-white px-2 py-1 text-xs font-medium text-muted-foreground">{perfil.seguranca}</p>
-                <button
-                  type="button"
-                  disabled={resetDemoMutation.isPending}
-                  onClick={() => resetDemoMutation.mutate({
-                    perfil: perfil.perfil,
-                    confirmarReset: true,
-                    motivo: `Reset demo R26 solicitado pelo cockpit Admin SaaS para ${perfil.label}.`
-                  })}
-                  className="mt-3 inline-flex h-9 items-center gap-2 rounded-md border bg-white px-3 text-xs font-semibold text-card-foreground transition-colors hover:border-primary/50"
-                >
-                  <RefreshCcw className={`h-4 w-4 ${resetDemoMutation.isPending ? "animate-spin" : ""}`} /> Executar reset seguro
-                </button>
-              </article>
-            ))}
-          </div>
-          {resetDemoMutation.data ? (
+                  <p className="mt-2 rounded-md border bg-white px-2 py-1 text-xs font-medium text-muted-foreground">{perfil.seguranca}</p>
+                  <button
+                    type="button"
+                    disabled={resetDemoMutation.isPending}
+                    onClick={() => resetDemoMutation.mutate({
+                      perfil: perfil.perfil,
+                      confirmarReset: true,
+                      motivo: `Reset demo R40 solicitado pelo cockpit Admin SaaS para ${perfil.label}.`
+                    })}
+                    className="mt-3 inline-flex h-9 items-center gap-2 rounded-md border bg-white px-3 text-xs font-semibold text-card-foreground transition-colors hover:border-primary/50"
+                  >
+                    <RefreshCcw className={`h-4 w-4 ${resetDemoMutation.isPending ? "animate-spin" : ""}`} /> Executar reset seguro
+                  </button>
+                </article>
+              ))}
+            </div>
+          ) : (
+            <div className="mt-4 rounded-lg border bg-background p-4 text-sm leading-6 text-muted-foreground">
+              Demo/reset desabilitado neste ambiente.
+            </div>
+          )}
+          {demoResetEnabled && resetDemoMutation.data ? (
             <div className="mt-4 rounded-md border border-emerald-200 bg-emerald-50 px-3 py-3 text-sm text-emerald-950">
               <p className="font-semibold">{resetDemoMutation.data.perfilRotulo}: {resetDemoMutation.data.status}</p>
               <p className="mt-1 text-emerald-900/80">Ambiente: {resetDemoMutation.data.ambiente} · atualizado em {formatarDataHora(resetDemoMutation.data.atualizadoEm)}</p>
@@ -243,7 +250,7 @@ export function AdminSaasR24View() {
               <p className="mt-2 font-medium">Credenciais: {resetDemoMutation.data.credenciais.join(" · ")}</p>
             </div>
           ) : null}
-          {resetDemoMutation.error instanceof Error ? (
+          {demoResetEnabled && resetDemoMutation.error instanceof Error ? (
             <p className="mt-4 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm font-medium text-red-900">{resetDemoMutation.error.message}</p>
           ) : null}
         </section>

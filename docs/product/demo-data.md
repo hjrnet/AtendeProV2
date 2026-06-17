@@ -134,9 +134,16 @@ O seed persiste recursos, pacotes e uma ocupação confirmada, permitindo valida
 5. Logar com `admin@atendepro.local / AtendePro@123`.
 6. Conferir planos e empresas no Admin SaaS.
 
+## Flags e reset local
+
+- O seed demo roda somente no profile `local` quando `APP_DEMO_ENABLED=true`.
+- O reset demo do Admin SaaS roda somente em backend local e exige `APP_DEMO_RESET_ENABLED=true`.
+- Builds web de piloto/producao devem manter `NEXT_PUBLIC_DEMO_ENABLED=false` ou ausente, escondendo a acao de reset.
+- Antes de abrir piloto/producao sobre banco existente, execute `scripts/validate-demo-isolation.ps1` contra o banco alvo.
+
 ## Limites conhecidos
 
-- Não há reset dedicado de dados demo nesta task.
+- O reset dedicado existe apenas para demonstracao local controlada.
 - O seed é idempotente, mas não remove dados manuais criados pelo usuário.
 - Dados clínicos avançados do Nutri Pro, Beauty Pro, Biomed Pro e Fisio Pro serão persistidos quando as respectivas tabelas existirem.
 - Nenhuma integração externa é executada.

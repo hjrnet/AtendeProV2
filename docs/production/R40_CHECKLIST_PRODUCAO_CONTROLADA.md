@@ -36,6 +36,9 @@ Definir criterios minimos para permitir uso do Beauty IA com dados reais em pilo
 | Exportacao/exclusao/anonimizacao | Obrigatorio | Sim | Processo funcional ou manual controlado documentado. |
 | Auditoria sensivel | Obrigatorio | Sim | Eventos minimos de acesso e acao sensivel registrados. |
 | Separacao demo/producao | Obrigatorio | Sim | Reset demo bloqueado fora de local/demo e massa identificavel. |
+| Flag demo web/backend | Obrigatorio | Sim | `app.demo.*` e `NEXT_PUBLIC_DEMO_ENABLED` desativados em piloto/producao. |
+| Contexto Liquibase demo | Obrigatorio | Sim | Contexto `demo` ausente em piloto/producao e presente apenas no local demonstrativo. |
+| Banco existente sem massa demo | Obrigatorio | Sim | `scripts/validate-demo-isolation.ps1` executado contra banco piloto/prod sem achados. |
 | Hardening de ambiente | Obrigatorio | Sim | CORS, headers, rate limit, sessao e secrets revisados. |
 | Backup e restore | Obrigatorio | Sim | Rotina de backup e evidencia de restore testado. |
 | IA segura | Obrigatorio | Sim | Politica de minimizacao e bloqueio de recomendacao clinica. |
