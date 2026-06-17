@@ -1,7 +1,7 @@
 ﻿project: AtendePro
 strategy: professional_complete
-current_release: R41
-last_completed_task: TASK-R41-008
+current_release: R42
+last_completed_task: TASK-R42-009
 next_task: A_DEFINIR
 releases:
   R0:
@@ -410,3 +410,16 @@ releases:
       TASK-R41-006: CONCLUIDA
       TASK-R41-007: CONCLUIDA
       TASK-R41-008: CONCLUIDA
+  R42:
+    name: "R42 — Pagamento Real e Comercializacao Self-Service"
+    status: CONCLUIDA
+    tasks:
+      TASK-R42-001: CONCLUIDA
+      TASK-R42-002: CONCLUIDA
+      TASK-R42-003: CONCLUIDA
+      TASK-R42-004: CONCLUIDA
+      TASK-R42-005: CONCLUIDA
+      TASK-R42-006: CONCLUIDA
+      TASK-R42-007: CONCLUIDA
+      TASK-R42-008: CONCLUIDA
+      TASK-R42-009: CONCLUIDA

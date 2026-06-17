@@ -615,24 +615,37 @@ Tasks:
 - TASK-R41-007: Definir dashboard de acompanhamento — CONCLUIDA.
 - TASK-R41-008: Aprovar R41 e preparar transicao — CONCLUIDA.
 
-## Roadmap futuro candidato Beauty IA pos-R41
+## R42 — Pagamento Real e Comercializacao Self-Service
 
-Estas etapas sao candidatas futuras derivadas do R41. Elas ainda nao estao cadastradas em `docs/RELEASE_STATUS.yaml`; antes de qualquer execucao, a release correspondente deve ser formalizada em governanca para evitar divergencia documental.
+Status: CONCLUIDA em 2026-06-16.
 
-### R42 candidata — Pagamento Real e Comercializacao Self-Service
+Objetivo: sair do sandbox para venda real de forma controlada, com controle de assinatura, ciclo de cobrança recorrente e trilha financeira operacional auditável.
 
-Objetivo: sair do sandbox para venda controlada.
+Entregas planejadas:
 
-Escopo planejado:
+- definir arquitetura de pagamento real com feature flag para alternar sandbox/producao;
+- consolidar fluxo de checkout real com assinatura recorrente;
+- receber e reconciliar webhooks reais com idempotencia e segurança;
+- tratar inadimplencia com bloqueio preventivo e trilha operacional;
+- bloquear/desbloquear acesso por assinatura vigente;
+- disponibilizar extrato e consolidacao financeira por empresa;
+- registrar logs financeiros e auditoria de cobrança.
 
-- feature flag para Asaas producao;
-- checkout real;
-- recorrencia;
-- webhooks reais;
-- inadimplencia;
-- bloqueio/desbloqueio por assinatura;
-- extrato por empresa;
-- logs financeiros e auditoria.
+Tasks:
+
+- TASK-R42-001: Formalizar R42 e backlog oficial — CONCLUIDA.
+- TASK-R42-002: Definir arquitetura de cobranca com flag de producao — CONCLUIDA.
+- TASK-R42-003: Definir fluxo de checkout real e recorrencia — CONCLUIDA.
+- TASK-R42-004: Formalizar webhooks reais e idempotencia — CONCLUIDA.
+- TASK-R42-005: Definir tratamento de inadimplencia — CONCLUIDA.
+- TASK-R42-006: Definir bloqueio e desbloqueio por assinatura — CONCLUIDA.
+- TASK-R42-007: Definir extrato por empresa e reconsolidacao financeira — CONCLUIDA.
+- TASK-R42-008: Definir logs financeiros e auditoria de cobrança — CONCLUIDA.
+- TASK-R42-009: Aprovar R42 e preparar transicao — CONCLUIDA.
+
+## Roadmap futuro candidato Beauty IA pos-R42
+
+Estas etapas sao candidatas futuras derivadas do R42. Elas ainda nao estao cadastradas em `docs/RELEASE_STATUS.yaml`; antes de qualquer execucao, a release correspondente deve ser formalizada em governanca para evitar divergencia documental.
 
 ### R43 candidata — Retencao, Comunicacao e Pos-venda Beauty
 

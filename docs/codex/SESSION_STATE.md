@@ -4,13 +4,13 @@
 AtendePro — SaaS profissional completo.
 
 ## Release atual
-R41 — Piloto Pago Beauty (concluida).
+R42 — Pagamento Real e Comercializacao Self-Service (concluida).
 
 ## Última task concluída
-TASK-R41-008 — Aprovar R41 e preparar transicao para a proxima etapa.
+TASK-R42-009 — Aprovar R42 e preparar transicao.
 
 ## Próxima task recomendada
-A_DEFINIR (proxima release candidata: R42).
+A_DEFINIR (proxima release candidata: R43).
 
 ## Modo recomendado
 multiagente para arquitetura e fundamentos.
@@ -1119,3 +1119,41 @@ autopilot release para concluir tasks pendentes de uma release com limite contro
 - Auditoria do Copiloto registra apenas metadados minimos: empresa, usuario, simulacao, status, quantidade de sugestoes e versoes.
 - UI Beauty IA reforca que a recomendacao e financeira/operacional, sem IA clinica e sem acao automatica.
 - R40 concluida; proxima release permanece A_DEFINIR ate cadastro oficial em governanca.
+
+## Atualizacao R42 planejamento - 2026-06-16
+
+- Release R42 iniciada em modo governanca com objetivo de sair do sandbox para cobrança real controlada do Beauty IA.
+- TASK-R42-001 concluida para cadastrar R42 em `docs/RELEASE_STATUS.yaml`, `docs/TASKS.md`, `docs/ROADMAP_RELEASES.md`, `docs/releases/R42.md` e `docs/codex/tasks/`.
+- Backlog oficial da R42 definido:
+  - TASK-R42-002: Arquitetura de cobrança com feature flag de produção.
+  - TASK-R42-003: Fluxo de checkout real e recorrência.
+  - TASK-R42-004: Webhooks reais com idempotência e validações de integridade.
+  - TASK-R42-005: Política de inadimplência e tratamento de atraso.
+  - TASK-R42-006: Bloqueio e desbloqueio por assinatura.
+  - TASK-R42-007: Extrato por empresa e reconciliação financeira.
+  - TASK-R42-008: Logs financeiros e trilha de auditoria.
+  - TASK-R42-009: Aprovar e encerrar R42.
+- Ultima task concluida na fase de planejamento: TASK-R42-001.
+- Proxima task recomendada: TASK-R42-002.
+
+## Atualizacao R42 conclusao - 2026-06-16
+
+- TASK-R42-001 concluida para formalizar R42 em governanca.
+- TASK-R42-002 concluida definindo arquitetura de cobrança com flag de ambiente, rollback e guarda operacional.
+- TASK-R42-003 concluida com modelo de ciclo de checkout/assinatura recorrente.
+- TASK-R42-004 concluida com contrato de webhook real, evento, persistência e idempotência.
+- TASK-R42-005 concluida com regra de janela de atraso, bloqueio preventivo e retorno de regularização.
+- TASK-R42-006 concluida com trilha de bloqueio/desbloqueio por assinatura e perfil afetado.
+- TASK-R42-007 concluida com definição mínima de extrato por empresa e visibilidade por papel.
+- TASK-R42-008 concluida com eventos e campos de auditoria financeira rastreáveis.
+- TASK-R42-009 concluida consolidando fechamento de R42 e transição para R43.
+- R42 marcada como concluída em estado oficial, com:
+  - `docs/RELEASE_STATUS.yaml`
+  - `docs/TASKS.md`
+  - `docs/ROADMAP_RELEASES.md`
+  - `docs/releases/R42.md`
+  - `docs/product/BEAUTY_IA_PAGAMENTO_REAL_SELF_SERVICE_R42.md`
+  - `docs/production/R42_PAGAMENTO_REAL_SELF_SERVICE_BEAUTY_IA.md`
+  - `docs/architecture/PAGAMENTOS_R42_SELF_SERVICE.md`
+  - `docs/codex/tasks/TASK-R42-001.md` até `docs/codex/tasks/TASK-R42-009.md`
+- Proxima release candidata: R43.

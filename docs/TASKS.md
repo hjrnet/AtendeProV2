@@ -447,6 +447,20 @@ Cada TASK é uma AI Work Order oficial. O agente só pode executar tasks listada
 | TASK-R41-007 | Definir dashboard de acompanhamento | Especificar painel executivo e operacional para acoes de onboarding, funil, metricas e riscos. | CONCLUIDA |
 | TASK-R41-008 | Aprovar R41 e preparar transicao | Consolidar criterios de go/no-go e publicar o encerramento da release sem implementacao tecnica ainda. | CONCLUIDA |
 
+## R42 — Pagamento Real e Comercializacao Self-Service
+
+| Task | Nome | Descricao | Status |
+| --- | --- | --- | --- |
+| TASK-R42-001 | Formalizar R42 e backlog oficial | Cadastrar a release de pagamento real e self-service, atualizando governanca e backlog oficial com criterio anti-divergencia. | CONCLUIDA |
+| TASK-R42-002 | Definir arquitetura de cobranca com flag de producao | Documentar arquitetura de upgrade do sandbox para produção controlada com feature flag e separacao de ambiente. | CONCLUIDA |
+| TASK-R42-003 | Definir fluxo de checkout real e recorrencia | Definir estados de assinatura, ciclo de cobrança, tentativa de pagamento e transições de pagamento recorrente. | CONCLUIDA |
+| TASK-R42-004 | Formalizar webhooks reais e idempotencia | Definir contratos de webhook reais, validacao, assinatura de evento, idempotencia e rota de fallback de reconciliação. | CONCLUIDA |
+| TASK-R42-005 | Definir tratamento de inadimplencia | Definir regras de atraso, bloqueio automatico preventivo e retentativas com comunicação operacional. | CONCLUIDA |
+| TASK-R42-006 | Definir bloqueio e desbloqueio por assinatura | Formalizar comando operacional de bloqueio, reversao e trilha de decisão para acesso do cliente e serviços. | CONCLUIDA |
+| TASK-R42-007 | Definir extrato por empresa e reconsolidacao financeira | Documentar extrato operacional por empresa, consolidacoes esperadas e regras de visibilidade por perfil. | CONCLUIDA |
+| TASK-R42-008 | Definir logs financeiros e auditoria de cobrança | Definir eventos, payloads e trilha mínima para auditoria de checkout, assinatura, webhook e status financeiros. | CONCLUIDA |
+| TASK-R42-009 | Aprovar R42 e preparar transicao | Consolidar go/no-go de R42, atualizar estado operacional e preparar entrada na R43. | CONCLUIDA |
+
 ## Design Pre-R40
 
 | Task | Nome | Descricao | Status |
