@@ -1,7 +1,7 @@
 ﻿project: AtendePro
 strategy: professional_complete
-current_release: R40
-last_completed_task: TASK-R40-008
+current_release: R41
+last_completed_task: TASK-R41-008
 next_task: A_DEFINIR
 releases:
   R0:
@@ -398,3 +398,15 @@ releases:
       TASK-R40-006: CONCLUIDA
       TASK-R40-007: CONCLUIDA
       TASK-R40-008: CONCLUIDA
+  R41:
+    name: "R41 — Piloto Pago Beauty IA"
+    status: CONCLUIDA
+    tasks:
+      TASK-R41-001: CONCLUIDA
+      TASK-R41-002: CONCLUIDA
+      TASK-R41-003: CONCLUIDA
+      TASK-R41-004: CONCLUIDA
+      TASK-R41-005: CONCLUIDA
+      TASK-R41-006: CONCLUIDA
+      TASK-R41-007: CONCLUIDA
+      TASK-R41-008: CONCLUIDA

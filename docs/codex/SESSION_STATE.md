@@ -4,13 +4,13 @@
 AtendePro — SaaS profissional completo.
 
 ## Release atual
-R40 — Producao Controlada, LGPD e Seguranca em andamento.
+R41 — Piloto Pago Beauty (concluida).
 
 ## Última task concluída
-TASK-R40-003 — Termos, politica de privacidade e consentimento.
+TASK-R41-008 — Aprovar R41 e preparar transicao para a proxima etapa.
 
 ## Próxima task recomendada
-TASK-R40-004 — Exportacao, exclusao e anonimizacao de dados.
+A_DEFINIR (proxima release candidata: R42).
 
 ## Modo recomendado
 multiagente para arquitetura e fundamentos.
@@ -24,6 +24,7 @@ autopilot release para concluir tasks pendentes de uma release com limite contro
 
 ## Decisões recentes
 
+- R41 concluída em 2026-06-16 com governanca de piloto pago Beauty e funil de ativacao demo -> piloto -> pago definidos, trilha operacional de suporte estabelecida e checklist operacional de pilotos reais publicado.
 - R16 concluída sob demanda com pós-venda moderno para Nutri Pro e Beauty Pro.
 - Pós-venda ganhou módulo backend de relacionamento com contatos, tarefas, NPS, segmentação e indicadores.
 - Workspaces Nutri e Beauty ganharam entrada operacional de Pós-venda com templates WhatsApp-ready e carteira priorizada.

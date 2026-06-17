@@ -590,23 +590,34 @@ Tasks:
 - TASK-R40-007: Separacao rigida de dados demo e producao — CONCLUIDA.
 - TASK-R40-008: Politica de IA e minimizacao de dados sensiveis — CONCLUIDA.
 
-## Roadmap futuro candidato Beauty IA pos-R40
+## R41 — Piloto Pago Beauty IA
 
-Estas etapas sao candidatas futuras derivadas do anexo pos-R38. Elas ainda nao estao cadastradas em `docs/RELEASE_STATUS.yaml`; antes de qualquer execucao, a release correspondente deve ser formalizada em governanca para evitar divergencia documental.
+Status: CONCLUIDA em 2026-06-16.
 
-### R41 candidata — Piloto Pago Beauty
+Objetivo: validar 3 a 5 clientes reais com acompanhamento semanal para chegar ao piloto pago controlado e preparar o proximo ciclo comercial.
 
-Objetivo: 3 a 5 clientes reais usando Beauty IA com acompanhamento proximo.
+Entregas planejadas:
 
-Escopo planejado:
+- politica e governanca operacional do piloto;
+- checklist operacional de clientes reais;
+- funil de ativacao da jornada calculadora -> demo -> piloto -> pago;
+- metricas de ativacao, ROI, conversao e retencao inicial;
+- trilha de suporte operacional e dashboard executivo.
 
-- onboarding assistido;
-- metricas de ativacao;
-- funil calculadora -> demo -> piloto -> pago;
-- relatorio de ROI;
-- feedback semanal;
-- ajustes criticos de UX;
-- estudo de caso ou depoimento se houver resultado.
+Tasks:
+
+- TASK-R41-001: Formalizar R41 e backlog oficial — CONCLUIDA.
+- TASK-R41-002: Definir politica operacional de piloto pago — CONCLUIDA.
+- TASK-R41-003: Criar checklist de pilotos reais — CONCLUIDA.
+- TASK-R41-004: Definir funil demo -> piloto -> pago — CONCLUIDA.
+- TASK-R41-005: Definir metricas de ativacao — CONCLUIDA.
+- TASK-R41-006: Definir trilha operacao e suporte — CONCLUIDA.
+- TASK-R41-007: Definir dashboard de acompanhamento — CONCLUIDA.
+- TASK-R41-008: Aprovar R41 e preparar transicao — CONCLUIDA.
+
+## Roadmap futuro candidato Beauty IA pos-R41
+
+Estas etapas sao candidatas futuras derivadas do R41. Elas ainda nao estao cadastradas em `docs/RELEASE_STATUS.yaml`; antes de qualquer execucao, a release correspondente deve ser formalizada em governanca para evitar divergencia documental.
 
 ### R42 candidata — Pagamento Real e Comercializacao Self-Service
 

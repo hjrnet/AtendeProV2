@@ -434,6 +434,19 @@ Cada TASK é uma AI Work Order oficial. O agente só pode executar tasks listada
 | TASK-R40-007 | Separacao rigida de dados demo e producao | Blindar ambiente demo, seeds, reset local e flags para impedir mistura com dados reais. | CONCLUIDA |
 | TASK-R40-008 | Politica de IA e minimizacao de dados sensiveis | Formalizar e aplicar guardrails de IA financeira/operacional com minima exposicao de dados pessoais. | CONCLUIDA |
 
+## R41 — Piloto Pago Beauty
+
+| Task | Nome | Descricao | Status |
+| --- | --- | --- | --- |
+| TASK-R41-001 | Formalizar R41 e backlog oficial | Cadastrar a release oficial de piloto pago Beauty IA, com tasks, release doc e estado operacional alinhados. | CONCLUIDA |
+| TASK-R41-002 | Definir politica operacional de piloto pago | Criar contrato de conduicao do piloto, regras de adesao, elegibilidade, SLA, risco e rollback. | CONCLUIDA |
+| TASK-R41-003 | Criar checklist de pilotos reais | Definir evidencia minima, etapas obrigatorias, critérios de entrada e bloqueios para piloto real pago Beauty IA. | CONCLUIDA |
+| TASK-R41-004 | Definir funil demo -> piloto -> pago | Formalizar fluxos, gatilhos de migracao e regras de segurança entre funis. | CONCLUIDA |
+| TASK-R41-005 | Definir metricas de ativacao | Formalizar indicadores de funil, sucesso, ROI inicial, retencao e saude de uso por cliente. | CONCLUIDA |
+| TASK-R41-006 | Definir trilha operacao e suporte | Definir governanca semanal de CS/suporte, alertas, SLA e resposta a incidentes no piloto pago. | CONCLUIDA |
+| TASK-R41-007 | Definir dashboard de acompanhamento | Especificar painel executivo e operacional para acoes de onboarding, funil, metricas e riscos. | CONCLUIDA |
+| TASK-R41-008 | Aprovar R41 e preparar transicao | Consolidar criterios de go/no-go e publicar o encerramento da release sem implementacao tecnica ainda. | CONCLUIDA |
+
 ## Design Pre-R40
 
 | Task | Nome | Descricao | Status |
