@@ -1,7 +1,7 @@
 ﻿project: AtendePro
 strategy: professional_complete
-current_release: R45
-last_completed_task: TASK-R45-009
+current_release: R46
+last_completed_task: TASK-R46-009
 next_task: A_DEFINIR
 releases:
   R0:
@@ -461,3 +461,16 @@ releases:
       TASK-R45-007: CONCLUIDA
       TASK-R45-008: CONCLUIDA
       TASK-R45-009: CONCLUIDA
+  R46:
+    name: "R46 — Nutri Configuracao Comercial por Empresa"
+    status: CONCLUIDA
+    tasks:
+      TASK-R46-001: CONCLUIDA
+      TASK-R46-002: CONCLUIDA
+      TASK-R46-003: CONCLUIDA
+      TASK-R46-004: CONCLUIDA
+      TASK-R46-005: CONCLUIDA
+      TASK-R46-006: CONCLUIDA
+      TASK-R46-007: CONCLUIDA
+      TASK-R46-008: CONCLUIDA
+      TASK-R46-009: CONCLUIDA

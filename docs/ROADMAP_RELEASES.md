@@ -731,4 +731,37 @@ Tasks:
 
 ## Roadmap futuro candidato pos-R45
 
+R46 foi oficializada para transformar precificacao Nutri e renovacao em configuracao comercial editavel por empresa.
+
+## R46 — Nutri Configuracao Comercial por Empresa
+
+Status: CONCLUIDA em 2026-06-18.
+
+Objetivo: transformar a visao comercial Nutri da R45 em uma operacao configuravel por empresa, permitindo editar regras de retorno, tickets previstos, precos, margem e templates com aprovacao humana.
+
+Entregas planejadas:
+
+- persistencia tenant-scoped para configuracao comercial, precificacoes e templates Nutri;
+- endpoint `GET /api/nutri-pro/comercial/configuracao`;
+- endpoint `PUT /api/nutri-pro/comercial/configuracao`;
+- visao comercial usando dias e tickets configurados por empresa;
+- precificacoes e templates vindos da configuracao, com fallback padrao;
+- validacoes de dias, dinheiro, margem, codigo unico e template seguro;
+- editor web na tela Nutri Comercial para regras, tickets, precos e mensagens;
+- bloqueio de envio automatico e obrigatoriedade de aprovacao humana.
+
+Tasks:
+
+- TASK-R46-001: Formalizar R46 e backlog oficial — CONCLUIDA.
+- TASK-R46-002: Criar persistencia tenant-scoped — CONCLUIDA.
+- TASK-R46-003: Expor API de configuracao comercial — CONCLUIDA.
+- TASK-R46-004: Aplicar configuracao na visao comercial — CONCLUIDA.
+- TASK-R46-005: Blindar regras comerciais seguras — CONCLUIDA.
+- TASK-R46-006: Criar client web da configuracao — CONCLUIDA.
+- TASK-R46-007: Criar editor web no Nutri Comercial — CONCLUIDA.
+- TASK-R46-008: Documentar validacao operacional — CONCLUIDA.
+- TASK-R46-009: Validar e encerrar R46 — CONCLUIDA.
+
+## Roadmap futuro candidato pos-R46
+
 A proxima release permanece A_DEFINIR ate nova decisao de produto e cadastro oficial em `docs/RELEASE_STATUS.yaml`.

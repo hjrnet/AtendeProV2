@@ -1,0 +1,233 @@
+databaseChangeLog:
+  - changeSet:
+      id: 0045-create-nutri-comercial-config-r46
+      author: codex
+      changes:
+        - createTable:
+            tableName: nutri_configuracoes_comerciais
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: empresa_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: dias_sem_retorno_alerta
+                  type: int
+                  defaultValueNumeric: 30
+                  constraints:
+                    nullable: false
+              - column:
+                  name: dias_plano_antigo_alerta
+                  type: int
+                  defaultValueNumeric: 30
+                  constraints:
+                    nullable: false
+              - column:
+                  name: ticket_retorno_previsto
+                  type: numeric(12,2)
+                  defaultValueNumeric: 160.00
+                  constraints:
+                    nullable: false
+              - column:
+                  name: ticket_pacote_previsto
+                  type: numeric(12,2)
+                  defaultValueNumeric: 480.00
+                  constraints:
+                    nullable: false
+              - column:
+                  name: criado_em
+                  type: timestamptz
+                  constraints:
+                    nullable: false
+              - column:
+                  name: atualizado_em
+                  type: timestamptz
+                  constraints:
+                    nullable: false
+        - createTable:
+            tableName: nutri_precificacoes_comerciais
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: empresa_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: codigo
+                  type: varchar(80)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: titulo
+                  type: varchar(140)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: preco_minimo
+                  type: numeric(12,2)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: preco_recomendado
+                  type: numeric(12,2)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: margem_alvo_percentual
+                  type: numeric(6,2)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: descricao
+                  type: varchar(500)
+              - column:
+                  name: ativo
+                  type: boolean
+                  defaultValueBoolean: true
+                  constraints:
+                    nullable: false
+              - column:
+                  name: ordenacao
+                  type: int
+                  defaultValueNumeric: 0
+                  constraints:
+                    nullable: false
+              - column:
+                  name: criado_em
+                  type: timestamptz
+                  constraints:
+                    nullable: false
+              - column:
+                  name: atualizado_em
+                  type: timestamptz
+                  constraints:
+                    nullable: false
+        - createTable:
+            tableName: nutri_templates_comerciais
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: empresa_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: codigo
+                  type: varchar(80)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: titulo
+                  type: varchar(140)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: contexto
+                  type: varchar(300)
+              - column:
+                  name: texto
+                  type: text
+                  constraints:
+                    nullable: false
+              - column:
+                  name: exige_aprovacao_humana
+                  type: boolean
+                  defaultValueBoolean: true
+                  constraints:
+                    nullable: false
+              - column:
+                  name: envio_automatico
+                  type: boolean
+                  defaultValueBoolean: false
+                  constraints:
+                    nullable: false
+              - column:
+                  name: ativo
+                  type: boolean
+                  defaultValueBoolean: true
+                  constraints:
+                    nullable: false
+              - column:
+                  name: ordenacao
+                  type: int
+                  defaultValueNumeric: 0
+                  constraints:
+                    nullable: false
+              - column:
+                  name: criado_em
+                  type: timestamptz
+                  constraints:
+                    nullable: false
+              - column:
+                  name: atualizado_em
+                  type: timestamptz
+                  constraints:
+                    nullable: false
+        - addForeignKeyConstraint:
+            baseTableName: nutri_configuracoes_comerciais
+            baseColumnNames: empresa_id
+            referencedTableName: empresas
+            referencedColumnNames: id
+            constraintName: fk_nutri_config_comercial_empresas
+        - addForeignKeyConstraint:
+            baseTableName: nutri_precificacoes_comerciais
+            baseColumnNames: empresa_id
+            referencedTableName: empresas
+            referencedColumnNames: id
+            constraintName: fk_nutri_precos_comerciais_empresas
+        - addForeignKeyConstraint:
+            baseTableName: nutri_templates_comerciais
+            baseColumnNames: empresa_id
+            referencedTableName: empresas
+            referencedColumnNames: id
+            constraintName: fk_nutri_templates_comerciais_empresas
+        - addUniqueConstraint:
+            tableName: nutri_configuracoes_comerciais
+            columnNames: empresa_id
+            constraintName: uk_nutri_config_comercial_empresa
+        - addUniqueConstraint:
+            tableName: nutri_precificacoes_comerciais
+            columnNames: empresa_id,codigo
+            constraintName: uk_nutri_precos_comerciais_empresa_codigo
+        - addUniqueConstraint:
+            tableName: nutri_templates_comerciais
+            columnNames: empresa_id,codigo
+            constraintName: uk_nutri_templates_comerciais_empresa_codigo
+        - createIndex:
+            tableName: nutri_precificacoes_comerciais
+            indexName: idx_nutri_precos_comerciais_empresa_ativo
+            columns:
+              - column:
+                  name: empresa_id
+              - column:
+                  name: ativo
+              - column:
+                  name: ordenacao
+        - createIndex:
+            tableName: nutri_templates_comerciais
+            indexName: idx_nutri_templates_comerciais_empresa_ativo
+            columns:
+              - column:
+                  name: empresa_id
+              - column:
+                  name: ativo
+              - column:
+                  name: ordenacao

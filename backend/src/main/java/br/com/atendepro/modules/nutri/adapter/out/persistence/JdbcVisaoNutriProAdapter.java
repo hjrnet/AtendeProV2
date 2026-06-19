@@ -42,6 +42,7 @@ import br.com.atendepro.modules.nutri.domain.model.TipoItemPlanoAlimentarNutriPr
 import br.com.atendepro.modules.nutri.application.result.DadosProntuarioNutriProResult;
 import br.com.atendepro.modules.nutri.application.result.ExperienciaPacienteNutriProResults.EvolucaoPacienteResult;
 import br.com.atendepro.modules.nutri.application.result.ExperienciaPacienteNutriProResults.ExameAvancadoResult;
+import br.com.atendepro.modules.nutri.application.result.ExperienciaPacienteNutriProResults.ConfiguracaoComercialNutriProResult;
 import br.com.atendepro.modules.nutri.application.result.ExperienciaPacienteNutriProResults.GrupoListaComprasResult;
 import br.com.atendepro.modules.nutri.application.result.ExperienciaPacienteNutriProResults.IndicadorComercialNutriProResult;
 import br.com.atendepro.modules.nutri.application.result.ExperienciaPacienteNutriProResults.IndicadorGerencialNutriProResult;
@@ -81,6 +82,10 @@ public class JdbcVisaoNutriProAdapter implements
         ExperienciaPacienteNutriProPort {
 
     private static final String AREA_NUTRI = "NUTRI";
+    private static final int DIAS_SEM_RETORNO_PADRAO = 30;
+    private static final int DIAS_PLANO_ANTIGO_PADRAO = 30;
+    private static final BigDecimal TICKET_RETORNO_PADRAO = new BigDecimal("160.00");
+    private static final BigDecimal TICKET_PACOTE_PADRAO = new BigDecimal("480.00");
 
     private final JdbcTemplate jdbcTemplate;
 
@@ -527,10 +532,10 @@ public class JdbcVisaoNutriProAdapter implements
 
     @Override
     public VisaoComercialNutriProResult consultarVisaoComercial(UUID empresaId, Clock clock) {
+        ConfiguracaoComercialNutriProResult configuracao = consultarConfiguracaoComercial(empresaId, clock);
         long pacientesAtivos = contar("select count(*) from clientes_pacientes where empresa_id = ? and area = ? and ativo = true", empresaId, AREA_NUTRI);
         long pacientesComPlanoAtivo = contarPacientesComPlanoAtivo(empresaId);
-        long pacientesComRetorno = contarPacientesComRetornoFuturo(empresaId);
-        long pacientesSemRetorno = Math.max(0, pacientesAtivos - pacientesComRetorno);
+        long pacientesSemRetorno = contarPacientesSemRetornoAlerta(empresaId, configuracao.diasSemRetornoAlerta());
         long diarios30Dias = contar("""
                 select count(*)
                 from nutri_diario_alimentar
@@ -553,7 +558,7 @@ public class JdbcVisaoNutriProAdapter implements
                   and agenda.status <> 'CANCELADO'
                   and agenda.inicio::date between current_date and current_date + interval '30 days'
                 """, empresaId, AREA_NUTRI);
-        long pacotesEmRenovacao = contarPacotesEmRenovacao(empresaId);
+        long pacotesEmRenovacao = contarPacotesEmRenovacao(empresaId, configuracao.diasPlanoAntigoAlerta());
 
         BigDecimal adesaoAdministrativa = diarios30Dias == 0
                 ? BigDecimal.ZERO
@@ -561,8 +566,8 @@ public class JdbcVisaoNutriProAdapter implements
                 .multiply(BigDecimal.valueOf(100))
                 .divide(BigDecimal.valueOf(diarios30Dias), 2, java.math.RoundingMode.HALF_EVEN);
         BigDecimal receitaPrevista = BigDecimal.valueOf(retornos30Dias)
-                .multiply(new BigDecimal("160.00"))
-                .add(BigDecimal.valueOf(pacotesEmRenovacao).multiply(new BigDecimal("480.00")));
+                .multiply(configuracao.ticketRetornoPrevisto())
+                .add(BigDecimal.valueOf(pacotesEmRenovacao).multiply(configuracao.ticketPacotePrevisto()));
 
         List<IndicadorComercialNutriProResult> indicadores = List.of(
                 indicadorComercial("pacientesAtivos", "Pacientes ativos", BigDecimal.valueOf(pacientesAtivos), "pacientes", "Carteira Nutri ativa na empresa selecionada.", pacientesAtivos > 0 ? "SAUDAVEL" : "ALERTA"),
@@ -574,7 +579,7 @@ public class JdbcVisaoNutriProAdapter implements
         );
 
         List<OportunidadeComercialNutriProResult> oportunidades = new ArrayList<>();
-        oportunidades.addAll(listarOportunidadesSemRetorno(empresaId));
+        oportunidades.addAll(listarOportunidadesSemRetorno(empresaId, configuracao.diasSemRetornoAlerta()));
         oportunidades.addAll(listarOportunidadesDiarioPendente(empresaId));
 
         return new VisaoComercialNutriProResult(
@@ -582,10 +587,110 @@ public class JdbcVisaoNutriProAdapter implements
                 Instant.now(clock),
                 indicadores,
                 oportunidades.stream().limit(8).toList(),
-                precificacoesComerciaisPadrao(),
-                listarRenovacoesComerciais(empresaId),
-                templatesComerciaisNutri()
+                configuracao.precificacoes(),
+                listarRenovacoesComerciais(empresaId, configuracao.diasPlanoAntigoAlerta()),
+                configuracao.templates()
         );
+    }
+
+    @Override
+    public ConfiguracaoComercialNutriProResult consultarConfiguracaoComercial(UUID empresaId, Clock clock) {
+        ConfiguracaoComercialNutriProResult base = carregarConfiguracaoComercial(empresaId, clock);
+        List<PrecificacaoComercialNutriProResult> precificacoes = listarPrecificacoesComerciaisConfiguradas(empresaId);
+        List<TemplateComunicacaoNutriProResult> templates = listarTemplatesComerciaisConfigurados(empresaId);
+
+        return new ConfiguracaoComercialNutriProResult(
+                empresaId,
+                base.diasSemRetornoAlerta(),
+                base.diasPlanoAntigoAlerta(),
+                base.ticketRetornoPrevisto(),
+                base.ticketPacotePrevisto(),
+                precificacoes.isEmpty() ? precificacoesComerciaisPadrao() : precificacoes,
+                templates.isEmpty() ? templatesComerciaisNutri() : templates,
+                base.atualizadoEm()
+        );
+    }
+
+    @Override
+    public ConfiguracaoComercialNutriProResult salvarConfiguracaoComercial(
+            UUID id,
+            UUID empresaId,
+            int diasSemRetornoAlerta,
+            int diasPlanoAntigoAlerta,
+            BigDecimal ticketRetornoPrevisto,
+            BigDecimal ticketPacotePrevisto,
+            List<PrecificacaoComercialNutriProResult> precificacoes,
+            List<TemplateComunicacaoNutriProResult> templates,
+            Clock clock
+    ) {
+        Instant agora = Instant.now(clock);
+        jdbcTemplate.update("""
+                insert into nutri_configuracoes_comerciais (
+                    id, empresa_id, dias_sem_retorno_alerta, dias_plano_antigo_alerta,
+                    ticket_retorno_previsto, ticket_pacote_previsto, criado_em, atualizado_em
+                ) values (?, ?, ?, ?, ?, ?, ?, ?)
+                on conflict (empresa_id) do update set
+                    dias_sem_retorno_alerta = excluded.dias_sem_retorno_alerta,
+                    dias_plano_antigo_alerta = excluded.dias_plano_antigo_alerta,
+                    ticket_retorno_previsto = excluded.ticket_retorno_previsto,
+                    ticket_pacote_previsto = excluded.ticket_pacote_previsto,
+                    atualizado_em = excluded.atualizado_em
+                """,
+                id,
+                empresaId,
+                diasSemRetornoAlerta,
+                diasPlanoAntigoAlerta,
+                ticketRetornoPrevisto,
+                ticketPacotePrevisto,
+                Timestamp.from(agora),
+                Timestamp.from(agora)
+        );
+
+        jdbcTemplate.update("delete from nutri_precificacoes_comerciais where empresa_id = ?", empresaId);
+        for (int i = 0; i < precificacoes.size(); i++) {
+            PrecificacaoComercialNutriProResult precificacao = precificacoes.get(i);
+            jdbcTemplate.update("""
+                    insert into nutri_precificacoes_comerciais (
+                        id, empresa_id, codigo, titulo, preco_minimo, preco_recomendado,
+                        margem_alvo_percentual, descricao, ativo, ordenacao, criado_em, atualizado_em
+                    ) values (?, ?, ?, ?, ?, ?, ?, ?, true, ?, ?, ?)
+                    """,
+                    UUID.randomUUID(),
+                    empresaId,
+                    precificacao.codigo(),
+                    precificacao.titulo(),
+                    precificacao.precoMinimo(),
+                    precificacao.precoRecomendado(),
+                    precificacao.margemAlvoPercentual(),
+                    precificacao.descricao(),
+                    i + 1,
+                    Timestamp.from(agora),
+                    Timestamp.from(agora)
+            );
+        }
+
+        jdbcTemplate.update("delete from nutri_templates_comerciais where empresa_id = ?", empresaId);
+        for (int i = 0; i < templates.size(); i++) {
+            TemplateComunicacaoNutriProResult template = templates.get(i);
+            jdbcTemplate.update("""
+                    insert into nutri_templates_comerciais (
+                        id, empresa_id, codigo, titulo, contexto, texto, exige_aprovacao_humana,
+                        envio_automatico, ativo, ordenacao, criado_em, atualizado_em
+                    ) values (?, ?, ?, ?, ?, ?, true, false, true, ?, ?, ?)
+                    """,
+                    UUID.randomUUID(),
+                    empresaId,
+                    template.codigo(),
+                    template.titulo(),
+                    template.contexto(),
+                    template.texto(),
+                    i + 1,
+                    Timestamp.from(agora),
+                    Timestamp.from(agora)
+            );
+        }
+
+        return consultarConfiguracaoComercial(empresaId, clock);
     }
 
     @Override
@@ -1018,7 +1123,96 @@ public class JdbcVisaoNutriProAdapter implements
         return new IndicadorComercialNutriProResult(codigo, titulo, valor, unidade, descricao, status);
     }
 
-    private List<OportunidadeComercialNutriProResult> listarOportunidadesSemRetorno(UUID empresaId) {
+    private ConfiguracaoComercialNutriProResult carregarConfiguracaoComercial(UUID empresaId, Clock clock) {
+        try {
+            return jdbcTemplate.queryForObject("""
+                    select empresa_id,
+                           dias_sem_retorno_alerta,
+                           dias_plano_antigo_alerta,
+                           ticket_retorno_previsto,
+                           ticket_pacote_previsto,
+                           atualizado_em
+                    from nutri_configuracoes_comerciais
+                    where empresa_id = ?
+                    """, (rs, rowNum) -> new ConfiguracaoComercialNutriProResult(
+                    rs.getObject("empresa_id", UUID.class),
+                    rs.getInt("dias_sem_retorno_alerta"),
+                    rs.getInt("dias_plano_antigo_alerta"),
+                    bigDecimal(rs, "ticket_retorno_previsto"),
+                    bigDecimal(rs, "ticket_pacote_previsto"),
+                    List.of(),
+                    List.of(),
+                    rs.getTimestamp("atualizado_em").toInstant()
+            ), empresaId);
+        } catch (EmptyResultDataAccessException exception) {
+            return new ConfiguracaoComercialNutriProResult(
+                    empresaId,
+                    DIAS_SEM_RETORNO_PADRAO,
+                    DIAS_PLANO_ANTIGO_PADRAO,
+                    TICKET_RETORNO_PADRAO,
+                    TICKET_PACOTE_PADRAO,
+                    List.of(),
+                    List.of(),
+                    Instant.now(clock)
+            );
+        }
+    }
+
+    private List<PrecificacaoComercialNutriProResult> listarPrecificacoesComerciaisConfiguradas(UUID empresaId) {
+        return jdbcTemplate.query("""
+                select codigo, titulo, preco_minimo, preco_recomendado, margem_alvo_percentual, descricao
+                from nutri_precificacoes_comerciais
+                where empresa_id = ?
+                  and ativo = true
+                order by ordenacao, titulo
+                """, (rs, rowNum) -> new PrecificacaoComercialNutriProResult(
+                rs.getString("codigo"),
+                rs.getString("titulo"),
+                bigDecimal(rs, "preco_minimo"),
+                bigDecimal(rs, "preco_recomendado"),
+                bigDecimal(rs, "margem_alvo_percentual"),
+                rs.getString("descricao")
+        ), empresaId);
+    }
+
+    private List<TemplateComunicacaoNutriProResult> listarTemplatesComerciaisConfigurados(UUID empresaId) {
+        return jdbcTemplate.query("""
+                select codigo, titulo, contexto, texto, exige_aprovacao_humana, envio_automatico
+                from nutri_templates_comerciais
+                where empresa_id = ?
+                  and ativo = true
+                order by ordenacao, titulo
+                """, (rs, rowNum) -> new TemplateComunicacaoNutriProResult(
+                rs.getString("codigo"),
+                rs.getString("titulo"),
+                rs.getString("contexto"),
+                rs.getString("texto"),
+                rs.getBoolean("exige_aprovacao_humana"),
+                rs.getBoolean("envio_automatico")
+        ), empresaId);
+    }
+
+    private long contarPacientesSemRetornoAlerta(UUID empresaId, int diasSemRetornoAlerta) {
+        return contar("""
+                select count(*)
+                from (
+                    select paciente.id,
+                           max(agenda.inicio) as ultimo_atendimento
+                    from clientes_pacientes paciente
+                    left join agenda_compromissos agenda on agenda.cliente_paciente_id = paciente.id
+                        and agenda.empresa_id = paciente.empresa_id
+                        and agenda.status <> 'CANCELADO'
+                    where paciente.empresa_id = ?
+                      and paciente.area = ?
+                      and paciente.ativo = true
+                    group by paciente.id
+                    having count(case when agenda.inicio::date >= current_date then 1 end) = 0
+                       and (max(agenda.inicio) is null or max(agenda.inicio)::date <= current_date - ?)
+                ) sinais
+                """, empresaId, AREA_NUTRI, diasSemRetornoAlerta);
+    }
+
+    private List<OportunidadeComercialNutriProResult> listarOportunidadesSemRetorno(UUID empresaId, int diasSemRetornoAlerta) {
         return jdbcTemplate.query("""
                 select paciente.id as paciente_id,
                        paciente.nome as paciente_nome,
@@ -1032,6 +1226,7 @@ public class JdbcVisaoNutriProAdapter implements
                   and paciente.ativo = true
                 group by paciente.id, paciente.nome
                 having count(case when agenda.inicio::date >= current_date then 1 end) = 0
+                   and (max(agenda.inicio) is null or max(agenda.inicio)::date <= current_date - ?)
                 order by max(agenda.inicio) nulls first
                 limit 5
                 """, (rs, rowNum) -> {
@@ -1048,7 +1243,7 @@ public class JdbcVisaoNutriProAdapter implements
                             "Validar contexto e oferecer retorno de acompanhamento.",
                             evidencia
                     );
-                }, empresaId, AREA_NUTRI);
+                }, empresaId, AREA_NUTRI, diasSemRetornoAlerta);
     }
 
     private List<OportunidadeComercialNutriProResult> listarOportunidadesDiarioPendente(UUID empresaId) {
@@ -1078,7 +1273,7 @@ public class JdbcVisaoNutriProAdapter implements
                 ), empresaId, AREA_NUTRI);
     }
 
-    private long contarPacotesEmRenovacao(UUID empresaId) {
+    private long contarPacotesEmRenovacao(UUID empresaId, int diasPlanoAntigoAlerta) {
         return contar("""
                 select count(distinct plano.id)
                 from nutri_planos_alimentares plano
@@ -1089,7 +1284,7 @@ public class JdbcVisaoNutriProAdapter implements
                   and paciente.ativo = true
                   and plano.status = 'ATIVO'
                   and (
-                    plano.atualizado_em < now() - interval '30 days'
+                    plano.atualizado_em < now() - make_interval(days => ?)
                     or not exists (
                         select 1
                         from agenda_compromissos agenda
@@ -1099,17 +1294,17 @@ public class JdbcVisaoNutriProAdapter implements
                           and agenda.inicio::date >= current_date
                     )
                   )
-                """, empresaId, AREA_NUTRI);
+                """, empresaId, AREA_NUTRI, diasPlanoAntigoAlerta);
     }
 
-    private List<RenovacaoComercialNutriProResult> listarRenovacoesComerciais(UUID empresaId) {
+    private List<RenovacaoComercialNutriProResult> listarRenovacoesComerciais(UUID empresaId, int diasPlanoAntigoAlerta) {
         return jdbcTemplate.query("""
                 select paciente.id as paciente_id,
                        paciente.nome as paciente_nome,
                        plano.id as plano_id,
                        plano.objetivo,
                        plano.atualizado_em,
-                       plano.atualizado_em < now() - interval '30 days' as plano_desatualizado,
+                       plano.atualizado_em < now() - make_interval(days => ?) as plano_desatualizado,
                        exists (
                            select 1
                            from agenda_compromissos agenda
@@ -1145,7 +1340,7 @@ public class JdbcVisaoNutriProAdapter implements
                             descricao,
                             proximaAcao
                     );
-                }, empresaId, AREA_NUTRI);
+                }, diasPlanoAntigoAlerta, empresaId, AREA_NUTRI);
     }
 
     private List<PrecificacaoComercialNutriProResult> precificacoesComerciaisPadrao() {

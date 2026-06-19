@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.PutMapping;
 
 import br.com.atendepro.modules.nutri.application.command.DetalharAvaliacaoAntropometricaNutriProCommand;
 import br.com.atendepro.modules.nutri.application.command.DetalharPlanoAlimentarNutriProCommand;
@@ -43,6 +44,8 @@ import br.com.atendepro.modules.nutri.application.port.in.ListarAvaliacoesAntrop
 import br.com.atendepro.modules.nutri.application.port.in.ListarPlanosAlimentaresNutriProUseCase;
 import br.com.atendepro.modules.nutri.application.port.in.ListarPacientesNutriProUseCase;
 import br.com.atendepro.modules.nutri.adapter.in.web.ExperienciaPacienteNutriProWeb.CriarLembreteNutriProRequest;
+import br.com.atendepro.modules.nutri.adapter.in.web.ExperienciaPacienteNutriProWeb.AtualizarConfiguracaoComercialNutriProRequest;
+import br.com.atendepro.modules.nutri.adapter.in.web.ExperienciaPacienteNutriProWeb.ConfiguracaoComercialNutriProResponse;
 import br.com.atendepro.modules.nutri.adapter.in.web.ExperienciaPacienteNutriProWeb.CriarExameAvancadoNutriProRequest;
 import br.com.atendepro.modules.nutri.adapter.in.web.ExperienciaPacienteNutriProWeb.CriarMaterialEducativoNutriProRequest;
 import br.com.atendepro.modules.nutri.adapter.in.web.ExperienciaPacienteNutriProWeb.CriarMetaNutriProRequest;
@@ -135,6 +138,25 @@ public class NutriProController {
     ) {
         return ResponseEntity.ok(VisaoComercialNutriProResponse.de(
                 gerenciarExperienciaPacienteNutriProUseCase.consultarVisaoComercial(new ConsultarComercialNutriProCommand(empresaId))
+        ));
+    }
+
+    @GetMapping("/comercial/configuracao")
+    public ResponseEntity<ConfiguracaoComercialNutriProResponse> consultarConfiguracaoComercial(
+            @RequestParam(required = false) UUID empresaId
+    ) {
+        return ResponseEntity.ok(ConfiguracaoComercialNutriProResponse.de(
+                gerenciarExperienciaPacienteNutriProUseCase.consultarConfiguracaoComercial(new ConsultarComercialNutriProCommand(empresaId))
+        ));
+    }
+
+    @PutMapping("/comercial/configuracao")
+    public ResponseEntity<ConfiguracaoComercialNutriProResponse> atualizarConfiguracaoComercial(
+            @RequestParam(required = false) UUID empresaId,
+            @Valid @RequestBody AtualizarConfiguracaoComercialNutriProRequest request
+    ) {
+        return ResponseEntity.ok(ConfiguracaoComercialNutriProResponse.de(
+                gerenciarExperienciaPacienteNutriProUseCase.atualizarConfiguracaoComercial(request.paraCommand(empresaId))
         ));
     }
 

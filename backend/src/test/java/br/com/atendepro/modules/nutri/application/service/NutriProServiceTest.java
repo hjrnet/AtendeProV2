@@ -34,6 +34,9 @@ import br.com.atendepro.modules.nutri.application.command.ConsultarVisaoNutriPro
 import br.com.atendepro.modules.nutri.application.command.ListarAvaliacoesAntropometricasNutriProCommand;
 import br.com.atendepro.modules.nutri.application.command.ListarPlanosAlimentaresNutriProCommand;
 import br.com.atendepro.modules.nutri.application.command.ListarPacientesNutriProCommand;
+import br.com.atendepro.modules.nutri.application.command.ExperienciaPacienteNutriProCommands.AtualizarConfiguracaoComercialNutriProCommand;
+import br.com.atendepro.modules.nutri.application.command.ExperienciaPacienteNutriProCommands.AtualizarPrecificacaoComercialNutriProCommand;
+import br.com.atendepro.modules.nutri.application.command.ExperienciaPacienteNutriProCommands.AtualizarTemplateComercialNutriProCommand;
 import br.com.atendepro.modules.nutri.domain.model.AvaliacaoAntropometricaNutriPro;
 import br.com.atendepro.modules.nutri.domain.model.ItemPlanoAlimentarNutriPro;
 import br.com.atendepro.modules.nutri.domain.model.ObjetivoNutricionalNutriPro;
@@ -43,6 +46,9 @@ import br.com.atendepro.modules.nutri.domain.model.SexoBiologicoNutriPro;
 import br.com.atendepro.modules.nutri.domain.model.StatusPlanoAlimentarNutriPro;
 import br.com.atendepro.modules.nutri.domain.model.TipoItemPlanoAlimentarNutriPro;
 import br.com.atendepro.modules.nutri.application.result.DadosProntuarioNutriProResult;
+import br.com.atendepro.modules.nutri.application.result.ExperienciaPacienteNutriProResults.ConfiguracaoComercialNutriProResult;
+import br.com.atendepro.modules.nutri.application.result.ExperienciaPacienteNutriProResults.PrecificacaoComercialNutriProResult;
+import br.com.atendepro.modules.nutri.application.result.ExperienciaPacienteNutriProResults.TemplateComunicacaoNutriProResult;
 import br.com.atendepro.modules.nutri.application.result.MetricasNutriProResult;
 import br.com.atendepro.modules.nutri.application.result.PacienteProntuarioNutriProResult;
 import br.com.atendepro.modules.nutri.application.result.PacienteNutriResumoResult;
@@ -222,8 +228,44 @@ class NutriProServiceTest {
                 .hasMessage("Usuario nao possui permissao para executar esta acao.");
     }
 
+    @Test
+    void deveAtualizarConfiguracaoComercialComTemplatesSempreManuais() {
+        TenantContextHolder.definir(new TenantContext(EMPRESA_ID, UUID.randomUUID(), Set.of(PerfilAcesso.PROFISSIONAL)));
+        AtomicReference<ConfiguracaoComercialNutriProResult> configuracaoSalva = new AtomicReference<>();
+        NutriProService service = service(metricasComDados(), experienciaPacientePort(configuracaoSalva));
+
+        var result = service.atualizarConfiguracaoComercial(configuracaoComercialCommand(new BigDecimal("49.90")));
+
+        assertThat(configuracaoSalva.get()).isNotNull();
+        assertThat(result.empresaId()).isEqualTo(EMPRESA_ID);
+        assertThat(result.diasSemRetornoAlerta()).isEqualTo(45);
+        assertThat(result.ticketRetornoPrevisto()).isEqualByComparingTo("175.00");
+        assertThat(result.precificacoes()).hasSize(1);
+        assertThat(result.precificacoes().get(0).codigo()).isEqualTo("retorno-premium");
+        assertThat(result.templates()).hasSize(1);
+        assertThat(result.templates().get(0).exigeAprovacaoHumana()).isTrue();
+        assertThat(result.templates().get(0).envioAutomatico()).isFalse();
+    }
+
+    @Test
+    void naoDeveAtualizarConfiguracaoComercialComMargemMaiorOuIgualACem() {
+        TenantContextHolder.definir(new TenantContext(EMPRESA_ID, UUID.randomUUID(), Set.of(PerfilAcesso.PROFISSIONAL)));
+        NutriProService service = service(metricasComDados(), experienciaPacientePort(new AtomicReference<>()));
+
+        assertThatThrownBy(() -> service.atualizarConfiguracaoComercial(configuracaoComercialCommand(new BigDecimal("100.00"))))
+                .isInstanceOf(BusinessException.class)
+                .hasMessage("Margem alvo deve ser positiva e menor que 100%.");
+    }
+
     private NutriProService service(MetricasNutriProResult metricas) {
         return service(metricas, new AtomicReference<>(), true);
+    }
+
+    private NutriProService service(
+            MetricasNutriProResult metricas,
+            br.com.atendepro.modules.nutri.application.port.out.ExperienciaPacienteNutriProPort experienciaPacientePort
+    ) {
+        return service(metricas, new AtomicReference<>(), new AtomicReference<>(), true, experienciaPacientePort);
     }
 
     private NutriProService service(
@@ -239,6 +281,16 @@ class NutriProServiceTest {
             AtomicReference<AvaliacaoAntropometricaNutriPro> avaliacaoSalva,
             AtomicReference<PlanoAlimentarNutriPro> planoSalvo,
             boolean pacienteExiste
+    ) {
+        return service(metricas, avaliacaoSalva, planoSalvo, pacienteExiste, experienciaPacientePort());
+    }
+
+    private NutriProService service(
+            MetricasNutriProResult metricas,
+            AtomicReference<AvaliacaoAntropometricaNutriPro> avaliacaoSalva,
+            AtomicReference<PlanoAlimentarNutriPro> planoSalvo,
+            boolean pacienteExiste,
+            br.com.atendepro.modules.nutri.application.port.out.ExperienciaPacienteNutriProPort experienciaPacientePort
     ) {
         return new NutriProService(
                 (empresaId, hoje) -> {
@@ -283,7 +335,7 @@ class NutriProServiceTest {
                     assertThat(pacienteId).isEqualTo(PACIENTE_ID);
                     return Optional.of(planoExistente());
                 },
-                experienciaPacientePort(),
+                experienciaPacientePort,
                 new TenantAccessService(),
                 new PermissaoAcessoService(),
                 CLOCK
@@ -291,6 +343,12 @@ class NutriProServiceTest {
     }
 
     private br.com.atendepro.modules.nutri.application.port.out.ExperienciaPacienteNutriProPort experienciaPacientePort() {
+        return experienciaPacientePort(new AtomicReference<>());
+    }
+
+    private br.com.atendepro.modules.nutri.application.port.out.ExperienciaPacienteNutriProPort experienciaPacientePort(
+            AtomicReference<ConfiguracaoComercialNutriProResult> configuracaoSalva
+    ) {
         return new br.com.atendepro.modules.nutri.application.port.out.ExperienciaPacienteNutriProPort() {
             @Override
             public Optional<PlanoAlimentarNutriPro> publicarPlanoAlimentar(UUID empresaId, UUID pacienteId, UUID planoId) {
@@ -422,7 +480,59 @@ class NutriProServiceTest {
             ) {
                 return List.of();
             }
+
+            @Override
+            public ConfiguracaoComercialNutriProResult salvarConfiguracaoComercial(
+                    UUID id,
+                    UUID empresaId,
+                    int diasSemRetornoAlerta,
+                    int diasPlanoAntigoAlerta,
+                    BigDecimal ticketRetornoPrevisto,
+                    BigDecimal ticketPacotePrevisto,
+                    List<PrecificacaoComercialNutriProResult> precificacoes,
+                    List<TemplateComunicacaoNutriProResult> templates,
+                    Clock clock
+            ) {
+                ConfiguracaoComercialNutriProResult result = new ConfiguracaoComercialNutriProResult(
+                        empresaId,
+                        diasSemRetornoAlerta,
+                        diasPlanoAntigoAlerta,
+                        ticketRetornoPrevisto,
+                        ticketPacotePrevisto,
+                        precificacoes,
+                        templates,
+                        Instant.now(clock)
+                );
+                configuracaoSalva.set(result);
+                return result;
+            }
         };
+    }
+
+    private AtualizarConfiguracaoComercialNutriProCommand configuracaoComercialCommand(BigDecimal margem) {
+        return new AtualizarConfiguracaoComercialNutriProCommand(
+                null,
+                45,
+                60,
+                new BigDecimal("175.00"),
+                new BigDecimal("540.00"),
+                List.of(new AtualizarPrecificacaoComercialNutriProCommand(
+                        "retorno-premium",
+                        "Retorno premium",
+                        new BigDecimal("120.00"),
+                        new BigDecimal("175.00"),
+                        margem,
+                        "Oferta administrativa para retorno premium."
+                )),
+                List.of(new AtualizarTemplateComercialNutriProCommand(
+                        "retorno-manual",
+                        "Retorno manual",
+                        "Paciente sem retorno futuro.",
+                        "Mensagem revisada por humano antes do envio.",
+                        false,
+                        true
+                ))
+        );
     }
 
     private MetricasNutriProResult metricasComDados() {

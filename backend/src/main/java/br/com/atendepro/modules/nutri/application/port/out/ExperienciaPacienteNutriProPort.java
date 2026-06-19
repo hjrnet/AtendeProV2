@@ -9,6 +9,7 @@ import java.util.UUID;
 
 import br.com.atendepro.modules.nutri.application.result.ExperienciaPacienteNutriProResults.EvolucaoPacienteResult;
 import br.com.atendepro.modules.nutri.application.result.ExperienciaPacienteNutriProResults.ExameAvancadoResult;
+import br.com.atendepro.modules.nutri.application.result.ExperienciaPacienteNutriProResults.ConfiguracaoComercialNutriProResult;
 import br.com.atendepro.modules.nutri.application.result.ExperienciaPacienteNutriProResults.LembreteAcompanhamentoResult;
 import br.com.atendepro.modules.nutri.application.result.ExperienciaPacienteNutriProResults.ListaComprasResult;
 import br.com.atendepro.modules.nutri.application.result.ExperienciaPacienteNutriProResults.MaterialEducativoResult;
@@ -17,6 +18,8 @@ import br.com.atendepro.modules.nutri.application.result.ExperienciaPacienteNutr
 import br.com.atendepro.modules.nutri.application.result.ExperienciaPacienteNutriProResults.RelatorioGerencialNutriProResult;
 import br.com.atendepro.modules.nutri.application.result.ExperienciaPacienteNutriProResults.RegistroDiarioResult;
 import br.com.atendepro.modules.nutri.application.result.ExperienciaPacienteNutriProResults.SubstituicaoAlimentarResult;
+import br.com.atendepro.modules.nutri.application.result.ExperienciaPacienteNutriProResults.PrecificacaoComercialNutriProResult;
+import br.com.atendepro.modules.nutri.application.result.ExperienciaPacienteNutriProResults.TemplateComunicacaoNutriProResult;
 import br.com.atendepro.modules.nutri.application.result.ExperienciaPacienteNutriProResults.VisaoComercialNutriProResult;
 import br.com.atendepro.modules.nutri.domain.model.PlanoAlimentarNutriPro;
 
@@ -94,6 +97,24 @@ public interface ExperienciaPacienteNutriProPort {
 
     default VisaoComercialNutriProResult consultarVisaoComercial(UUID empresaId, Clock clock) {
         return new VisaoComercialNutriProResult(empresaId, java.time.Instant.now(clock), List.of(), List.of(), List.of(), List.of(), List.of());
+    }
+
+    default ConfiguracaoComercialNutriProResult consultarConfiguracaoComercial(UUID empresaId, Clock clock) {
+        return new ConfiguracaoComercialNutriProResult(empresaId, 30, 30, BigDecimal.valueOf(160), BigDecimal.valueOf(480), List.of(), List.of(), java.time.Instant.now(clock));
+    }
+
+    default ConfiguracaoComercialNutriProResult salvarConfiguracaoComercial(
+            UUID id,
+            UUID empresaId,
+            int diasSemRetornoAlerta,
+            int diasPlanoAntigoAlerta,
+            BigDecimal ticketRetornoPrevisto,
+            BigDecimal ticketPacotePrevisto,
+            List<PrecificacaoComercialNutriProResult> precificacoes,
+            List<TemplateComunicacaoNutriProResult> templates,
+            Clock clock
+    ) {
+        throw new UnsupportedOperationException("Configuracao comercial Nutri nao implementada neste adapter.");
     }
 
     List<RegistroDiarioResult> listarDiarioAlimentar(UUID empresaId, UUID pacienteId);

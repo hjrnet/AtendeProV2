@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Optional;
 
 import br.com.atendepro.modules.nutri.application.command.ExperienciaPacienteNutriProCommands.ArquivarPlanoAlimentarCommand;
+import br.com.atendepro.modules.nutri.application.command.ExperienciaPacienteNutriProCommands.AtualizarConfiguracaoComercialNutriProCommand;
 import br.com.atendepro.modules.nutri.application.command.ExperienciaPacienteNutriProCommands.ConsultarComercialNutriProCommand;
 import br.com.atendepro.modules.nutri.application.command.ExperienciaPacienteNutriProCommands.ConsultarPacienteCommand;
 import br.com.atendepro.modules.nutri.application.command.ExperienciaPacienteNutriProCommands.ConsultarRelatorioGerencialCommand;
@@ -24,6 +25,7 @@ import br.com.atendepro.modules.nutri.application.command.ExperienciaPacienteNut
 import br.com.atendepro.modules.nutri.application.command.ExperienciaPacienteNutriProCommands.VersionarPlanoAlimentarCommand;
 import br.com.atendepro.modules.nutri.application.result.ExperienciaPacienteNutriProResults.EvolucaoPacienteResult;
 import br.com.atendepro.modules.nutri.application.result.ExperienciaPacienteNutriProResults.ExameAvancadoResult;
+import br.com.atendepro.modules.nutri.application.result.ExperienciaPacienteNutriProResults.ConfiguracaoComercialNutriProResult;
 import br.com.atendepro.modules.nutri.application.result.ExperienciaPacienteNutriProResults.LembreteAcompanhamentoResult;
 import br.com.atendepro.modules.nutri.application.result.ExperienciaPacienteNutriProResults.ListaComprasResult;
 import br.com.atendepro.modules.nutri.application.result.ExperienciaPacienteNutriProResults.MaterialEducativoResult;
@@ -70,6 +72,10 @@ public interface GerenciarExperienciaPacienteNutriProUseCase {
     RelatorioGerencialNutriProResult consultarRelatorioGerencial(ConsultarRelatorioGerencialCommand command);
 
     VisaoComercialNutriProResult consultarVisaoComercial(ConsultarComercialNutriProCommand command);
+
+    ConfiguracaoComercialNutriProResult consultarConfiguracaoComercial(ConsultarComercialNutriProCommand command);
+
+    ConfiguracaoComercialNutriProResult atualizarConfiguracaoComercial(AtualizarConfiguracaoComercialNutriProCommand command);
 
     List<RegistroDiarioResult> listarDiarioAlimentar(ConsultarPacienteCommand command);
 

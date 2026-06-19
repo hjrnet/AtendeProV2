@@ -4,10 +4,10 @@
 AtendePro — SaaS profissional completo.
 
 ## Release atual
-R45 — Nutri Comercial MVP no Produto (concluida).
+R46 — Nutri Configuracao Comercial por Empresa (concluida).
 
 ## Última task concluída
-TASK-R45-009 — Validar e encerrar R45.
+TASK-R46-009 — Validar e encerrar R46.
 
 ## Próxima task recomendada
 A_DEFINIR.
@@ -1246,4 +1246,23 @@ autopilot release para concluir tasks pendentes de uma release com limite contro
   - `docs/product/NUTRI_COMERCIAL_MVP_R45.md`
   - `docs/production/R45_NUTRI_COMERCIAL_MVP_VALIDACAO.md`
   - `docs/codex/tasks/TASK-R45-001.md` ate `docs/codex/tasks/TASK-R45-009.md`
+- Proxima release recomendada: A_DEFINIR.
+
+## Atualizacao R46 conclusao - 2026-06-18
+
+- Release R46 executada para transformar precificacao Nutri e renovacao em configuracao comercial editavel por empresa.
+- TASK-R46-001 concluida com formalizacao da release e backlog oficial.
+- TASK-R46-002 concluida com persistencia tenant-scoped para configuracao, precificacoes e templates comerciais Nutri.
+- TASK-R46-003 concluida com endpoints `GET /api/nutri-pro/comercial/configuracao` e `PUT /api/nutri-pro/comercial/configuracao`.
+- TASK-R46-004 concluida fazendo `/api/nutri-pro/comercial` usar dias, tickets, precos e templates configurados por empresa.
+- TASK-R46-005 concluida com validacoes de dias, dinheiro, margem, codigos unicos e bloqueio de envio automatico.
+- TASK-R46-006 concluida com client web tipado para consultar e salvar configuracao comercial.
+- TASK-R46-007 concluida com editor web no painel Nutri Comercial para regras, tickets, precos e templates.
+- TASK-R46-008 concluida com documentacao de produto e validacao operacional.
+- TASK-R46-009 concluida com governanca atualizada e proxima release como `A_DEFINIR`.
+- Artefatos principais:
+  - `docs/releases/R46.md`
+  - `docs/product/NUTRI_CONFIGURACAO_COMERCIAL_R46.md`
+  - `docs/production/R46_NUTRI_CONFIGURACAO_COMERCIAL_VALIDACAO.md`
+  - `docs/codex/tasks/TASK-R46-001.md` ate `docs/codex/tasks/TASK-R46-009.md`
 - Proxima release recomendada: A_DEFINIR.

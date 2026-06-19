@@ -25,6 +25,9 @@ import br.com.atendepro.modules.nutri.application.command.CriarRefeicaoPlanoAlim
 import br.com.atendepro.modules.nutri.application.command.DetalharAvaliacaoAntropometricaNutriProCommand;
 import br.com.atendepro.modules.nutri.application.command.DetalharPlanoAlimentarNutriProCommand;
 import br.com.atendepro.modules.nutri.application.command.ExperienciaPacienteNutriProCommands.ConsultarPacienteCommand;
+import br.com.atendepro.modules.nutri.application.command.ExperienciaPacienteNutriProCommands.AtualizarConfiguracaoComercialNutriProCommand;
+import br.com.atendepro.modules.nutri.application.command.ExperienciaPacienteNutriProCommands.AtualizarPrecificacaoComercialNutriProCommand;
+import br.com.atendepro.modules.nutri.application.command.ExperienciaPacienteNutriProCommands.AtualizarTemplateComercialNutriProCommand;
 import br.com.atendepro.modules.nutri.application.command.ExperienciaPacienteNutriProCommands.ConsultarComercialNutriProCommand;
 import br.com.atendepro.modules.nutri.application.command.ExperienciaPacienteNutriProCommands.ConsultarRelatorioGerencialCommand;
 import br.com.atendepro.modules.nutri.application.command.ExperienciaPacienteNutriProCommands.CriarExameAvancadoCommand;
@@ -75,6 +78,7 @@ import br.com.atendepro.modules.nutri.application.result.AvaliacaoAntropometrica
 import br.com.atendepro.modules.nutri.application.result.DadosProntuarioNutriProResult;
 import br.com.atendepro.modules.nutri.application.result.ExperienciaPacienteNutriProResults.EvolucaoPacienteResult;
 import br.com.atendepro.modules.nutri.application.result.ExperienciaPacienteNutriProResults.ExameAvancadoResult;
+import br.com.atendepro.modules.nutri.application.result.ExperienciaPacienteNutriProResults.ConfiguracaoComercialNutriProResult;
 import br.com.atendepro.modules.nutri.application.result.ExperienciaPacienteNutriProResults.LembreteAcompanhamentoResult;
 import br.com.atendepro.modules.nutri.application.result.ExperienciaPacienteNutriProResults.ListaComprasResult;
 import br.com.atendepro.modules.nutri.application.result.ExperienciaPacienteNutriProResults.MaterialEducativoResult;
@@ -84,6 +88,8 @@ import br.com.atendepro.modules.nutri.application.result.ExperienciaPacienteNutr
 import br.com.atendepro.modules.nutri.application.result.ExperienciaPacienteNutriProResults.RegistroDiarioResult;
 import br.com.atendepro.modules.nutri.application.result.ExperienciaPacienteNutriProResults.SubstituicaoAlimentarResult;
 import br.com.atendepro.modules.nutri.application.result.ExperienciaPacienteNutriProResults.VisaoComercialNutriProResult;
+import br.com.atendepro.modules.nutri.application.result.ExperienciaPacienteNutriProResults.PrecificacaoComercialNutriProResult;
+import br.com.atendepro.modules.nutri.application.result.ExperienciaPacienteNutriProResults.TemplateComunicacaoNutriProResult;
 import br.com.atendepro.modules.nutri.application.result.IndicadorNutriProResult;
 import br.com.atendepro.modules.nutri.application.result.MetricasNutriProResult;
 import br.com.atendepro.modules.nutri.application.result.PacienteNutriResumoResult;
@@ -527,6 +533,31 @@ public class NutriProService implements
     }
 
     @Override
+    public ConfiguracaoComercialNutriProResult consultarConfiguracaoComercial(ConsultarComercialNutriProCommand command) {
+        validarPermissao();
+        UUID empresaId = resolverEmpresaId(command.empresaId());
+        return experienciaPacienteNutriProPort.consultarConfiguracaoComercial(empresaId, clock);
+    }
+
+    @Override
+    @Transactional
+    public ConfiguracaoComercialNutriProResult atualizarConfiguracaoComercial(AtualizarConfiguracaoComercialNutriProCommand command) {
+        validarPermissao();
+        UUID empresaId = resolverEmpresaId(command.empresaId());
+        return experienciaPacienteNutriProPort.salvarConfiguracaoComercial(
+                UUID.randomUUID(),
+                empresaId,
+                inteiroEntre(command.diasSemRetornoAlerta(), 1, 365, "NUTRI_PRO_CONFIG_DIAS_RETORNO_INVALIDO", "Dias sem retorno deve ficar entre 1 e 365."),
+                inteiroEntre(command.diasPlanoAntigoAlerta(), 1, 365, "NUTRI_PRO_CONFIG_DIAS_PLANO_INVALIDO", "Dias de plano antigo deve ficar entre 1 e 365."),
+                valorPositivo(command.ticketRetornoPrevisto(), "NUTRI_PRO_CONFIG_TICKET_RETORNO_INVALIDO", "Ticket de retorno previsto deve ser positivo."),
+                valorPositivo(command.ticketPacotePrevisto(), "NUTRI_PRO_CONFIG_TICKET_PACOTE_INVALIDO", "Ticket de pacote previsto deve ser positivo."),
+                normalizarPrecificacoesComerciais(command.precificacoes()),
+                normalizarTemplatesComerciais(command.templates()),
+                clock
+        );
+    }
+
+    @Override
     public List<RegistroDiarioResult> listarDiarioAlimentar(ConsultarPacienteCommand command) {
         validarPermissao();
         UUID empresaId = resolverEmpresaId(command.empresaId());
@@ -917,8 +948,82 @@ public class NutriProService implements
         return valor.trim();
     }
 
+    private int inteiroEntre(Integer valor, int minimo, int maximo, String codigo, String mensagem) {
+        if (valor == null || valor < minimo || valor > maximo) {
+            throw new BusinessException(codigo, mensagem);
+        }
+        return valor;
+    }
+
+    private List<PrecificacaoComercialNutriProResult> normalizarPrecificacoesComerciais(List<AtualizarPrecificacaoComercialNutriProCommand> precificacoes) {
+        if (precificacoes == null || precificacoes.isEmpty()) {
+            throw new BusinessException("NUTRI_PRO_CONFIG_PRECIFICACOES_OBRIGATORIAS", "Informe ao menos uma precificacao comercial.");
+        }
+        Set<String> codigos = new HashSet<>();
+        return precificacoes.stream()
+                .map(precificacao -> {
+                    String codigo = codigoComercial(precificacao.codigo(), "NUTRI_PRO_CONFIG_PRECO_CODIGO_OBRIGATORIO", "Codigo da precificacao e obrigatorio.");
+                    if (!codigos.add(codigo)) {
+                        throw new BusinessException("NUTRI_PRO_CONFIG_PRECO_DUPLICADO", "Codigos de precificacao nao podem se repetir.");
+                    }
+                    BigDecimal precoMinimo = valorPositivo(precificacao.precoMinimo(), "NUTRI_PRO_CONFIG_PRECO_MINIMO_INVALIDO", "Preco minimo deve ser positivo.");
+                    BigDecimal precoRecomendado = valorPositivo(precificacao.precoRecomendado(), "NUTRI_PRO_CONFIG_PRECO_RECOMENDADO_INVALIDO", "Preco recomendado deve ser positivo.");
+                    BigDecimal margemAlvo = percentualComercial(precificacao.margemAlvoPercentual(), "NUTRI_PRO_CONFIG_MARGEM_INVALIDA", "Margem alvo deve ser positiva e menor que 100%.");
+                    if (precoRecomendado.compareTo(precoMinimo) < 0) {
+                        throw new BusinessException("NUTRI_PRO_CONFIG_PRECO_RECOMENDADO_MENOR", "Preco recomendado nao pode ser menor que o preco minimo.");
+                    }
+                    return new PrecificacaoComercialNutriProResult(
+                            codigo,
+                            validarTexto(precificacao.titulo(), "NUTRI_PRO_CONFIG_PRECO_TITULO_OBRIGATORIO", "Titulo da precificacao e obrigatorio."),
+                            precoMinimo,
+                            precoRecomendado,
+                            margemAlvo,
+                            textoOuNulo(precificacao.descricao())
+                    );
+                })
+                .toList();
+    }
+
+    private List<TemplateComunicacaoNutriProResult> normalizarTemplatesComerciais(List<AtualizarTemplateComercialNutriProCommand> templates) {
+        if (templates == null || templates.isEmpty()) {
+            throw new BusinessException("NUTRI_PRO_CONFIG_TEMPLATES_OBRIGATORIOS", "Informe ao menos um template comercial.");
+        }
+        Set<String> codigos = new HashSet<>();
+        return templates.stream()
+                .map(template -> {
+                    String codigo = codigoComercial(template.codigo(), "NUTRI_PRO_CONFIG_TEMPLATE_CODIGO_OBRIGATORIO", "Codigo do template e obrigatorio.");
+                    if (!codigos.add(codigo)) {
+                        throw new BusinessException("NUTRI_PRO_CONFIG_TEMPLATE_DUPLICADO", "Codigos de template nao podem se repetir.");
+                    }
+                    return new TemplateComunicacaoNutriProResult(
+                            codigo,
+                            validarTexto(template.titulo(), "NUTRI_PRO_CONFIG_TEMPLATE_TITULO_OBRIGATORIO", "Titulo do template e obrigatorio."),
+                            textoOuNulo(template.contexto()),
+                            validarTexto(template.texto(), "NUTRI_PRO_CONFIG_TEMPLATE_TEXTO_OBRIGATORIO", "Texto do template e obrigatorio."),
+                            true,
+                            false
+                    );
+                })
+                .toList();
+    }
+
+    private String codigoComercial(String valor, String codigo, String mensagem) {
+        String normalizado = validarTexto(valor, codigo, mensagem).trim().toLowerCase();
+        if (!normalizado.matches("[a-z0-9][a-z0-9-]{1,78}[a-z0-9]")) {
+            throw new BusinessException("NUTRI_PRO_CONFIG_CODIGO_INVALIDO", "Codigo deve usar letras minusculas, numeros e hifens.");
+        }
+        return normalizado;
+    }
+
     private BigDecimal valorPositivo(BigDecimal valor, String codigo, String mensagem) {
         if (valor == null || valor.signum() <= 0) {
+            throw new BusinessException(codigo, mensagem);
+        }
+        return valor;
+    }
+
+    private BigDecimal percentualComercial(BigDecimal valor, String codigo, String mensagem) {
+        if (valor == null || valor.signum() <= 0 || valor.compareTo(BigDecimal.valueOf(100)) >= 0) {
             throw new BusinessException(codigo, mensagem);
         }
         return valor;

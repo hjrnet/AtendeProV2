@@ -7,6 +7,9 @@ import java.util.List;
 import java.util.UUID;
 
 import br.com.atendepro.modules.nutri.application.command.ExperienciaPacienteNutriProCommands.CriarLembreteCommand;
+import br.com.atendepro.modules.nutri.application.command.ExperienciaPacienteNutriProCommands.AtualizarConfiguracaoComercialNutriProCommand;
+import br.com.atendepro.modules.nutri.application.command.ExperienciaPacienteNutriProCommands.AtualizarPrecificacaoComercialNutriProCommand;
+import br.com.atendepro.modules.nutri.application.command.ExperienciaPacienteNutriProCommands.AtualizarTemplateComercialNutriProCommand;
 import br.com.atendepro.modules.nutri.application.command.ExperienciaPacienteNutriProCommands.CriarExameAvancadoCommand;
 import br.com.atendepro.modules.nutri.application.command.ExperienciaPacienteNutriProCommands.CriarMaterialEducativoCommand;
 import br.com.atendepro.modules.nutri.application.command.ExperienciaPacienteNutriProCommands.CriarMetaCommand;
@@ -17,6 +20,7 @@ import br.com.atendepro.modules.nutri.application.command.ExperienciaPacienteNut
 import br.com.atendepro.modules.nutri.application.command.ExperienciaPacienteNutriProCommands.RevisarRegistroDiarioCommand;
 import br.com.atendepro.modules.nutri.application.result.ExperienciaPacienteNutriProResults.EvolucaoPacienteResult;
 import br.com.atendepro.modules.nutri.application.result.ExperienciaPacienteNutriProResults.ExameAvancadoResult;
+import br.com.atendepro.modules.nutri.application.result.ExperienciaPacienteNutriProResults.ConfiguracaoComercialNutriProResult;
 import br.com.atendepro.modules.nutri.application.result.ExperienciaPacienteNutriProResults.GrupoListaComprasResult;
 import br.com.atendepro.modules.nutri.application.result.ExperienciaPacienteNutriProResults.IndicadorComercialNutriProResult;
 import br.com.atendepro.modules.nutri.application.result.ExperienciaPacienteNutriProResults.IndicadorGerencialNutriProResult;
@@ -410,6 +414,91 @@ public final class ExperienciaPacienteNutriProWeb {
                     result.texto(),
                     result.exigeAprovacaoHumana(),
                     result.envioAutomatico()
+            );
+        }
+    }
+
+    public record AtualizarPrecificacaoComercialNutriProRequest(
+            String codigo,
+            String titulo,
+            BigDecimal precoMinimo,
+            BigDecimal precoRecomendado,
+            BigDecimal margemAlvoPercentual,
+            String descricao
+    ) {
+        public AtualizarPrecificacaoComercialNutriProCommand paraCommand() {
+            return new AtualizarPrecificacaoComercialNutriProCommand(
+                    codigo,
+                    titulo,
+                    precoMinimo,
+                    precoRecomendado,
+                    margemAlvoPercentual,
+                    descricao
+            );
+        }
+    }
+
+    public record AtualizarTemplateComercialNutriProRequest(
+            String codigo,
+            String titulo,
+            String contexto,
+            String texto,
+            Boolean exigeAprovacaoHumana,
+            Boolean envioAutomatico
+    ) {
+        public AtualizarTemplateComercialNutriProCommand paraCommand() {
+            return new AtualizarTemplateComercialNutriProCommand(
+                    codigo,
+                    titulo,
+                    contexto,
+                    texto,
+                    exigeAprovacaoHumana,
+                    envioAutomatico
+            );
+        }
+    }
+
+    public record AtualizarConfiguracaoComercialNutriProRequest(
+            Integer diasSemRetornoAlerta,
+            Integer diasPlanoAntigoAlerta,
+            BigDecimal ticketRetornoPrevisto,
+            BigDecimal ticketPacotePrevisto,
+            List<AtualizarPrecificacaoComercialNutriProRequest> precificacoes,
+            List<AtualizarTemplateComercialNutriProRequest> templates
+    ) {
+        public AtualizarConfiguracaoComercialNutriProCommand paraCommand(UUID empresaId) {
+            return new AtualizarConfiguracaoComercialNutriProCommand(
+                    empresaId,
+                    diasSemRetornoAlerta,
+                    diasPlanoAntigoAlerta,
+                    ticketRetornoPrevisto,
+                    ticketPacotePrevisto,
+                    precificacoes == null ? List.of() : precificacoes.stream().map(AtualizarPrecificacaoComercialNutriProRequest::paraCommand).toList(),
+                    templates == null ? List.of() : templates.stream().map(AtualizarTemplateComercialNutriProRequest::paraCommand).toList()
+            );
+        }
+    }
+
+    public record ConfiguracaoComercialNutriProResponse(
+            UUID empresaId,
+            int diasSemRetornoAlerta,
+            int diasPlanoAntigoAlerta,
+            BigDecimal ticketRetornoPrevisto,
+            BigDecimal ticketPacotePrevisto,
+            List<PrecificacaoComercialNutriProResponse> precificacoes,
+            List<TemplateComunicacaoNutriProResponse> templates,
+            Instant atualizadoEm
+    ) {
+        public static ConfiguracaoComercialNutriProResponse de(ConfiguracaoComercialNutriProResult result) {
+            return new ConfiguracaoComercialNutriProResponse(
+                    result.empresaId(),
+                    result.diasSemRetornoAlerta(),
+                    result.diasPlanoAntigoAlerta(),
+                    result.ticketRetornoPrevisto(),
+                    result.ticketPacotePrevisto(),
+                    result.precificacoes().stream().map(PrecificacaoComercialNutriProResponse::de).toList(),
+                    result.templates().stream().map(TemplateComunicacaoNutriProResponse::de).toList(),
+                    result.atualizadoEm()
             );
         }
     }

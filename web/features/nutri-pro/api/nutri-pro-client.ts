@@ -362,6 +362,26 @@ export type VisaoComercialNutriPro = {
   templates: TemplateComunicacaoNutriPro[];
 };
 
+export type ConfiguracaoComercialNutriPro = {
+  empresaId: string;
+  diasSemRetornoAlerta: number;
+  diasPlanoAntigoAlerta: number;
+  ticketRetornoPrevisto: number;
+  ticketPacotePrevisto: number;
+  precificacoes: PrecificacaoComercialNutriPro[];
+  templates: TemplateComunicacaoNutriPro[];
+  atualizadoEm: string;
+};
+
+export type AtualizarConfiguracaoComercialNutriProInput = {
+  diasSemRetornoAlerta: number;
+  diasPlanoAntigoAlerta: number;
+  ticketRetornoPrevisto: number;
+  ticketPacotePrevisto: number;
+  precificacoes: PrecificacaoComercialNutriPro[];
+  templates: TemplateComunicacaoNutriPro[];
+};
+
 export type RegistroDiarioNutriPro = {
   id: string;
   empresaId: string;
@@ -955,6 +975,21 @@ export function consultarRelatorioGerencialNutriPro(params: { empresaId: string 
 
 export function consultarComercialNutriPro(params: { empresaId: string }) {
   return nutriProApi.get<VisaoComercialNutriPro>("/api/nutri-pro/comercial", {
+    query: { empresaId: params.empresaId }
+  });
+}
+
+export function consultarConfiguracaoComercialNutriPro(params: { empresaId: string }) {
+  return nutriProApi.get<ConfiguracaoComercialNutriPro>("/api/nutri-pro/comercial/configuracao", {
+    query: { empresaId: params.empresaId }
+  });
+}
+
+export function atualizarConfiguracaoComercialNutriPro(params: {
+  empresaId: string;
+  dados: AtualizarConfiguracaoComercialNutriProInput;
+}) {
+  return nutriProApi.put<ConfiguracaoComercialNutriPro>("/api/nutri-pro/comercial/configuracao", params.dados, {
     query: { empresaId: params.empresaId }
   });
 }

@@ -79,6 +79,37 @@ public final class ExperienciaPacienteNutriProCommands {
     public record ConsultarComercialNutriProCommand(UUID empresaId) {
     }
 
+    public record AtualizarConfiguracaoComercialNutriProCommand(
+            UUID empresaId,
+            Integer diasSemRetornoAlerta,
+            Integer diasPlanoAntigoAlerta,
+            BigDecimal ticketRetornoPrevisto,
+            BigDecimal ticketPacotePrevisto,
+            List<AtualizarPrecificacaoComercialNutriProCommand> precificacoes,
+            List<AtualizarTemplateComercialNutriProCommand> templates
+    ) {
+    }
+
+    public record AtualizarPrecificacaoComercialNutriProCommand(
+            String codigo,
+            String titulo,
+            BigDecimal precoMinimo,
+            BigDecimal precoRecomendado,
+            BigDecimal margemAlvoPercentual,
+            String descricao
+    ) {
+    }
+
+    public record AtualizarTemplateComercialNutriProCommand(
+            String codigo,
+            String titulo,
+            String contexto,
+            String texto,
+            Boolean exigeAprovacaoHumana,
+            Boolean envioAutomatico
+    ) {
+    }
+
     public record ConsultarPacienteCommand(UUID empresaId, UUID pacienteId) {
     }
 

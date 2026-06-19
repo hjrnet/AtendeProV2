@@ -31,7 +31,9 @@ import {
 import {
   cadastrarPacienteNutriPro,
   cadastrarItemBancoAlimentosNutriPro,
+  atualizarConfiguracaoComercialNutriPro,
   consultarComercialNutriPro,
+  consultarConfiguracaoComercialNutriPro,
   consultarProntuarioNutriPro,
   consultarBancoAlimentosNutriPro,
   consultarVisaoNutriPro,
@@ -60,10 +62,12 @@ import {
   listarPlanosAlimentaresNutriPro,
   publicarPlanoAlimentarNutriPro,
   revisarRegistroDiarioNutriPro,
+  type AtualizarConfiguracaoComercialNutriProInput,
   type CompromissoAgendaNutriPro,
   type AtalhoNutriPro,
   type AvaliacaoAntropometricaNutriPro,
   type BancoAlimentosNutriPro,
+  type ConfiguracaoComercialNutriPro,
   type CriarAvaliacaoAntropometricaNutriProInput,
   type CriarDocumentoProfissionalNutriProInput,
   type CriarPlanoAlimentarNutriProInput,
@@ -159,6 +163,33 @@ type FormularioBancoAlimentosNutri = {
   marcaFabricante: string;
   orientacaoUso: string;
   observacoes: string;
+};
+
+type FormularioPrecificacaoComercialNutri = {
+  codigo: string;
+  titulo: string;
+  precoMinimo: string;
+  precoRecomendado: string;
+  margemAlvoPercentual: string;
+  descricao: string;
+};
+
+type FormularioTemplateComercialNutri = {
+  codigo: string;
+  titulo: string;
+  contexto: string;
+  texto: string;
+  exigeAprovacaoHumana: boolean;
+  envioAutomatico: boolean;
+};
+
+type FormularioConfiguracaoComercialNutri = {
+  diasSemRetornoAlerta: string;
+  diasPlanoAntigoAlerta: string;
+  ticketRetornoPrevisto: string;
+  ticketPacotePrevisto: string;
+  precificacoes: FormularioPrecificacaoComercialNutri[];
+  templates: FormularioTemplateComercialNutri[];
 };
 
 type AbaProntuarioNutriPro = "resumo" | "anamnese" | "avaliacoes" | "plano" | "acompanhamento" | "exames" | "prescricoes" | "documentos" | "historico";
@@ -472,11 +503,83 @@ function TelaInicioNutriPro({
 }
 
 function TelaComercialNutriPro({ empresaId }: { empresaId: string }) {
+  const queryClient = useQueryClient();
+  const [formularioConfiguracao, setFormularioConfiguracao] = useState<FormularioConfiguracaoComercialNutri>(() => criarFormularioConfiguracaoComercialNutri());
+  const [mensagemConfiguracao, setMensagemConfiguracao] = useState<string | null>(null);
+  const [erroConfiguracao, setErroConfiguracao] = useState<string | null>(null);
+
   const comercialQuery = useQuery({
     queryKey: ["nutri-pro-comercial", empresaId],
     queryFn: () => consultarComercialNutriPro({ empresaId }),
     enabled: Boolean(empresaId)
   });
+
+  const configuracaoQuery = useQuery({
+    queryKey: ["nutri-pro-comercial-configuracao", empresaId],
+    queryFn: () => consultarConfiguracaoComercialNutriPro({ empresaId }),
+    enabled: Boolean(empresaId)
+  });
+
+  useEffect(() => {
+    if (configuracaoQuery.data) {
+      setFormularioConfiguracao(criarFormularioConfiguracaoComercialNutri(configuracaoQuery.data));
+      setErroConfiguracao(null);
+    }
+  }, [configuracaoQuery.data]);
+
+  const atualizarConfiguracaoMutation = useMutation({
+    mutationFn: (dados: AtualizarConfiguracaoComercialNutriProInput) =>
+      atualizarConfiguracaoComercialNutriPro({
+        empresaId,
+        dados
+      }),
+    onSuccess: () => {
+      setMensagemConfiguracao("Configuracao comercial salva para esta empresa.");
+      setErroConfiguracao(null);
+      void queryClient.invalidateQueries({ queryKey: ["nutri-pro-comercial", empresaId] });
+      void queryClient.invalidateQueries({ queryKey: ["nutri-pro-comercial-configuracao", empresaId] });
+    },
+    onError: () => {
+      setErroConfiguracao("Nao foi possivel salvar a configuracao. Confira os campos e tente novamente.");
+    }
+  });
+
+  function atualizarCampoConfiguracao(campo: keyof Omit<FormularioConfiguracaoComercialNutri, "precificacoes" | "templates">, valor: string) {
+    setFormularioConfiguracao((estadoAtual) => ({
+      ...estadoAtual,
+      [campo]: valor
+    }));
+  }
+
+  function atualizarPrecificacaoConfiguracao(indice: number, campo: keyof FormularioPrecificacaoComercialNutri, valor: string) {
+    setFormularioConfiguracao((estadoAtual) => ({
+      ...estadoAtual,
+      precificacoes: estadoAtual.precificacoes.map((precificacao, indiceAtual) =>
+        indiceAtual === indice ? { ...precificacao, [campo]: valor } : precificacao
+      )
+    }));
+  }
+
+  function atualizarTemplateConfiguracao(indice: number, campo: keyof Omit<FormularioTemplateComercialNutri, "exigeAprovacaoHumana" | "envioAutomatico">, valor: string) {
+    setFormularioConfiguracao((estadoAtual) => ({
+      ...estadoAtual,
+      templates: estadoAtual.templates.map((template, indiceAtual) =>
+        indiceAtual === indice ? { ...template, [campo]: valor } : template
+      )
+    }));
+  }
+
+  function salvarConfiguracao(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setMensagemConfiguracao(null);
+    setErroConfiguracao(null);
+
+    try {
+      atualizarConfiguracaoMutation.mutate(montarConfiguracaoComercialNutri(formularioConfiguracao));
+    } catch (error) {
+      setErroConfiguracao(error instanceof Error ? error.message : "Configuracao comercial invalida.");
+    }
+  }
 
   if (comercialQuery.isLoading) {
     return <EstadoCarregandoNutri texto="Carregando Nutri Comercial" />;
@@ -515,6 +618,20 @@ function TelaComercialNutriPro({ empresaId }: { empresaId: string }) {
 
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_360px]">
         <section className="grid gap-4">
+          <EditorConfiguracaoComercialNutri
+            formulario={formularioConfiguracao}
+            carregando={configuracaoQuery.isLoading}
+            erroCarregamento={configuracaoQuery.isError}
+            salvando={atualizarConfiguracaoMutation.isPending}
+            mensagem={mensagemConfiguracao}
+            erro={erroConfiguracao}
+            receitaPrevista={receitaPrevista}
+            onSalvar={salvarConfiguracao}
+            onAlterarCampo={atualizarCampoConfiguracao}
+            onAlterarPrecificacao={atualizarPrecificacaoConfiguracao}
+            onAlterarTemplate={atualizarTemplateConfiguracao}
+          />
+
           <div className="rounded-lg border bg-white p-4 shadow-sm">
             <div className="flex flex-col gap-2 border-b pb-4 sm:flex-row sm:items-center sm:justify-between">
               <div>
@@ -587,6 +704,180 @@ function TelaComercialNutriPro({ empresaId }: { empresaId: string }) {
         </aside>
       </div>
     </section>
+  );
+}
+
+function EditorConfiguracaoComercialNutri({
+  formulario,
+  carregando,
+  erroCarregamento,
+  salvando,
+  mensagem,
+  erro,
+  receitaPrevista,
+  onSalvar,
+  onAlterarCampo,
+  onAlterarPrecificacao,
+  onAlterarTemplate
+}: {
+  formulario: FormularioConfiguracaoComercialNutri;
+  carregando: boolean;
+  erroCarregamento: boolean;
+  salvando: boolean;
+  mensagem: string | null;
+  erro: string | null;
+  receitaPrevista?: IndicadorComercialNutriPro;
+  onSalvar: (event: FormEvent<HTMLFormElement>) => void;
+  onAlterarCampo: (campo: keyof Omit<FormularioConfiguracaoComercialNutri, "precificacoes" | "templates">, valor: string) => void;
+  onAlterarPrecificacao: (indice: number, campo: keyof FormularioPrecificacaoComercialNutri, valor: string) => void;
+  onAlterarTemplate: (indice: number, campo: keyof Omit<FormularioTemplateComercialNutri, "exigeAprovacaoHumana" | "envioAutomatico">, valor: string) => void;
+}) {
+  if (carregando) {
+    return <EstadoCarregandoNutri texto="Carregando configuracao comercial" />;
+  }
+
+  if (erroCarregamento) {
+    return <EstadoNutriPro titulo="Nao foi possivel carregar a configuracao comercial" descricao="A visao comercial continua disponivel, mas a edicao precisa da API de configuracao." alerta />;
+  }
+
+  return (
+    <form onSubmit={onSalvar} className="rounded-lg border bg-white p-4 shadow-sm">
+      <div className="flex flex-col gap-3 border-b pb-4 lg:flex-row lg:items-start lg:justify-between">
+        <div className="min-w-0">
+          <p className="text-sm font-semibold text-card-foreground">Configuracao comercial por empresa</p>
+          <p className="mt-1 text-sm leading-6 text-muted-foreground">Edite regras de retorno, tickets previstos, precos e mensagens comerciais sem envio automatico.</p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          {receitaPrevista ? (
+            <span className="w-fit rounded-md border border-emerald-200 bg-emerald-50 px-2 py-1 text-xs font-semibold text-emerald-900">
+              {formatarValorComercialNutri(receitaPrevista.valor, receitaPrevista.unidade)}
+            </span>
+          ) : null}
+          <button
+            type="submit"
+            disabled={salvando}
+            className="inline-flex h-9 items-center justify-center gap-2 rounded-md bg-emerald-800 px-3 text-xs font-semibold text-white transition-colors hover:bg-emerald-900 disabled:cursor-not-allowed disabled:opacity-70"
+          >
+            {salvando ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
+            Salvar configuracao
+          </button>
+        </div>
+      </div>
+
+      {mensagem ? <p className="mt-3 rounded-md border border-emerald-200 bg-emerald-50 p-3 text-sm font-medium text-emerald-900">{mensagem}</p> : null}
+      {erro ? <p className="mt-3 rounded-md border border-rose-200 bg-rose-50 p-3 text-sm font-medium text-rose-900">{erro}</p> : null}
+
+      <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <CampoConfiguracaoComercialNutri
+          label="Dias sem retorno"
+          value={formulario.diasSemRetornoAlerta}
+          inputMode="numeric"
+          onChange={(valor) => onAlterarCampo("diasSemRetornoAlerta", valor)}
+        />
+        <CampoConfiguracaoComercialNutri
+          label="Dias plano antigo"
+          value={formulario.diasPlanoAntigoAlerta}
+          inputMode="numeric"
+          onChange={(valor) => onAlterarCampo("diasPlanoAntigoAlerta", valor)}
+        />
+        <CampoConfiguracaoComercialNutri
+          label="Ticket retorno"
+          value={formulario.ticketRetornoPrevisto}
+          inputMode="decimal"
+          onChange={(valor) => onAlterarCampo("ticketRetornoPrevisto", valor)}
+        />
+        <CampoConfiguracaoComercialNutri
+          label="Ticket pacote"
+          value={formulario.ticketPacotePrevisto}
+          inputMode="decimal"
+          onChange={(valor) => onAlterarCampo("ticketPacotePrevisto", valor)}
+        />
+      </div>
+
+      <div className="mt-5 grid gap-4 2xl:grid-cols-[minmax(0,1fr)_minmax(360px,440px)]">
+        <section className="min-w-0">
+          <div className="flex items-center justify-between gap-3">
+            <p className="text-sm font-semibold text-card-foreground">Precificacao editavel</p>
+            <span className="rounded-md border bg-background px-2 py-1 text-xs font-semibold text-muted-foreground">{formulario.precificacoes.length} ofertas</span>
+          </div>
+          <div className="mt-3 grid gap-3 lg:grid-cols-2">
+            {formulario.precificacoes.map((precificacao, indice) => (
+              <article key={precificacao.codigo} className="min-w-0 rounded-md border bg-background p-3">
+                <CampoConfiguracaoComercialNutri label="Titulo" value={precificacao.titulo} onChange={(valor) => onAlterarPrecificacao(indice, "titulo", valor)} />
+                <div className="mt-3 grid gap-2 sm:grid-cols-3">
+                  <CampoConfiguracaoComercialNutri label="Minimo" value={precificacao.precoMinimo} inputMode="decimal" onChange={(valor) => onAlterarPrecificacao(indice, "precoMinimo", valor)} />
+                  <CampoConfiguracaoComercialNutri label="Recomendado" value={precificacao.precoRecomendado} inputMode="decimal" onChange={(valor) => onAlterarPrecificacao(indice, "precoRecomendado", valor)} />
+                  <CampoConfiguracaoComercialNutri label="Margem %" value={precificacao.margemAlvoPercentual} inputMode="decimal" onChange={(valor) => onAlterarPrecificacao(indice, "margemAlvoPercentual", valor)} />
+                </div>
+                <label className="mt-3 grid gap-1 text-xs font-semibold text-muted-foreground">
+                  Descricao
+                  <textarea
+                    value={precificacao.descricao}
+                    onChange={(event) => onAlterarPrecificacao(indice, "descricao", event.target.value)}
+                    rows={3}
+                    className="min-h-20 w-full resize-y rounded-md border bg-white px-3 py-2 text-sm font-normal leading-5 text-card-foreground outline-none transition-colors focus:border-emerald-500"
+                  />
+                </label>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <section className="min-w-0">
+          <div className="flex items-center justify-between gap-3">
+            <p className="text-sm font-semibold text-card-foreground">Templates aprovados</p>
+            <span className="rounded-md border bg-background px-2 py-1 text-xs font-semibold text-muted-foreground">Sem envio automatico</span>
+          </div>
+          <div className="mt-3 grid gap-3">
+            {formulario.templates.map((template, indice) => (
+              <article key={template.codigo} className="min-w-0 rounded-md border bg-background p-3">
+                <div className="grid gap-2 sm:grid-cols-2">
+                  <CampoConfiguracaoComercialNutri label="Titulo" value={template.titulo} onChange={(valor) => onAlterarTemplate(indice, "titulo", valor)} />
+                  <CampoConfiguracaoComercialNutri label="Contexto" value={template.contexto} onChange={(valor) => onAlterarTemplate(indice, "contexto", valor)} />
+                </div>
+                <label className="mt-3 grid gap-1 text-xs font-semibold text-muted-foreground">
+                  Texto
+                  <textarea
+                    value={template.texto}
+                    onChange={(event) => onAlterarTemplate(indice, "texto", event.target.value)}
+                    rows={4}
+                    className="min-h-28 w-full resize-y rounded-md border bg-white px-3 py-2 text-sm font-normal leading-5 text-card-foreground outline-none transition-colors focus:border-emerald-500"
+                  />
+                </label>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <span className="rounded-md border bg-white px-2 py-1 text-xs font-semibold text-muted-foreground">Aprovacao humana</span>
+                  <span className="rounded-md border bg-white px-2 py-1 text-xs font-semibold text-muted-foreground">Envio automatico bloqueado</span>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+      </div>
+    </form>
+  );
+}
+
+function CampoConfiguracaoComercialNutri({
+  label,
+  value,
+  inputMode = "text",
+  onChange
+}: {
+  label: string;
+  value: string;
+  inputMode?: "text" | "numeric" | "decimal";
+  onChange: (valor: string) => void;
+}) {
+  return (
+    <label className="grid min-w-0 gap-1 text-xs font-semibold text-muted-foreground">
+      {label}
+      <input
+        value={value}
+        inputMode={inputMode}
+        onChange={(event) => onChange(event.target.value)}
+        className="h-10 min-w-0 rounded-md border bg-white px-3 text-sm font-normal text-card-foreground outline-none transition-colors focus:border-emerald-500"
+      />
+    </label>
   );
 }
 
@@ -3842,6 +4133,106 @@ function filtrarAgendaNutri(agenda: CompromissoAgendaNutriPro[], termo: string, 
     const texto = [compromisso.profissionalNome, compromisso.sala, compromisso.observacoes, compromisso.tipo, compromisso.status].filter(Boolean).join(" ").toLowerCase();
     return combinaStatus && texto.includes(termoNormalizado);
   });
+}
+
+function criarFormularioConfiguracaoComercialNutri(configuracao?: ConfiguracaoComercialNutriPro): FormularioConfiguracaoComercialNutri {
+  return {
+    diasSemRetornoAlerta: String(configuracao?.diasSemRetornoAlerta ?? 30),
+    diasPlanoAntigoAlerta: String(configuracao?.diasPlanoAntigoAlerta ?? 30),
+    ticketRetornoPrevisto: String(configuracao?.ticketRetornoPrevisto ?? 160),
+    ticketPacotePrevisto: String(configuracao?.ticketPacotePrevisto ?? 480),
+    precificacoes: (configuracao?.precificacoes ?? []).map((precificacao) => ({
+      codigo: precificacao.codigo,
+      titulo: precificacao.titulo,
+      precoMinimo: String(precificacao.precoMinimo),
+      precoRecomendado: String(precificacao.precoRecomendado),
+      margemAlvoPercentual: String(precificacao.margemAlvoPercentual),
+      descricao: precificacao.descricao
+    })),
+    templates: (configuracao?.templates ?? []).map((template) => ({
+      codigo: template.codigo,
+      titulo: template.titulo,
+      contexto: template.contexto,
+      texto: template.texto,
+      exigeAprovacaoHumana: true,
+      envioAutomatico: false
+    }))
+  };
+}
+
+function montarConfiguracaoComercialNutri(formulario: FormularioConfiguracaoComercialNutri): AtualizarConfiguracaoComercialNutriProInput {
+  const diasSemRetornoAlerta = numeroInteiroComercialNutri(formulario.diasSemRetornoAlerta, "Dias sem retorno", 1, 365);
+  const diasPlanoAntigoAlerta = numeroInteiroComercialNutri(formulario.diasPlanoAntigoAlerta, "Dias plano antigo", 1, 365);
+  const ticketRetornoPrevisto = numeroPositivoComercialNutri(formulario.ticketRetornoPrevisto, "Ticket retorno");
+  const ticketPacotePrevisto = numeroPositivoComercialNutri(formulario.ticketPacotePrevisto, "Ticket pacote");
+
+  if (!formulario.precificacoes.length) {
+    throw new Error("Inclua pelo menos uma precificacao comercial.");
+  }
+
+  if (!formulario.templates.length) {
+    throw new Error("Inclua pelo menos um template comercial.");
+  }
+
+  return {
+    diasSemRetornoAlerta,
+    diasPlanoAntigoAlerta,
+    ticketRetornoPrevisto,
+    ticketPacotePrevisto,
+    precificacoes: formulario.precificacoes.map((precificacao) => {
+      const precoMinimo = numeroPositivoComercialNutri(precificacao.precoMinimo, `Preco minimo de ${precificacao.titulo || precificacao.codigo}`);
+      const precoRecomendado = numeroPositivoComercialNutri(precificacao.precoRecomendado, `Preco recomendado de ${precificacao.titulo || precificacao.codigo}`);
+      const margemAlvoPercentual = numeroPositivoComercialNutri(precificacao.margemAlvoPercentual, `Margem de ${precificacao.titulo || precificacao.codigo}`);
+
+      if (precoRecomendado < precoMinimo) {
+        throw new Error(`Preco recomendado de ${precificacao.titulo || precificacao.codigo} deve ser maior ou igual ao minimo.`);
+      }
+      if (margemAlvoPercentual >= 100) {
+        throw new Error(`Margem de ${precificacao.titulo || precificacao.codigo} deve ser menor que 100%.`);
+      }
+
+      return {
+        codigo: textoObrigatorioComercialNutri(precificacao.codigo, "Codigo da precificacao"),
+        titulo: textoObrigatorioComercialNutri(precificacao.titulo, "Titulo da precificacao"),
+        precoMinimo,
+        precoRecomendado,
+        margemAlvoPercentual,
+        descricao: textoObrigatorioComercialNutri(precificacao.descricao, "Descricao da precificacao")
+      };
+    }),
+    templates: formulario.templates.map((template) => ({
+      codigo: textoObrigatorioComercialNutri(template.codigo, "Codigo do template"),
+      titulo: textoObrigatorioComercialNutri(template.titulo, "Titulo do template"),
+      contexto: textoObrigatorioComercialNutri(template.contexto, "Contexto do template"),
+      texto: textoObrigatorioComercialNutri(template.texto, "Texto do template"),
+      exigeAprovacaoHumana: true,
+      envioAutomatico: false
+    }))
+  };
+}
+
+function numeroInteiroComercialNutri(valor: string, campo: string, minimo: number, maximo: number) {
+  const numero = Number(valor.replace(",", "."));
+  if (!Number.isInteger(numero) || numero < minimo || numero > maximo) {
+    throw new Error(`${campo} deve ser um numero inteiro entre ${minimo} e ${maximo}.`);
+  }
+  return numero;
+}
+
+function numeroPositivoComercialNutri(valor: string, campo: string) {
+  const numero = Number(valor.replace(",", "."));
+  if (!Number.isFinite(numero) || numero <= 0) {
+    throw new Error(`${campo} deve ser maior que zero.`);
+  }
+  return Number(numero.toFixed(2));
+}
+
+function textoObrigatorioComercialNutri(valor: string, campo: string) {
+  const texto = valor.trim();
+  if (!texto) {
+    throw new Error(`${campo} e obrigatorio.`);
+  }
+  return texto;
 }
 
 function criarIntervaloAgendaNutri() {

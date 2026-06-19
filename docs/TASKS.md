@@ -502,6 +502,20 @@ Cada TASK é uma AI Work Order oficial. O agente só pode executar tasks listada
 | TASK-R45-008 | Implementar templates WhatsApp-ready | Disponibilizar modelos copiaveis sem envio automatico. | CONCLUIDA |
 | TASK-R45-009 | Validar e encerrar R45 | Atualizar governanca, rodar validacoes e preparar proxima etapa. | CONCLUIDA |
 
+## R46 — Nutri Configuracao Comercial por Empresa
+
+| Task | Nome | Escopo | Status |
+| --- | --- | --- | --- |
+| TASK-R46-001 | Formalizar R46 e backlog oficial | Cadastrar release para transformar precificacao Nutri e renovacao em configuracao comercial editavel por empresa. | CONCLUIDA |
+| TASK-R46-002 | Criar persistencia tenant-scoped | Criar tabelas de configuracao, precificacoes e templates comerciais Nutri isoladas por `empresa_id`. | CONCLUIDA |
+| TASK-R46-003 | Expor API de configuracao comercial | Criar GET/PUT de configuracao comercial Nutri no backend, com validacao e permissao existentes. | CONCLUIDA |
+| TASK-R46-004 | Aplicar configuracao na visao comercial | Fazer `/api/nutri-pro/comercial` usar dias, tickets, precos e templates configurados por empresa. | CONCLUIDA |
+| TASK-R46-005 | Blindar regras comerciais seguras | Validar dias, valores, margem, codigos unicos e impedir envio automatico de templates. | CONCLUIDA |
+| TASK-R46-006 | Criar client web da configuracao | Adicionar tipos e chamadas API para consultar e salvar configuracao comercial Nutri. | CONCLUIDA |
+| TASK-R46-007 | Criar editor web no Nutri Comercial | Permitir editar regras, tickets, precos e templates na tela Nutri Comercial, com cache atualizado. | CONCLUIDA |
+| TASK-R46-008 | Documentar validacao operacional | Registrar evidencia de produto, producao e criterios de teste da R46. | CONCLUIDA |
+| TASK-R46-009 | Validar e encerrar R46 | Rodar validacoes, atualizar governanca, criar commit local e deixar proxima etapa como A_DEFINIR. | CONCLUIDA |
+
 ## Design Pre-R40
 
 | Task | Nome | Descricao | Status |

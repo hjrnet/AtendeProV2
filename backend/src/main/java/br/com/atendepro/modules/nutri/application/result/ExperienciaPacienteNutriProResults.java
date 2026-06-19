@@ -229,4 +229,16 @@ public final class ExperienciaPacienteNutriProResults {
             List<TemplateComunicacaoNutriProResult> templates
     ) {
     }
+
+    public record ConfiguracaoComercialNutriProResult(
+            UUID empresaId,
+            int diasSemRetornoAlerta,
+            int diasPlanoAntigoAlerta,
+            BigDecimal ticketRetornoPrevisto,
+            BigDecimal ticketPacotePrevisto,
+            List<PrecificacaoComercialNutriProResult> precificacoes,
+            List<TemplateComunicacaoNutriProResult> templates,
+            Instant atualizadoEm
+    ) {
+    }
 }
