@@ -793,4 +793,26 @@ Tasks:
 
 ## Roadmap futuro candidato pos-R47
 
-A proxima release permanece A_DEFINIR ate nova decisao de produto e cadastro oficial em `docs/RELEASE_STATUS.yaml`.
+R48 foi oficializada para expandir o padrao UX Premium e copywriting profissional do Inicio Nutri aos demais modulos navegaveis do Nutri Pro.
+
+## R48 — UX Premium e Copywriting dos Modulos Nutri
+
+Status: CONCLUIDA em 2026-06-25.
+
+Objetivo: levar clareza, microcopy profissional e acabamento premium para Agenda, Pacientes, Prontuario, Plano alimentar, Avaliacoes, Documentos e Nutri Comercial, mantendo a experiencia modular e sem alterar regras clinicas.
+
+Entregas planejadas:
+
+- cabecalho premium reutilizavel por modulo;
+- copy profissional orientada a tarefa e decisao;
+- estados vazios/erro com proximo passo claro;
+- refinamento do Nutri Comercial com seguranca, acentuacao e linguagem comercial;
+- teste de contrato para proteger os textos e estruturas principais.
+
+Tasks:
+
+- TASK-R48-001: UX Premium e copywriting profissional nos modulos Nutri — CONCLUIDA.
+
+## Roadmap futuro candidato pos-R48
+
+Proxima release permanece A_DEFINIR. Candidata: aplicar UX Premium e copywriting profissional aos modulos Beauty/Admin SaaS e demais superficies operacionais priorizadas.

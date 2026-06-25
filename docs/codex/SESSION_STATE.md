@@ -4,13 +4,13 @@
 AtendePro — SaaS profissional completo.
 
 ## Release atual
-R47 — Dashboard Profissional Nutri Pro (concluida).
+R48 — UX Premium e Copywriting dos Modulos Nutri (concluida).
 
 ## Última task concluída
-TASK-R47-007 — Copywriting profissional e microcopy da pagina.
+TASK-R48-001 — UX Premium e copywriting profissional nos modulos Nutri.
 
 ## Próxima task recomendada
-A_DEFINIR.
+A_DEFINIR — candidata: UX Premium e Copywriting dos modulos Beauty/Admin SaaS.
 
 ## Modo recomendado
 multiagente para arquitetura e fundamentos.
@@ -1297,3 +1297,19 @@ autopilot release para concluir tasks pendentes de uma release com limite contro
   - `docs/production/R47_NUTRI_DASHBOARD_PROFISSIONAL_VALIDACAO.md`
   - `docs/codex/tasks/TASK-R47-001.md` ate `docs/codex/tasks/TASK-R47-007.md`
 - Proxima release recomendada: A_DEFINIR.
+
+## Atualizacao R48 conclusao - 2026-06-25
+
+- R48 concluida para expandir o padrao UX Premium e copywriting profissional do Inicio Nutri aos demais modulos navegaveis do Nutri Pro.
+- Foi criado um cabecalho premium reutilizavel por modulo em `nutri-pro-operacional-view.tsx`.
+- Agenda ganhou entrada executiva, metricas com linguagem de preparo e estado vazio com proximo passo.
+- Pacientes ganhou entrada executiva, copy de carteira e estado vazio orientado ao primeiro cadastro.
+- Prontuario, Plano alimentar, Avaliacoes e Documentos ganharam linguagem contextual por paciente e por tarefa.
+- Nutri Comercial recebeu copy revisada com acentuacao, seguranca comercial, configuracao por empresa e estados vazios mais profissionais.
+- Estados vazios/alerta globais do Nutri Pro passaram a indicar `Proximo passo` ou `Atencao necessaria`.
+- Foi adicionado teste de contrato `pnpm --dir web test:r48:nutri-premium-modules`.
+- Artefatos principais:
+  - `docs/releases/R48.md`
+  - `docs/production/R48_UX_PREMIUM_MODULOS_NUTRI_VALIDACAO.md`
+  - `docs/codex/tasks/TASK-R48-001.md`
+- Proxima release recomendada: A_DEFINIR, com candidata para Beauty/Admin SaaS e demais modulos fora do Nutri Pro.

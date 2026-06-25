@@ -1,7 +1,7 @@
 ﻿project: AtendePro
 strategy: professional_complete
-current_release: R47
-last_completed_task: TASK-R47-007
+current_release: R48
+last_completed_task: TASK-R48-001
 next_task: A_DEFINIR
 releases:
   R0:
@@ -485,3 +485,8 @@ releases:
       TASK-R47-005: CONCLUIDA
       TASK-R47-006: CONCLUIDA
       TASK-R47-007: CONCLUIDA
+  R48:
+    name: "R48 — UX Premium e Copywriting dos Modulos Nutri"
+    status: CONCLUIDA
+    tasks:
+      TASK-R48-001: CONCLUIDA

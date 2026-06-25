@@ -1,0 +1,25 @@
+# R48 - Validacao UX Premium Modulos Nutri
+
+Status: CONCLUIDA em 2026-06-25.
+
+## Escopo validado
+
+- Cabecalho premium reutilizavel nos modulos Nutri.
+- Copy profissional em Agenda, Pacientes, Prontuario, Plano alimentar, Avaliacoes, Documentos e Nutri Comercial.
+- Estados vazios/erro com orientacao clara de proximo passo.
+- Sem alteracao de backend, regras clinicas ou automacao sensivel.
+
+## Evidencias de teste
+
+- `corepack pnpm --dir web test:r48:nutri-premium-modules`: passou.
+- `corepack pnpm --dir web test:r47:nutri-dashboard`: passou.
+- `corepack pnpm --dir web typecheck`: passou.
+- `corepack pnpm --dir web lint`: passou.
+- `corepack pnpm --dir web build`: passou.
+- `scripts/release-documentation-audit.ps1 -Strict`: passou.
+- Browser em `http://127.0.0.1:3000/app`: passou nos modulos Agenda, Pacientes, Prontuario, Plano alimentar, Avaliacoes, Exames e documentos e Comercial Nutri.
+- Responsividade validada em 1440x900 e 390x844, sem overflow horizontal de pagina nos modulos navegados.
+
+## Go/no-go
+
+Aprovado para revisao local. Push nao realizado.

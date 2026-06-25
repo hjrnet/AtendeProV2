@@ -132,6 +132,8 @@ type FocoWorkspaceNutriPro =
 
 type Icone = typeof Apple;
 
+type TomModuloNutri = "emerald" | "sky" | "lime" | "amber";
+
 type FormularioAvaliacaoNutri = {
   pesoKg: string;
   alturaCm: string;
@@ -827,6 +829,75 @@ function EstadoListaNutri({ texto }: { texto: string }) {
   return <div className="rounded-md border bg-background p-4 text-sm leading-6 text-muted-foreground">{texto}</div>;
 }
 
+function CabecalhoModuloNutri({
+  icon: Icon,
+  eyebrow,
+  titulo,
+  descricao,
+  badge,
+  tone = "emerald",
+  acao
+}: {
+  icon: Icone;
+  eyebrow: string;
+  titulo: string;
+  descricao: string;
+  badge: string;
+  tone?: TomModuloNutri;
+  acao?: ReactNode;
+}) {
+  const estilos: Record<TomModuloNutri, { container: string; icon: string; eyebrow: string; badge: string }> = {
+    emerald: {
+      container: "border-emerald-200 bg-emerald-50/55",
+      icon: "bg-white text-emerald-800",
+      eyebrow: "text-emerald-900",
+      badge: "border-emerald-200 bg-white text-emerald-900"
+    },
+    sky: {
+      container: "border-sky-200 bg-sky-50/60",
+      icon: "bg-white text-sky-800",
+      eyebrow: "text-sky-900",
+      badge: "border-sky-200 bg-white text-sky-900"
+    },
+    lime: {
+      container: "border-lime-200 bg-lime-50/65",
+      icon: "bg-white text-lime-800",
+      eyebrow: "text-lime-900",
+      badge: "border-lime-200 bg-white text-lime-900"
+    },
+    amber: {
+      container: "border-amber-200 bg-amber-50/65",
+      icon: "bg-white text-amber-800",
+      eyebrow: "text-amber-900",
+      badge: "border-amber-200 bg-white text-amber-900"
+    }
+  };
+  const estilo = estilos[tone];
+
+  return (
+    <section className={cn("min-w-0 overflow-hidden rounded-lg border p-4 shadow-sm", estilo.container)}>
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+        <div className="flex min-w-0 gap-3">
+          <span className={cn("flex h-11 w-11 shrink-0 items-center justify-center rounded-md", estilo.icon)}>
+            <Icon className="h-5 w-5" />
+          </span>
+          <div className="min-w-0">
+            <p className={cn("text-sm font-semibold", estilo.eyebrow)}>{eyebrow}</p>
+            <h4 className="mt-1 text-xl font-semibold text-card-foreground">{titulo}</h4>
+            <p className="mt-2 max-w-3xl text-sm leading-6 text-muted-foreground">{descricao}</p>
+          </div>
+        </div>
+        <div className="flex shrink-0 flex-wrap items-center gap-2">
+          <span className={cn("inline-flex w-fit items-center rounded-md border px-3 py-2 text-xs font-semibold", estilo.badge)}>
+            {badge}
+          </span>
+          {acao}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function TelaComercialNutriPro({ empresaId }: { empresaId: string }) {
   const queryClient = useQueryClient();
   const [formularioConfiguracao, setFormularioConfiguracao] = useState<FormularioConfiguracaoComercialNutri>(() => criarFormularioConfiguracaoComercialNutri());
@@ -859,13 +930,13 @@ function TelaComercialNutriPro({ empresaId }: { empresaId: string }) {
         dados
       }),
     onSuccess: () => {
-      setMensagemConfiguracao("Configuracao comercial salva para esta empresa.");
+      setMensagemConfiguracao("Configuração comercial salva para esta empresa.");
       setErroConfiguracao(null);
       void queryClient.invalidateQueries({ queryKey: ["nutri-pro-comercial", empresaId] });
       void queryClient.invalidateQueries({ queryKey: ["nutri-pro-comercial-configuracao", empresaId] });
     },
     onError: () => {
-      setErroConfiguracao("Nao foi possivel salvar a configuracao. Confira os campos e tente novamente.");
+      setErroConfiguracao("Não foi possível salvar a configuração. Revise os campos e tente novamente.");
     }
   });
 
@@ -902,7 +973,7 @@ function TelaComercialNutriPro({ empresaId }: { empresaId: string }) {
     try {
       atualizarConfiguracaoMutation.mutate(montarConfiguracaoComercialNutri(formularioConfiguracao));
     } catch (error) {
-      setErroConfiguracao(error instanceof Error ? error.message : "Configuracao comercial invalida.");
+      setErroConfiguracao(error instanceof Error ? error.message : "Configuração comercial inválida.");
     }
   }
 
@@ -911,7 +982,7 @@ function TelaComercialNutriPro({ empresaId }: { empresaId: string }) {
   }
 
   if (comercialQuery.isError || !comercialQuery.data) {
-    return <EstadoNutriPro titulo="Nao foi possivel carregar o Nutri Comercial" descricao="Confira a sessao atual e tente novamente." alerta />;
+    return <EstadoNutriPro titulo="Não foi possível carregar o Nutri Comercial" descricao="Confira sua sessão e tente novamente. A carteira comercial precisa dos dados da empresa ativa." alerta />;
   }
 
   const comercial = comercialQuery.data;
@@ -919,21 +990,14 @@ function TelaComercialNutriPro({ empresaId }: { empresaId: string }) {
 
   return (
     <section className="grid min-w-0 gap-4">
-      <div className="rounded-lg border border-emerald-200 bg-emerald-50/50 p-4 shadow-sm">
-        <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
-          <div className="min-w-0">
-            <p className="text-sm font-semibold text-emerald-900">Nutri Comercial</p>
-            <h4 className="mt-1 text-xl font-semibold text-card-foreground">Carteira, preco e renovacao</h4>
-            <p className="mt-2 max-w-3xl text-sm leading-6 text-emerald-950/75">
-              Operacao comercial administrativa para acompanhamento Nutri, com templates prontos para revisao humana e sem envio automatico.
-            </p>
-          </div>
-          <span className="inline-flex w-fit items-center gap-2 rounded-md border border-emerald-300 bg-white px-3 py-2 text-xs font-semibold text-emerald-900">
-            <Sparkles className="h-4 w-4" />
-            IA administrativa
-          </span>
-        </div>
-      </div>
+      <CabecalhoModuloNutri
+        icon={BadgeDollarSign}
+        eyebrow="Nutri Comercial"
+        titulo="Receita, retorno e renovação sob controle"
+        descricao="Acompanhe oportunidades da carteira, revise preços por empresa e prepare mensagens comerciais com aprovação humana antes de qualquer contato."
+        badge="Sem envio automático"
+        tone="emerald"
+      />
 
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {comercial.indicadores.map((indicador) => (
@@ -961,7 +1025,7 @@ function TelaComercialNutriPro({ empresaId }: { empresaId: string }) {
             <div className="flex flex-col gap-2 border-b pb-4 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <p className="text-sm font-semibold text-card-foreground">Oportunidades comerciais</p>
-                <p className="text-sm leading-6 text-muted-foreground">Sinais operacionais para retorno, adesao e continuidade com decisao profissional.</p>
+                <p className="text-sm leading-6 text-muted-foreground">Sinais operacionais para retorno, adesão e continuidade com decisão profissional.</p>
               </div>
               <span className="w-fit rounded-md border bg-background px-2 py-1 text-xs font-semibold text-muted-foreground">
                 {comercial.oportunidades.length} sinais
@@ -973,7 +1037,7 @@ function TelaComercialNutriPro({ empresaId }: { empresaId: string }) {
                   <LinhaOportunidadeComercialNutri key={`${oportunidade.tipo}-${oportunidade.pacienteId}`} oportunidade={oportunidade} />
                 ))
               ) : (
-                <div className="rounded-md border bg-background p-4 text-sm leading-6 text-muted-foreground">Nenhuma oportunidade comercial critica no momento.</div>
+                <div className="rounded-md border bg-background p-4 text-sm leading-6 text-muted-foreground">Nenhuma oportunidade crítica agora. A carteira está sem alerta comercial prioritário para esta visão.</div>
               )}
             </div>
           </div>
@@ -981,8 +1045,8 @@ function TelaComercialNutriPro({ empresaId }: { empresaId: string }) {
           <div className="rounded-lg border bg-white p-4 shadow-sm">
             <div className="flex flex-col gap-2 border-b pb-4 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <p className="text-sm font-semibold text-card-foreground">Calculadora administrativa de preco</p>
-                <p className="text-sm leading-6 text-muted-foreground">Valores de referencia para vender acompanhamento sem promessa clinica automatizada.</p>
+                <p className="text-sm font-semibold text-card-foreground">Calculadora administrativa de preço</p>
+                <p className="text-sm leading-6 text-muted-foreground">Valores de referência para vender acompanhamento sem promessa clínica automatizada.</p>
               </div>
               {receitaPrevista ? <span className="w-fit rounded-md border border-emerald-200 bg-emerald-50 px-2 py-1 text-xs font-semibold text-emerald-900">{formatarValorComercialNutri(receitaPrevista.valor, receitaPrevista.unidade)}</span> : null}
             </div>
@@ -998,7 +1062,7 @@ function TelaComercialNutriPro({ empresaId }: { empresaId: string }) {
           <section className="rounded-lg border bg-white p-4 shadow-sm">
             <div className="mb-3 flex items-start justify-between gap-3 border-b pb-3">
               <div>
-                <p className="text-sm font-semibold text-card-foreground">Renovacoes</p>
+                <p className="text-sm font-semibold text-card-foreground">Renovações</p>
                 <p className="text-xs text-muted-foreground">Planos ativos que pedem acompanhamento comercial.</p>
               </div>
               <Target className="h-5 w-5 text-emerald-800" />
@@ -1007,7 +1071,7 @@ function TelaComercialNutriPro({ empresaId }: { empresaId: string }) {
               {comercial.renovacoes.length ? (
                 comercial.renovacoes.map((renovacao) => <LinhaRenovacaoComercialNutri key={renovacao.planoId} renovacao={renovacao} />)
               ) : (
-                <p className="rounded-md border bg-background p-3 text-sm leading-6 text-muted-foreground">Nenhum plano ativo em renovacao agora.</p>
+                <p className="rounded-md border bg-background p-3 text-sm leading-6 text-muted-foreground">Nenhum plano ativo em renovação agora. Quando houver sinal de continuidade, ele aparecerá aqui.</p>
               )}
             </div>
           </section>
@@ -1016,7 +1080,7 @@ function TelaComercialNutriPro({ empresaId }: { empresaId: string }) {
             <div className="mb-3 flex items-start justify-between gap-3 border-b pb-3">
               <div>
                 <p className="text-sm font-semibold text-card-foreground">Templates WhatsApp</p>
-                <p className="text-xs text-muted-foreground">Mensagens prontas para copiar e revisar antes do envio.</p>
+                <p className="text-xs text-muted-foreground">Mensagens prontas para copiar, revisar e aprovar antes do envio.</p>
               </div>
               <MessageCircle className="h-5 w-5 text-emerald-800" />
             </div>
@@ -1058,19 +1122,19 @@ function EditorConfiguracaoComercialNutri({
   onAlterarTemplate: (indice: number, campo: keyof Omit<FormularioTemplateComercialNutri, "exigeAprovacaoHumana" | "envioAutomatico">, valor: string) => void;
 }) {
   if (carregando) {
-    return <EstadoCarregandoNutri texto="Carregando configuracao comercial" />;
+    return <EstadoCarregandoNutri texto="Carregando configuração comercial" />;
   }
 
   if (erroCarregamento) {
-    return <EstadoNutriPro titulo="Nao foi possivel carregar a configuracao comercial" descricao="A visao comercial continua disponivel, mas a edicao precisa da API de configuracao." alerta />;
+    return <EstadoNutriPro titulo="Não foi possível carregar a configuração comercial" descricao="A visão comercial continua disponível, mas a edição precisa da API de configuração por empresa." alerta />;
   }
 
   return (
     <form onSubmit={onSalvar} className="rounded-lg border bg-white p-4 shadow-sm">
       <div className="flex flex-col gap-3 border-b pb-4 lg:flex-row lg:items-start lg:justify-between">
         <div className="min-w-0">
-          <p className="text-sm font-semibold text-card-foreground">Configuracao comercial por empresa</p>
-          <p className="mt-1 text-sm leading-6 text-muted-foreground">Edite regras de retorno, tickets previstos, precos e mensagens comerciais sem envio automatico.</p>
+          <p className="text-sm font-semibold text-card-foreground">Configuração comercial por empresa</p>
+          <p className="mt-1 text-sm leading-6 text-muted-foreground">Edite regras de retorno, tickets previstos, preços e mensagens comerciais mantendo aprovação humana e rastreabilidade.</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {receitaPrevista ? (
@@ -1084,7 +1148,7 @@ function EditorConfiguracaoComercialNutri({
             className="inline-flex h-9 items-center justify-center gap-2 rounded-md bg-emerald-800 px-3 text-xs font-semibold text-white transition-colors hover:bg-emerald-900 disabled:cursor-not-allowed disabled:opacity-70"
           >
             {salvando ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
-            Salvar configuracao
+            Salvar configuração
           </button>
         </div>
       </div>
@@ -1122,7 +1186,7 @@ function EditorConfiguracaoComercialNutri({
       <div className="mt-5 grid gap-4 2xl:grid-cols-[minmax(0,1fr)_minmax(360px,440px)]">
         <section className="min-w-0">
           <div className="flex items-center justify-between gap-3">
-            <p className="text-sm font-semibold text-card-foreground">Precificacao editavel</p>
+            <p className="text-sm font-semibold text-card-foreground">Precificação editável</p>
             <span className="rounded-md border bg-background px-2 py-1 text-xs font-semibold text-muted-foreground">{formulario.precificacoes.length} ofertas</span>
           </div>
           <div className="mt-3 grid gap-3 lg:grid-cols-2">
@@ -1151,7 +1215,7 @@ function EditorConfiguracaoComercialNutri({
         <section className="min-w-0">
           <div className="flex items-center justify-between gap-3">
             <p className="text-sm font-semibold text-card-foreground">Templates aprovados</p>
-            <span className="rounded-md border bg-background px-2 py-1 text-xs font-semibold text-muted-foreground">Sem envio automatico</span>
+            <span className="rounded-md border bg-background px-2 py-1 text-xs font-semibold text-muted-foreground">Sem envio automático</span>
           </div>
           <div className="mt-3 grid gap-3">
             {formulario.templates.map((template, indice) => (
@@ -1170,8 +1234,8 @@ function EditorConfiguracaoComercialNutri({
                   />
                 </label>
                 <div className="mt-3 flex flex-wrap gap-2">
-                  <span className="rounded-md border bg-white px-2 py-1 text-xs font-semibold text-muted-foreground">Aprovacao humana</span>
-                  <span className="rounded-md border bg-white px-2 py-1 text-xs font-semibold text-muted-foreground">Envio automatico bloqueado</span>
+                  <span className="rounded-md border bg-white px-2 py-1 text-xs font-semibold text-muted-foreground">Aprovação humana</span>
+                  <span className="rounded-md border bg-white px-2 py-1 text-xs font-semibold text-muted-foreground">Envio automático bloqueado</span>
                 </div>
               </article>
             ))}
@@ -1295,18 +1359,26 @@ function TelaAgendaNutriPro({
 
   return (
     <section className="grid min-w-0 gap-4">
+      <CabecalhoModuloNutri
+        icon={CalendarDays}
+        eyebrow="Agenda Nutri"
+        titulo="Compromissos preparados para atender sem improviso"
+        descricao="Filtre a semana, encontre retornos rapidamente e crie novos agendamentos mantendo paciente, sala, tipo e contexto no mesmo fluxo."
+        badge={`${formatarNumero(agenda.length)} compromissos no periodo`}
+        tone="sky"
+      />
       <div className="grid gap-3 md:grid-cols-3">
-        <ResumoAgendaNutri icon={CalendarDays} label="Hoje" value={compromissosHoje} description="Atendimentos nutricionais previstos para hoje." />
-        <ResumoAgendaNutri icon={Clock} label="Próximos 7 dias" value={agenda.length} description="Compromissos carregados no período." />
-        <ResumoAgendaNutri icon={Activity} label="Lista ativa" value={agendaFiltrada.length} description="Resultado após busca e filtro." />
+        <ResumoAgendaNutri icon={CalendarDays} label="Hoje" value={compromissosHoje} description="Atendimentos que merecem preparo antes da consulta." />
+        <ResumoAgendaNutri icon={Clock} label="Próximos 7 dias" value={agenda.length} description="Capacidade da semana para consultas, retornos e avaliações." />
+        <ResumoAgendaNutri icon={Activity} label="Visão filtrada" value={agendaFiltrada.length} description="Resultado atual da busca e do status selecionado." />
       </div>
 
       <section className="rounded-lg border bg-white p-4 shadow-sm">
         <div className="flex flex-col gap-3 border-b pb-4 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <p className="text-sm font-semibold text-emerald-800">Agenda nutricional</p>
-            <h4 className="mt-1 text-xl font-semibold text-card-foreground">Atendimentos e retornos</h4>
-            <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">Lista dedicada de compromissos do núcleo comum, sem carregar prontuário ou plano alimentar junto.</p>
+            <h4 className="mt-1 text-xl font-semibold text-card-foreground">Atendimentos, retornos e avaliações</h4>
+            <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">Use a agenda para organizar o próximo contato do paciente sem abrir prontuário, plano ou documentos ao mesmo tempo.</p>
           </div>
           <div className="grid gap-2 sm:grid-cols-[minmax(220px,1fr)_180px] lg:min-w-[560px]">
             <label className="grid gap-1 text-sm font-medium text-card-foreground">
@@ -1315,7 +1387,7 @@ function TelaAgendaNutriPro({
                 value={buscaAgenda}
                 onChange={(event) => setBuscaAgenda(event.target.value)}
                 className="h-10 rounded-md border bg-background px-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-ring"
-                placeholder="Profissional, sala ou observação"
+                placeholder="Busque por profissional, sala ou observação"
               />
             </label>
             <label className="grid gap-1 text-sm font-medium text-card-foreground">
@@ -1343,7 +1415,7 @@ function TelaAgendaNutriPro({
               className="inline-flex h-10 items-center justify-center gap-2 self-end rounded-md bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:col-span-2"
             >
               {mostrarFormulario ? <X className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
-              {mostrarFormulario ? "Fechar cadastro" : "Criar agendamento"}
+              {mostrarFormulario ? "Fechar formulário" : "Novo compromisso"}
             </button>
           </div>
         </div>
@@ -1357,7 +1429,7 @@ function TelaAgendaNutriPro({
             <div className="flex flex-col gap-2 border-b border-emerald-100 pb-3 sm:flex-row sm:items-start sm:justify-between">
               <div>
                 <p className="text-sm font-semibold text-emerald-900">Novo agendamento</p>
-                <p className="mt-1 text-xs leading-5 text-emerald-950/70">Crie um compromisso nutricional sem misturar prontuário, plano ou documentos nesta tela.</p>
+                <p className="mt-1 text-xs leading-5 text-emerald-950/70">Registre o compromisso com dados suficientes para a equipe entender quem vem, por que vem e onde será atendido.</p>
               </div>
               <span className="w-fit rounded-md border border-emerald-200 bg-white px-2 py-1 text-xs font-semibold text-emerald-800">Agenda comum</span>
             </div>
@@ -1469,13 +1541,13 @@ function TelaAgendaNutriPro({
                 className="inline-flex h-10 items-center justify-center gap-2 rounded-md bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {criarAgendaMutation.isPending ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
-                Salvar agendamento
+                Salvar compromisso
               </button>
             </div>
           </form>
         ) : null}
 
-        <ListaAgendaNutri agenda={agendaFiltrada} carregando={carregando} vazio="Nenhum compromisso encontrado para os filtros atuais." />
+        <ListaAgendaNutri agenda={agendaFiltrada} carregando={carregando} vazio="Nenhum compromisso encontrado. Ajuste os filtros ou crie um novo retorno para manter a jornada ativa." />
       </section>
     </section>
   );
@@ -1541,12 +1613,22 @@ function TelaPacientesNutriPro({
 
   return (
     <section className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_360px]">
+      <div className="xl:col-span-2">
+        <CabecalhoModuloNutri
+          icon={Users}
+          eyebrow="Pacientes Nutri"
+          titulo="Carteira organizada para agir com contexto"
+          descricao="Busque, cadastre e selecione pacientes mantendo a tela focada em gestão da carteira. Dados clínicos, plano e documentos continuam em áreas dedicadas."
+          badge={`${formatarNumero(pacientes.length)} pacientes carregados`}
+          tone="emerald"
+        />
+      </div>
       <section className="rounded-lg border bg-white p-4 shadow-sm">
         <div className="flex flex-col gap-3 border-b pb-4 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <p className="text-sm font-semibold text-emerald-800">Pacientes Nutri</p>
-            <h4 className="mt-1 text-xl font-semibold text-card-foreground">Lista de pacientes</h4>
-            <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">Busque e selecione pacientes sem abrir o prontuário completo automaticamente.</p>
+            <h4 className="mt-1 text-xl font-semibold text-card-foreground">Lista viva da carteira</h4>
+            <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">Localize rapidamente quem precisa de atendimento, retorno, plano ou documento sem perder o foco da operação.</p>
           </div>
           <div className="grid gap-2 lg:min-w-[420px]">
             <label className="grid gap-1 text-sm font-medium text-card-foreground">
@@ -1555,7 +1637,7 @@ function TelaPacientesNutriPro({
                 value={buscaPaciente}
                 onChange={(event) => onBuscar(event.target.value)}
                 className="h-10 rounded-md border bg-background px-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-ring"
-                placeholder="Nome, email ou telefone"
+                placeholder="Busque por nome, email ou telefone"
               />
             </label>
             <button
@@ -1567,7 +1649,7 @@ function TelaPacientesNutriPro({
               className="inline-flex h-10 items-center justify-center gap-2 rounded-md bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               {mostrarFormulario ? <X className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
-              {mostrarFormulario ? "Fechar cadastro" : "Adicionar paciente"}
+              {mostrarFormulario ? "Fechar formulário" : "Adicionar paciente"}
             </button>
           </div>
         </div>
@@ -1581,7 +1663,7 @@ function TelaPacientesNutriPro({
             <div className="flex flex-col gap-2 border-b border-emerald-100 pb-3 sm:flex-row sm:items-start sm:justify-between">
               <div>
                 <p className="text-sm font-semibold text-emerald-900">Novo paciente Nutri</p>
-                <p className="mt-1 text-xs leading-5 text-emerald-950/70">Cadastro básico para aparecer na lista, abrir prontuário e usar nos fluxos nutricionais.</p>
+                <p className="mt-1 text-xs leading-5 text-emerald-950/70">Cadastre somente o essencial agora. O prontuário, o plano e os documentos podem ser completados na jornada do paciente.</p>
               </div>
               <span className="w-fit rounded-md border border-emerald-200 bg-white px-2 py-1 text-xs font-semibold text-emerald-800">Área Nutri</span>
             </div>
@@ -1674,7 +1756,7 @@ function TelaPacientesNutriPro({
               />
             ))
           ) : (
-            <div className="rounded-md border bg-background p-4 text-sm text-muted-foreground md:col-span-2 2xl:col-span-3">Nenhum paciente de nutrição encontrado nesta empresa.</div>
+            <div className="rounded-md border bg-background p-4 text-sm text-muted-foreground md:col-span-2 2xl:col-span-3">Nenhum paciente encontrado. Cadastre o primeiro paciente para iniciar prontuário, plano e acompanhamento.</div>
           )}
         </div>
       </section>
@@ -1687,7 +1769,7 @@ function TelaPacientesNutriPro({
             <p className="mt-1 text-sm text-muted-foreground">{pacienteSelecionado.telefone ?? "Sem telefone cadastrado"}</p>
             {pacienteSelecionado.observacoes ? <p className="mt-3 text-sm leading-6 text-muted-foreground">{pacienteSelecionado.observacoes}</p> : null}
             <p className="mt-4 rounded-md border border-emerald-200 bg-emerald-50 p-3 text-xs leading-5 text-emerald-900">
-              Para abrir dados clínicos, use o menu Prontuário. Para plano, avaliação ou documentos, use a área dedicada no menu lateral.
+              Próximo passo: use Prontuário, Plano, Avaliações ou Documentos no menu lateral para trabalhar com este paciente sem misturar fluxos.
             </p>
           </div>
         ) : (
@@ -1783,45 +1865,43 @@ function ProntuarioNutriProPainel({
 }
 
 function CabecalhoPacienteNutri({ prontuario, modo }: { prontuario: ProntuarioNutriPro; modo: "prontuario" | "plano" | "avaliacoes" | "documentos" }) {
-  const titulos: Record<typeof modo, { titulo: string; descricao: string; cor: string }> = {
+  const titulos: Record<typeof modo, { titulo: string; descricao: string; tone: TomModuloNutri; icon: Icone }> = {
     prontuario: {
       titulo: "Prontuário nutricional",
-      descricao: "Central do paciente com resumo e submenus clínicos.",
-      cor: "border-emerald-200 bg-emerald-50"
+      descricao: "Resumo, histórico e próximos passos do paciente em uma visão clara, sem empilhar todos os fluxos na mesma tela.",
+      tone: "emerald",
+      icon: ClipboardList
     },
     plano: {
       titulo: "Plano alimentar",
-      descricao: "Planos, refeições, macronutrientes, PDF e histórico em área própria.",
-      cor: "border-lime-200 bg-lime-50"
+      descricao: "Planos, refeições, macros, portal do paciente e exportação profissional organizados por etapa de trabalho.",
+      tone: "lime",
+      icon: Apple
     },
     avaliacoes: {
       titulo: "Avaliações",
-      descricao: "Antropometria, gasto energético, histórico e evolução sem misturar outros fluxos.",
-      cor: "border-amber-200 bg-amber-50"
+      descricao: "Antropometria, gasto energético, histórico e evolução em um fluxo preparado para comparação e acompanhamento.",
+      tone: "amber",
+      icon: Gauge
     },
     documentos: {
       titulo: "Exames e documentos",
-      descricao: "Solicitações, prescrições, PDFs e documentos profissionais do paciente.",
-      cor: "border-sky-200 bg-sky-50"
+      descricao: "Solicitações, prescrições, PDFs e documentos profissionais com contexto do paciente e rastreabilidade.",
+      tone: "sky",
+      icon: FileText
     }
   };
   const contexto = titulos[modo];
 
   return (
-    <section className={cn("min-w-0 overflow-hidden rounded-lg border p-4 shadow-sm", contexto.cor)}>
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
-        <div className="min-w-0">
-          <p className="text-sm font-semibold text-emerald-800">{contexto.titulo}</p>
-          <h4 className="mt-1 text-2xl font-semibold text-card-foreground">{prontuario.paciente.nome}</h4>
-          <p className="mt-2 max-w-3xl break-words text-sm leading-6 text-muted-foreground">
-            {textoPaciente(prontuario)} · {contexto.descricao}
-          </p>
-        </div>
-        <span className={cn("w-fit rounded-md border bg-white px-3 py-2 text-xs font-semibold", prontuario.paciente.ativo ? "text-emerald-800" : "text-slate-700")}>
-          {prontuario.paciente.ativo ? "Paciente ativo" : "Paciente inativo"}
-        </span>
-      </div>
-    </section>
+    <CabecalhoModuloNutri
+      icon={contexto.icon}
+      eyebrow={contexto.titulo}
+      titulo={prontuario.paciente.nome}
+      descricao={`${textoPaciente(prontuario)} · ${contexto.descricao}`}
+      badge={prontuario.paciente.ativo ? "Paciente ativo" : "Paciente inativo"}
+      tone={contexto.tone}
+    />
   );
 }
 
@@ -2008,7 +2088,8 @@ function AreaPlanoAlimentarNutri({
       <div className="flex flex-col gap-3 border-b pb-4 lg:flex-row lg:items-start lg:justify-between">
         <div>
           <p className="text-sm font-semibold text-lime-800">Área de plano alimentar</p>
-          <p className="mt-1 text-sm leading-6 text-muted-foreground">Cada submenu mostra somente uma parte do fluxo para evitar tela poluída.</p>
+          <h5 className="mt-1 text-base font-semibold text-card-foreground">Construção, publicação e histórico do plano</h5>
+          <p className="mt-1 text-sm leading-6 text-muted-foreground">Trabalhe uma etapa por vez: visão geral, portal do paciente, lista de compras, refeições, macros, PDF e banco alimentar.</p>
         </div>
         <button
           type="button"
@@ -2016,7 +2097,7 @@ function AreaPlanoAlimentarNutri({
           disabled={criarPlanoMutation.isPending}
           className="inline-flex h-10 shrink-0 items-center justify-center rounded-md bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-60"
         >
-          {criarPlanoMutation.isPending ? "Criando plano" : "Criar plano inicial"}
+          {criarPlanoMutation.isPending ? "Criando plano" : "Criar primeiro plano"}
         </button>
       </div>
       {!semAbas ? <div className="mt-4"><AbasNutri<AbaPlanoNutriPro> abas={abasPlanoNutri} ativa={abaAtiva} onSelecionar={onSelecionarAba} /></div> : null}
@@ -2688,14 +2769,15 @@ function AreaAvaliacoesNutri({
     <section className="min-w-0 overflow-hidden rounded-lg border bg-white p-4 shadow-sm">
       <div className="border-b pb-4">
         <p className="text-sm font-semibold text-amber-800">Área de avaliações</p>
-        <p className="mt-1 text-sm leading-6 text-muted-foreground">Antropometria e gasto energético ficam em tela própria, sem plano alimentar e documentos ao lado.</p>
+        <h5 className="mt-1 text-base font-semibold text-card-foreground">Medidas, gasto energético e evolução comparável</h5>
+        <p className="mt-1 text-sm leading-6 text-muted-foreground">Registre dados antropométricos, acompanhe histórico e transforme cada nova avaliação em uma leitura objetiva da evolução do paciente.</p>
       </div>
       <div className="mt-4">
         <AbasNutri<AbaAvaliacaoNutriPro> abas={abasAvaliacoesNutri} ativa={abaAtiva} onSelecionar={onSelecionarAba} />
       </div>
       <div className="mt-4">
         {abaAtiva === "antropometria" ? <FluxoAvaliacaoEGastoEnergetico empresaId={empresaId} prontuario={prontuario} /> : null}
-        {abaAtiva === "gasto" ? <PainelSimplesNutri titulo="Gasto energético" descricao="Use a aba Antropometria para registrar peso, altura e fator de atividade. O resultado estimado exibe TMB, GEB, GET e meta energética." icon={Gauge} /> : null}
+        {abaAtiva === "gasto" ? <PainelSimplesNutri titulo="Gasto energético estimado" descricao="Registre peso, altura e fator de atividade na aba Antropometria. O sistema calcula TMB, GEB, GET e meta energética para apoiar o plano, sempre com decisão profissional." icon={Gauge} /> : null}
         {abaAtiva === "historico" ? <HistoricoAvaliacoesNutri empresaId={empresaId} prontuario={prontuario} /> : null}
         {abaAtiva === "evolucao" ? <PainelEvolucaoClinicaNutri empresaId={empresaId} prontuario={prontuario} /> : null}
       </div>
@@ -2841,7 +2923,8 @@ function AreaDocumentosNutri({ empresaId, prontuario }: { empresaId: string; pro
     <section className="min-w-0 overflow-hidden rounded-lg border bg-white p-4 shadow-sm">
       <div className="border-b pb-4">
         <p className="text-sm font-semibold text-sky-800">Área de documentos</p>
-        <p className="mt-1 text-sm leading-6 text-muted-foreground">Solicitações, prescrições e PDFs ficam organizados por submenu.</p>
+        <h5 className="mt-1 text-base font-semibold text-card-foreground">Documentos profissionais prontos para rastrear e entregar</h5>
+        <p className="mt-1 text-sm leading-6 text-muted-foreground">Emita solicitações, prescrições e PDFs com histórico organizado, mantendo cada documento vinculado ao paciente e ao contexto do atendimento.</p>
       </div>
       <div className="mt-4">
         <AbasNutri abas={abasDocumento} ativa={abaDocumentoAtiva} onSelecionar={definirAbaDocumentoAtiva} />
@@ -4262,10 +4345,15 @@ function LinhaPacienteNutri({
 
 function EstadoNutriPro({ titulo, descricao, alerta = false }: { titulo: string; descricao: string; alerta?: boolean }) {
   return (
-    <section className={cn("flex min-h-52 flex-col items-center justify-center rounded-lg border p-6 text-center", alerta ? "border-amber-200 bg-amber-50" : "border-emerald-200 bg-emerald-50")}>
-      {alerta ? <AlertTriangle className="h-8 w-8 text-amber-700" /> : <Apple className="h-8 w-8 text-emerald-800" />}
-      <h4 className="mt-3 text-base font-semibold text-card-foreground">{titulo}</h4>
-      <p className="mt-1 max-w-md text-sm leading-6 text-muted-foreground">{descricao}</p>
+    <section className={cn("flex min-h-52 flex-col items-center justify-center rounded-lg border p-6 text-center shadow-sm", alerta ? "border-amber-200 bg-amber-50/75" : "border-emerald-200 bg-emerald-50/75")}>
+      <span className="flex h-12 w-12 items-center justify-center rounded-md border bg-white">
+        {alerta ? <AlertTriangle className="h-6 w-6 text-amber-700" /> : <Apple className="h-6 w-6 text-emerald-800" />}
+      </span>
+      <p className={cn("mt-4 text-xs font-semibold uppercase tracking-[0.18em]", alerta ? "text-amber-800" : "text-emerald-800")}>
+        {alerta ? "Atenção necessária" : "Próximo passo"}
+      </p>
+      <h4 className="mt-2 text-base font-semibold text-card-foreground">{titulo}</h4>
+      <p className="mt-2 max-w-md text-sm leading-6 text-muted-foreground">{descricao}</p>
     </section>
   );
 }

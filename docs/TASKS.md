@@ -528,6 +528,12 @@ Cada TASK é uma AI Work Order oficial. O agente só pode executar tasks listada
 | TASK-R47-006 | Validar e encerrar R47 | Rodar validacoes, atualizar governanca, criar commit local e deixar proxima etapa como A_DEFINIR. | CONCLUIDA |
 | TASK-R47-007 | Copywriting profissional e microcopy da pagina | Reescrever textos do Inicio Nutri com clareza, apelo comercial, orientacao por tarefa e usabilidade. | CONCLUIDA |
 
+## R48 — UX Premium e Copywriting dos Modulos Nutri
+
+| Task | Nome | Escopo | Status |
+| --- | --- | --- | --- |
+| TASK-R48-001 | UX Premium e copywriting profissional nos modulos Nutri | Aplicar cabecalho premium, microcopy comercial/operacional e estados vazios acionaveis em Agenda, Pacientes, Prontuario, Plano, Avaliacoes, Documentos e Nutri Comercial. | CONCLUIDA |
+
 ## Design Pre-R40
 
 | Task | Nome | Descricao | Status |
