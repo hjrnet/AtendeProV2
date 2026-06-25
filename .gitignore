@@ -12,6 +12,7 @@ node_modules/
 dist/
 coverage/
 *.tsbuildinfo
+.codex-run/
 
 .idea/
 .vscode/

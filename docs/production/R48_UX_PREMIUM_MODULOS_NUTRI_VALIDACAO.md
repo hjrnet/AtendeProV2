@@ -22,6 +22,8 @@ Status: CONCLUIDA em 2026-06-25.
 - Responsividade validada em 1440x900 e 390x844, sem overflow horizontal de pagina nos modulos navegados.
 - TASK-R48-002: Browser validou 39 cards/elementos do dashboard Nutri com sombra CSS computada em 1440x900 e 390x844, sem overflow horizontal.
 - TASK-R48-003: Browser validou icones de modo claro e escuro na barra superior, persistencia local e classe global `dark`.
+- TASK-R48-004: Chrome headless autenticado validou modo escuro no Inicio Nutri, reduzindo superficies claras grandes de 32 para 0.
+- TASK-R48-004: Evidencias locais geradas em `.codex-run/visual-audits/R48-dark-mode-cards/01-before-dark-cards.png` e `.codex-run/visual-audits/R48-dark-mode-cards/02-after-dark-cards.png`.
 
 ## Go/no-go
 

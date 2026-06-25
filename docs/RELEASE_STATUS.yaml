@@ -1,7 +1,7 @@
 ﻿project: AtendePro
 strategy: professional_complete
 current_release: R48
-last_completed_task: TASK-R48-003
+last_completed_task: TASK-R48-004
 next_task: A_DEFINIR
 releases:
   R0:
@@ -492,3 +492,4 @@ releases:
       TASK-R48-001: CONCLUIDA
       TASK-R48-002: CONCLUIDA
       TASK-R48-003: CONCLUIDA
+      TASK-R48-004: CONCLUIDA

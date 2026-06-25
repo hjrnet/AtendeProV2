@@ -809,6 +809,7 @@ Entregas planejadas:
 - refinamento do Nutri Comercial com seguranca, acentuacao e linguagem comercial;
 - sombra premium nos cards do dashboard Nutri para reforcar profundidade visual;
 - icones de modo claro e escuro na barra superior com persistencia local;
+- modo escuro real para cards, superficies, badges, formularios, gradientes e graficos;
 - teste de contrato para proteger os textos e estruturas principais.
 
 Tasks:
@@ -816,6 +817,7 @@ Tasks:
 - TASK-R48-001: UX Premium e copywriting profissional nos modulos Nutri — CONCLUIDA.
 - TASK-R48-002: Sombra premium nos cards do dashboard Nutri — CONCLUIDA.
 - TASK-R48-003: Icones de modo claro e escuro no header — CONCLUIDA.
+- TASK-R48-004: Modo escuro real para cards e superficies — CONCLUIDA.
 
 ## Roadmap futuro candidato pos-R48
 

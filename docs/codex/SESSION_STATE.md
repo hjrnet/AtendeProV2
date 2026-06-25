@@ -7,7 +7,7 @@ AtendePro — SaaS profissional completo.
 R48 — UX Premium e Copywriting dos Modulos Nutri (concluida).
 
 ## Última task concluída
-TASK-R48-003 — Icones de modo claro e escuro no header.
+TASK-R48-004 — Modo escuro real para cards e superficies.
 
 ## Próxima task recomendada
 A_DEFINIR — candidata: UX Premium e Copywriting dos modulos Beauty/Admin SaaS.
@@ -1331,4 +1331,14 @@ autopilot release para concluir tasks pendentes de uma release com limite contro
 - O sistema aplica a classe global `dark` no `documentElement` e expõe `data-atendepro-color-mode`.
 - `globals.css` ganhou tokens globais para modo escuro usando a infraestrutura `darkMode: class` ja existente no Tailwind.
 - Foi adicionado teste de contrato `pnpm --dir web test:r48:theme-mode-toggle`.
+- Proxima release recomendada: A_DEFINIR, com candidata para Beauty/Admin SaaS e demais modulos fora do Nutri Pro.
+
+## Atualizacao R48 modo escuro real - 2026-06-25
+
+- TASK-R48-004 concluida para corrigir cards e superficies que permaneciam claros no modo noturno.
+- Auditoria visual inicial em `http://127.0.0.1:3000/app` encontrou 32 superficies claras grandes com `.dark` ativo, principalmente `bg-white`, `bg-emerald-50` e `bg-amber-50`.
+- `globals.css` passou a aplicar overrides escuros para cards, paineis, badges, formularios, bordas, sombras, gradientes claros e elementos Recharts.
+- Validacao visual headless autenticada confirmou reducao de 32 para 0 superficies claras grandes no modo escuro.
+- Evidencias locais: `.codex-run/visual-audits/R48-dark-mode-cards/01-before-dark-cards.png` e `.codex-run/visual-audits/R48-dark-mode-cards/02-after-dark-cards.png`.
+- Testes executados: `npm.cmd run test:r48:theme-mode-toggle`, `npm.cmd run test:r48:nutri-premium-modules`, `npm.cmd run test:r47:nutri-dashboard`, `npm.cmd run typecheck` e `npm.cmd run build`.
 - Proxima release recomendada: A_DEFINIR, com candidata para Beauty/Admin SaaS e demais modulos fora do Nutri Pro.

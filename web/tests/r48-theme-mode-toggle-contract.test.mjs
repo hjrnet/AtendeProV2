@@ -27,10 +27,21 @@ for (const [name, expected] of requiredHeaderContracts) {
 
 const requiredCssContracts = [
   ["dark token block", ".dark"],
-  ["dark background token", "--background: 222 34% 8%"],
-  ["dark card token", "--card: 222 28% 12%"],
-  ["dark foreground token", "--foreground: 180 20% 94%"],
-  ["variable body background", "linear-gradient(135deg, hsl(var(--background)), hsl(var(--muted)))"]
+  ["dark background token", "--background: 222 38% 4%"],
+  ["dark card token", "--card: 222 30% 7%"],
+  ["dark foreground token", "--foreground: 180 18% 97%"],
+  ["variable body background", "linear-gradient(135deg, hsl(var(--background)), hsl(var(--muted)))"],
+  ["dark card surface overrides", "[class~=\"bg-white\"]"],
+  ["dark semantic pale surface overrides", "[class*=\"bg-emerald-50\"]"],
+  ["dark amber pale surface overrides", "[class*=\"bg-amber-50\"]"],
+  ["dark surface background color", "background-color: hsl(var(--card)) !important"],
+  ["dark foreground text override", "color: hsl(var(--foreground)) !important"],
+  ["dark muted text override", "color: hsl(var(--muted-foreground)) !important"],
+  ["dark border override", "border-color: hsl(var(--border)) !important"],
+  ["dark gradient override", "--tw-gradient-from: hsl(var(--card))"],
+  ["dark input override", ".dark :where(input, select, textarea)"],
+  ["dark chart text override", ".recharts-cartesian-axis-tick-value"],
+  ["dark chart tooltip override", ".recharts-default-tooltip"]
 ];
 
 for (const [name, expected] of requiredCssContracts) {

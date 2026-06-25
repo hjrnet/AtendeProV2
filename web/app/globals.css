@@ -19,18 +19,18 @@
 }
 
 .dark {
-  --background: 222 34% 8%;
-  --foreground: 180 20% 94%;
-  --card: 222 28% 12%;
-  --card-foreground: 180 20% 94%;
+  --background: 222 38% 4%;
+  --foreground: 180 18% 97%;
+  --card: 222 30% 7%;
+  --card-foreground: 180 18% 97%;
   --primary: 174 67% 36%;
   --primary-foreground: 180 28% 96%;
   --secondary: 38 84% 58%;
   --secondary-foreground: 222 34% 8%;
-  --muted: 222 22% 18%;
-  --muted-foreground: 180 10% 72%;
-  --border: 220 18% 26%;
-  --input: 220 18% 26%;
+  --muted: 222 24% 12%;
+  --muted-foreground: 180 10% 76%;
+  --border: 220 18% 24%;
+  --input: 220 18% 24%;
   --ring: 174 67% 38%;
 }
 
@@ -48,6 +48,212 @@ body {
     radial-gradient(circle at top left, hsl(var(--primary) / 0.22), transparent 32rem),
     linear-gradient(135deg, hsl(var(--background)), hsl(var(--muted)));
   color: hsl(var(--foreground));
+}
+
+.dark :where(
+  .bg-card,
+  [class~="bg-white"],
+  [class*="bg-slate-50"],
+  [class*="bg-slate-100"],
+  [class*="bg-gray-50"],
+  [class*="bg-gray-100"],
+  [class*="bg-zinc-50"],
+  [class*="bg-zinc-100"],
+  [class*="bg-neutral-50"],
+  [class*="bg-neutral-100"],
+  [class*="bg-stone-50"],
+  [class*="bg-stone-100"],
+  [class*="bg-emerald-50"],
+  [class*="bg-emerald-100"],
+  [class*="bg-green-50"],
+  [class*="bg-green-100"],
+  [class*="bg-teal-50"],
+  [class*="bg-teal-100"],
+  [class*="bg-cyan-50"],
+  [class*="bg-cyan-100"],
+  [class*="bg-sky-50"],
+  [class*="bg-sky-100"],
+  [class*="bg-blue-50"],
+  [class*="bg-blue-100"],
+  [class*="bg-indigo-50"],
+  [class*="bg-indigo-100"],
+  [class*="bg-violet-50"],
+  [class*="bg-violet-100"],
+  [class*="bg-purple-50"],
+  [class*="bg-purple-100"],
+  [class*="bg-fuchsia-50"],
+  [class*="bg-fuchsia-100"],
+  [class*="bg-pink-50"],
+  [class*="bg-pink-100"],
+  [class*="bg-rose-50"],
+  [class*="bg-rose-100"],
+  [class*="bg-red-50"],
+  [class*="bg-red-100"],
+  [class*="bg-orange-50"],
+  [class*="bg-orange-100"],
+  [class*="bg-amber-50"],
+  [class*="bg-amber-100"],
+  [class*="bg-yellow-50"],
+  [class*="bg-yellow-100"],
+  [class*="bg-lime-50"],
+  [class*="bg-lime-100"]
+) {
+  background-color: hsl(var(--card)) !important;
+}
+
+.dark :where(.bg-background) {
+  background-color: hsl(var(--background)) !important;
+}
+
+.dark :where(
+  [class*="from-white"],
+  [class*="from-slate-50"],
+  [class*="from-slate-100"],
+  [class*="from-emerald-50"],
+  [class*="from-emerald-100"],
+  [class*="from-rose-50"],
+  [class*="from-rose-100"],
+  [class*="from-amber-50"],
+  [class*="from-amber-100"],
+  [class*="from-lime-50"],
+  [class*="from-lime-100"]
+) {
+  --tw-gradient-from: hsl(var(--card)) var(--tw-gradient-from-position) !important;
+  --tw-gradient-to: hsl(var(--card) / 0) var(--tw-gradient-to-position) !important;
+  --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to) !important;
+}
+
+.dark :where(
+  [class*="via-white"],
+  [class*="via-slate-50"],
+  [class*="via-slate-100"],
+  [class*="via-emerald-50"],
+  [class*="via-emerald-100"],
+  [class*="via-rose-50"],
+  [class*="via-rose-100"],
+  [class*="via-amber-50"],
+  [class*="via-amber-100"],
+  [class*="via-lime-50"],
+  [class*="via-lime-100"]
+) {
+  --tw-gradient-to: hsl(var(--muted) / 0) var(--tw-gradient-to-position) !important;
+  --tw-gradient-stops: var(--tw-gradient-from), hsl(var(--muted)) var(--tw-gradient-via-position), var(--tw-gradient-to) !important;
+}
+
+.dark :where(
+  [class*="to-white"],
+  [class*="to-slate-50"],
+  [class*="to-slate-100"],
+  [class*="to-emerald-50"],
+  [class*="to-emerald-100"],
+  [class*="to-rose-50"],
+  [class*="to-rose-100"],
+  [class*="to-amber-50"],
+  [class*="to-amber-100"],
+  [class*="to-lime-50"],
+  [class*="to-lime-100"]
+) {
+  --tw-gradient-to: hsl(var(--muted)) var(--tw-gradient-to-position) !important;
+}
+
+.dark :where(
+  .text-card-foreground,
+  .text-foreground,
+  [class*="text-slate-"],
+  [class*="text-gray-"],
+  [class*="text-zinc-"],
+  [class*="text-neutral-"],
+  [class*="text-stone-"],
+  [class*="text-emerald-"],
+  [class*="text-green-"],
+  [class*="text-teal-"],
+  [class*="text-cyan-"],
+  [class*="text-sky-"],
+  [class*="text-blue-"],
+  [class*="text-indigo-"],
+  [class*="text-violet-"],
+  [class*="text-purple-"],
+  [class*="text-fuchsia-"],
+  [class*="text-pink-"],
+  [class*="text-rose-"],
+  [class*="text-red-"],
+  [class*="text-orange-"],
+  [class*="text-amber-"],
+  [class*="text-yellow-"],
+  [class*="text-lime-"]
+) {
+  color: hsl(var(--foreground)) !important;
+}
+
+.dark :where(.text-muted-foreground) {
+  color: hsl(var(--muted-foreground)) !important;
+}
+
+.dark .placeholder\:text-muted-foreground::placeholder {
+  color: hsl(var(--muted-foreground)) !important;
+}
+
+.dark :where(
+  [class*="border-slate-"],
+  [class*="border-gray-"],
+  [class*="border-zinc-"],
+  [class*="border-neutral-"],
+  [class*="border-stone-"],
+  [class*="border-emerald-"],
+  [class*="border-green-"],
+  [class*="border-teal-"],
+  [class*="border-cyan-"],
+  [class*="border-sky-"],
+  [class*="border-blue-"],
+  [class*="border-indigo-"],
+  [class*="border-violet-"],
+  [class*="border-purple-"],
+  [class*="border-fuchsia-"],
+  [class*="border-pink-"],
+  [class*="border-rose-"],
+  [class*="border-red-"],
+  [class*="border-orange-"],
+  [class*="border-amber-"],
+  [class*="border-yellow-"],
+  [class*="border-lime-"]
+) {
+  border-color: hsl(var(--border)) !important;
+}
+
+.dark :where([class*="ring-"]) {
+  --tw-ring-color: hsl(var(--border) / 0.72) !important;
+}
+
+.dark :where([class*="shadow-"]) {
+  --tw-shadow-color: rgb(0 0 0 / 0.52) !important;
+  box-shadow: 0 18px 48px rgb(0 0 0 / 0.38) !important;
+}
+
+.dark :where(input, select, textarea) {
+  background-color: hsl(var(--card)) !important;
+  color: hsl(var(--foreground)) !important;
+}
+
+.dark :where(input::placeholder, textarea::placeholder) {
+  color: hsl(var(--muted-foreground)) !important;
+}
+
+.dark :where(
+  .recharts-cartesian-axis-tick-value,
+  .recharts-legend-item-text
+) {
+  fill: hsl(var(--muted-foreground)) !important;
+  color: hsl(var(--muted-foreground)) !important;
+}
+
+.dark :where(.recharts-cartesian-grid line, .recharts-polar-grid-angle line, .recharts-polar-grid-concentric circle) {
+  stroke: hsl(var(--border)) !important;
+}
+
+.dark :where(.recharts-default-tooltip) {
+  background-color: hsl(var(--card)) !important;
+  border-color: hsl(var(--border)) !important;
+  color: hsl(var(--foreground)) !important;
 }
 
 button,
