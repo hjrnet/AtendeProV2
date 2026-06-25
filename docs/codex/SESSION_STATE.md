@@ -7,7 +7,7 @@ AtendePro — SaaS profissional completo.
 R48 — UX Premium e Copywriting dos Modulos Nutri (concluida).
 
 ## Última task concluída
-TASK-R48-005 — Extremium visual no modo escuro.
+TASK-R48-006 — Extremium visual no modo claro.
 
 ## Próxima task recomendada
 A_DEFINIR — candidata: UX Premium e Copywriting dos modulos Beauty/Admin SaaS.
@@ -1352,5 +1352,16 @@ autopilot release para concluir tasks pendentes de uma release com limite contro
 - Auditoria visual headless autenticada confirmou 38 tiles de icone premium, 6 cores de icone e 8 cores distintas de texto no Inicio Nutri.
 - Browser embutido em `http://127.0.0.1:3000/app` confirmou `.dark`, 38 tiles, 6 cores de icone e sombra premium ativa.
 - Evidencia local: `.codex-run/visual-audits/R48-dark-mode-cards/04-after-dark-premium-icons-refined.png`.
+- Testes executados: `npm.cmd run test:r48:theme-mode-toggle`, `npm.cmd run test:r48:nutri-premium-modules`, `npm.cmd run test:r47:nutri-dashboard`, `npm.cmd run typecheck` e `npm.cmd run build`.
+- Proxima release recomendada: A_DEFINIR, com candidata para Beauty/Admin SaaS e demais modulos fora do Nutri Pro.
+
+## Atualizacao R48 extremium modo claro - 2026-06-25
+
+- TASK-R48-006 concluida para aplicar acabamento premium tambem no modo claro.
+- `globals.css` passou a definir acentos elegantes em `:root` e regras `html:not(.dark)` para textos, titulos e icones.
+- Icones em tiles no modo claro ganharam volume suave, brilho branco, sombra em camadas e hover com elevacao, escala e micro-rotacao.
+- Textos e titulos no modo claro passaram a usar acentos clinico, operacional, atencao, critico e executivo de forma controlada.
+- Chrome headless autenticado confirmou modo `light`, 38 tiles de icone premium, 6 cores de icone, 7 cores distintas de texto e sombra premium ativa.
+- Evidencia local: `.codex-run/visual-audits/R48-light-mode-premium/01-after-light-premium-icons.png`.
 - Testes executados: `npm.cmd run test:r48:theme-mode-toggle`, `npm.cmd run test:r48:nutri-premium-modules`, `npm.cmd run test:r47:nutri-dashboard`, `npm.cmd run typecheck` e `npm.cmd run build`.
 - Proxima release recomendada: A_DEFINIR, com candidata para Beauty/Admin SaaS e demais modulos fora do Nutri Pro.

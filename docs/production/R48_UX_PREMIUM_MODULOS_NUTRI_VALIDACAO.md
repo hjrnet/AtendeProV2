@@ -27,6 +27,8 @@ Status: CONCLUIDA em 2026-06-25.
 - TASK-R48-005: Chrome headless autenticado validou 38 tiles de icone premium, 6 cores de icone e 8 cores distintas de texto no modo escuro.
 - TASK-R48-005: Browser embutido em `http://127.0.0.1:3000/app` confirmou modo `dark`, sombra premium e distribuicao cromatica dos icones.
 - TASK-R48-005: Evidencia local gerada em `.codex-run/visual-audits/R48-dark-mode-cards/04-after-dark-premium-icons-refined.png`.
+- TASK-R48-006: Chrome headless autenticado validou modo claro com 38 tiles de icone premium, 6 cores de icone, 7 cores distintas de texto e sombra premium ativa.
+- TASK-R48-006: Evidencia local gerada em `.codex-run/visual-audits/R48-light-mode-premium/01-after-light-premium-icons.png`.
 
 ## Go/no-go
 

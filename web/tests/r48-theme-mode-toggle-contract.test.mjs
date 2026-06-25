@@ -50,7 +50,13 @@ const requiredCssContracts = [
   ["dark premium icon accent variable", "--atp-icon-accent"],
   ["dark premium icon hover lift", "transform: translateY(-3px) scale(1.045)"],
   ["dark premium title shadow", "text-shadow: 0 0 28px"],
-  ["dark premium icon glow", "drop-shadow(0 10px 18px"]
+  ["dark premium icon glow", "drop-shadow(0 10px 18px"],
+  ["light premium selector", "html:not(.dark)"],
+  ["light premium icon accent variable", "--atp-light-icon-accent"],
+  ["light premium icon hover lift", "transform: translateY(-2px) scale(1.035)"],
+  ["light premium title shadow", "text-shadow: 0 1px 0 hsl(0 0% 100% / 0.78)"],
+  ["light premium icon wash", "--atp-light-icon-wash"],
+  ["light premium icon hover glow", "drop-shadow(0 9px 14px"]
 ];
 
 for (const [name, expected] of requiredCssContracts) {
