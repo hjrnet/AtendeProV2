@@ -4,10 +4,10 @@
 AtendePro — SaaS profissional completo.
 
 ## Release atual
-R46 — Nutri Configuracao Comercial por Empresa (concluida).
+R47 — Dashboard Profissional Nutri Pro (concluida).
 
 ## Última task concluída
-TASK-R46-009 — Validar e encerrar R46.
+TASK-R47-007 — Copywriting profissional e microcopy da pagina.
 
 ## Próxima task recomendada
 A_DEFINIR.
@@ -1265,4 +1265,35 @@ autopilot release para concluir tasks pendentes de uma release com limite contro
   - `docs/product/NUTRI_CONFIGURACAO_COMERCIAL_R46.md`
   - `docs/production/R46_NUTRI_CONFIGURACAO_COMERCIAL_VALIDACAO.md`
   - `docs/codex/tasks/TASK-R46-001.md` ate `docs/codex/tasks/TASK-R46-009.md`
+- Proxima release recomendada: A_DEFINIR.
+
+## Atualizacao R47 planejamento - 2026-06-25
+
+- Release R47 iniciada em modo autopilot multiagente para transformar o Inicio Nutri em dashboard profissional.
+- Objetivo: dar a nutricionista uma visao de comando com graficos, KPIs, agenda, carteira, producao operacional, adesao administrativa e oportunidades comerciais.
+- TASK-R47-001 iniciada para cadastrar R47 em `docs/RELEASE_STATUS.yaml`, `docs/TASKS.md`, `docs/ROADMAP_RELEASES.md`, `docs/releases/R47.md` e `docs/codex/tasks/`.
+- Backlog oficial da R47 definido:
+  - TASK-R47-001: Formalizar R47 e backlog oficial.
+  - TASK-R47-002: Auditar dados disponiveis e contrato UX.
+  - TASK-R47-003: Implementar dashboard profissional com graficos.
+  - TASK-R47-004: Integrar estados, acessibilidade e responsividade.
+  - TASK-R47-005: Documentar validacao operacional.
+  - TASK-R47-006: Validar e encerrar R47.
+- Limite de produto mantido: dashboard administrativo/comercial, sem IA clinica, diagnostico, prescricao automatica ou recomendacao nutricional automatizada.
+- Proxima task recomendada: TASK-R47-001.
+
+## Atualizacao R47 conclusao - 2026-06-25
+
+- R47 concluida em modo autopilot multiagente.
+- Inicio Nutri foi transformado em dashboard profissional com faixa executiva, oito KPIs, graficos de agenda, carteira/adesao e producao operacional.
+- Home Nutri passou a consultar tambem `/api/nutri-pro/relatorios/gerencial` e `/api/nutri-pro/comercial`, reaproveitando contratos existentes.
+- Pacientes recentes passaram a priorizar `visao.pacientesRecentes`, com fallback para a lista de pacientes.
+- Foram adicionados estados de erro/vazio para agenda, pacientes e pulso comercial, alem de atalhos desabilitaveis quando nao houver navegacao.
+- Validacao web confirmou typecheck, lint, build e Browser em 375, 768 e 1280px sem overflow horizontal, com 3 graficos renderizados.
+- TASK-R47-007 adicionada e concluida para revisar microcopy, titulos, descricoes, estados vazios e prioridades com tom mais profissional, comercial e orientado a decisao.
+- Artefatos principais:
+  - `docs/releases/R47.md`
+  - `docs/product/NUTRI_DASHBOARD_PROFISSIONAL_R47.md`
+  - `docs/production/R47_NUTRI_DASHBOARD_PROFISSIONAL_VALIDACAO.md`
+  - `docs/codex/tasks/TASK-R47-001.md` ate `docs/codex/tasks/TASK-R47-007.md`
 - Proxima release recomendada: A_DEFINIR.

@@ -3,6 +3,17 @@
 import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
+  Area,
+  AreaChart,
+  Bar,
+  BarChart as RechartsBarChart,
+  CartesianGrid,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis
+} from "recharts";
+import {
   AlertTriangle,
   Apple,
   Activity,
@@ -36,6 +47,7 @@ import {
   consultarConfiguracaoComercialNutriPro,
   consultarProntuarioNutriPro,
   consultarBancoAlimentosNutriPro,
+  consultarRelatorioGerencialNutriPro,
   consultarVisaoNutriPro,
   consultarListaComprasNutriPro,
   consultarPlanoPublicadoNutriPro,
@@ -90,11 +102,13 @@ import {
   type PlanoAlimentarNutriPro,
   type ProntuarioNutriPro,
   type RenovacaoComercialNutriPro,
+  type RelatorioGerencialNutriPro,
   type RegistroDiarioNutriPro,
   type SexoBiologicoNutriPro,
   type StatusAgendaNutriPro,
   type TemplateComunicacaoNutriPro,
   type TipoAgendaNutriPro,
+  type VisaoComercialNutriPro,
   type VisaoNutriPro
 } from "@/features/nutri-pro/api/nutri-pro-client";
 import { carregarSessaoAutenticada } from "@/features/auth/lib/auth-storage";
@@ -282,6 +296,18 @@ export function NutriProOperacionalView({ empresaId, focoWorkspace = "nutri-inic
     enabled: Boolean(empresaId && ["nutri-inicio", "nutri-agenda"].includes(focoWorkspace))
   });
 
+  const relatorioGerencialQuery = useQuery({
+    queryKey: ["nutri-pro-relatorio-gerencial", empresaId],
+    queryFn: () => consultarRelatorioGerencialNutriPro({ empresaId }),
+    enabled: Boolean(empresaId && focoWorkspace === "nutri-inicio")
+  });
+
+  const comercialQuery = useQuery({
+    queryKey: ["nutri-pro-comercial", empresaId],
+    queryFn: () => consultarComercialNutriPro({ empresaId }),
+    enabled: Boolean(empresaId && focoWorkspace === "nutri-inicio")
+  });
+
   const pacientes = pacientesQuery.data?.itens ?? [];
 
   useEffect(() => {
@@ -380,7 +406,16 @@ export function NutriProOperacionalView({ empresaId, focoWorkspace = "nutri-inic
       indicadoresApoio={indicadoresApoio}
       agenda={agendaQuery.data?.itens ?? []}
       agendaCarregando={agendaQuery.isLoading}
-      pacientes={pacientes}
+      agendaComErro={agendaQuery.isError}
+      pacientes={visao.pacientesRecentes.length ? visao.pacientesRecentes : pacientes}
+      pacientesCarregando={pacientesQuery.isLoading}
+      pacientesComErro={pacientesQuery.isError}
+      relatorioGerencial={relatorioGerencialQuery.data}
+      relatorioGerencialCarregando={relatorioGerencialQuery.isLoading}
+      relatorioGerencialComErro={relatorioGerencialQuery.isError}
+      comercial={comercialQuery.data}
+      comercialCarregando={comercialQuery.isLoading}
+      comercialComErro={comercialQuery.isError}
       pacienteSelecionadoId={pacienteSelecionadoId}
       onSelecionarPaciente={setPacienteSelecionadoId}
       onNavegar={onNavegar}
@@ -394,7 +429,16 @@ function TelaInicioNutriPro({
   indicadoresApoio,
   agenda,
   agendaCarregando,
+  agendaComErro,
   pacientes,
+  pacientesCarregando,
+  pacientesComErro,
+  relatorioGerencial,
+  relatorioGerencialCarregando,
+  relatorioGerencialComErro,
+  comercial,
+  comercialCarregando,
+  comercialComErro,
   pacienteSelecionadoId,
   onSelecionarPaciente,
   onNavegar
@@ -404,11 +448,27 @@ function TelaInicioNutriPro({
   indicadoresApoio: IndicadorNutriPro[];
   agenda: CompromissoAgendaNutriPro[];
   agendaCarregando: boolean;
+  agendaComErro: boolean;
   pacientes: PacienteNutriResumo[];
+  pacientesCarregando: boolean;
+  pacientesComErro: boolean;
+  relatorioGerencial?: RelatorioGerencialNutriPro;
+  relatorioGerencialCarregando: boolean;
+  relatorioGerencialComErro: boolean;
+  comercial?: VisaoComercialNutriPro;
+  comercialCarregando: boolean;
+  comercialComErro: boolean;
   pacienteSelecionadoId: string | null;
   onSelecionarPaciente: (pacienteId: string) => void;
   onNavegar?: (secao: FocoWorkspaceNutriPro) => void;
 }) {
+  const indicadoresDashboard = indicadoresPrincipais.length ? [...indicadoresPrincipais, ...indicadoresApoio] : visao.indicadores;
+  const metricasExecutivas = useMemo(() => montarMetricasExecutivasNutri(indicadoresDashboard, comercial), [indicadoresDashboard, comercial]);
+  const dadosAgenda = useMemo(() => montarDadosAgendaSemanaNutri(agenda), [agenda]);
+  const dadosProducao = useMemo(() => montarDadosProducaoNutri(indicadoresDashboard), [indicadoresDashboard]);
+  const dadosCarteira = useMemo(() => montarDadosCarteiraNutri(relatorioGerencial, comercial, indicadoresDashboard), [relatorioGerencial, comercial, indicadoresDashboard]);
+  const acoesExecutivas = useMemo(() => montarAcoesExecutivasNutri(indicadoresDashboard, comercial), [indicadoresDashboard, comercial]);
+
   function acionarAtalho(atalho: AtalhoNutriPro) {
     onNavegar?.(resolverSecaoAtalhoNutri(atalho.codigo));
   }
@@ -416,52 +476,74 @@ function TelaInicioNutriPro({
   return (
     <section className="grid min-w-0 gap-4">
       <div className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
-        <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
+        <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_340px]">
           <div className="min-w-0">
-            <p className="text-sm font-semibold text-emerald-800">Workspace Nutri Pro</p>
-            <h4 className="mt-1 text-xl font-semibold text-card-foreground">{visao.empresaNome}</h4>
-            <p className="mt-2 max-w-3xl text-sm leading-6 text-muted-foreground">{visao.mensagemStatus}</p>
+            <p className="text-sm font-semibold text-emerald-800">Dashboard Nutri Pro</p>
+            <h4 className="mt-1 text-xl font-semibold text-card-foreground">Central de comando da {visao.empresaNome}</h4>
+            <p className="mt-2 max-w-3xl text-sm leading-6 text-muted-foreground">
+              Veja, em poucos segundos, o que movimenta sua carteira: agenda, adesão, planos ativos, oportunidades comerciais e pontos que pedem atenção.
+            </p>
           </div>
-          <span className={cn("inline-flex w-fit items-center gap-2 rounded-md border px-3 py-2 text-xs font-semibold", visao.statusOperacional === "OPERACIONAL" ? "border-emerald-200 bg-white text-emerald-800" : "border-amber-200 bg-amber-50 text-amber-800")}>
-            <Sparkles className="h-4 w-4" />
-            {visao.statusOperacionalRotulo}
-          </span>
+          <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-1">
+            <span className={cn("inline-flex items-center gap-2 rounded-md border px-3 py-2 text-xs font-semibold", visao.statusOperacional === "OPERACIONAL" ? "border-emerald-200 bg-emerald-50 text-emerald-900" : "border-amber-200 bg-amber-50 text-amber-900")}>
+              <Sparkles className="h-4 w-4" />
+              {visao.statusOperacionalRotulo}
+            </span>
+            <span className="inline-flex items-center gap-2 rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700">
+              <Clock className="h-4 w-4" />
+              Atualizado em {formatarDataHora(visao.atualizadoEm)}
+            </span>
+          </div>
         </div>
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        {indicadoresPrincipais.map((indicador) => (
-          <CardIndicadorNutri key={indicador.codigo} indicador={indicador} />
+        {metricasExecutivas.map((metrica) => (
+          <CardMetricaExecutivaNutri key={metrica.codigo} metrica={metrica} />
         ))}
       </div>
 
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_360px]">
         <section className="grid gap-4">
-          <div className="rounded-lg border bg-white p-4 shadow-sm">
-            <div className="flex flex-col gap-2 border-b pb-4 sm:flex-row sm:items-center sm:justify-between">
-              <div>
-                <p className="text-sm font-semibold text-card-foreground">Ações prioritárias</p>
-                <p className="text-sm leading-6 text-muted-foreground">Use atalhos compactos para iniciar os fluxos mais frequentes do atendimento.</p>
+          <div className="grid gap-4 2xl:grid-cols-[minmax(0,1.05fr)_minmax(320px,0.95fr)]">
+            <PainelAgendaSemanaNutri dados={dadosAgenda} carregando={agendaCarregando} comErro={agendaComErro} />
+            <PainelCarteiraNutri dados={dadosCarteira} carregando={relatorioGerencialCarregando || comercialCarregando} comErro={relatorioGerencialComErro && comercialComErro} />
+          </div>
+
+          <div className="grid gap-4 2xl:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
+            <PainelProducaoNutri dados={dadosProducao} />
+            <section className="rounded-lg border bg-white p-4 shadow-sm">
+              <div className="flex flex-col gap-2 border-b pb-4 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <p className="text-sm font-semibold text-card-foreground">Ações prioritárias</p>
+                  <p className="text-sm leading-6 text-muted-foreground">Comece pelas rotinas que mais geram evolução percebida: avaliar, documentar e entregar plano.</p>
+                </div>
+                <span className="w-fit rounded-md border border-sky-200 bg-sky-50 px-2 py-1 text-xs font-semibold text-sky-800">Atendimento</span>
               </div>
-              <span className="w-fit rounded-md border border-sky-200 bg-sky-50 px-2 py-1 text-xs font-semibold text-sky-800">Menu Nutri</span>
-            </div>
-            <div className="mt-4 grid gap-3 md:grid-cols-3">
-              {visao.atalhosPrioritarios.map((atalho) => (
-                <CardAtalhoNutri key={atalho.codigo} atalho={atalho} principal onClick={() => acionarAtalho(atalho)} />
-              ))}
-            </div>
+              <div className="mt-4 grid gap-3 lg:grid-cols-3">
+                {visao.atalhosPrioritarios.map((atalho) => (
+                  <CardAtalhoNutri key={atalho.codigo} atalho={atalho} principal onClick={() => acionarAtalho(atalho)} desabilitado={!onNavegar} />
+                ))}
+              </div>
+            </section>
           </div>
 
           <div className="grid gap-3 xl:grid-cols-2">
             <GrupoNutri titulo="Indicadores de apoio" itens={indicadoresApoio} />
-            <div className="rounded-lg border bg-white p-4 shadow-sm">
-              <p className="text-sm font-semibold text-card-foreground">Próximas evoluções</p>
-              <div className="mt-3 grid gap-2">
+            <section className="rounded-lg border bg-white p-4 shadow-sm">
+              <div className="mb-3 flex items-start justify-between gap-3 border-b pb-3">
+                <div>
+                  <p className="text-sm font-semibold text-card-foreground">Próximas evoluções</p>
+                  <p className="text-xs text-muted-foreground">Caminhos para aprofundar o cuidado e manter tudo registrado.</p>
+                </div>
+                <Activity className="h-5 w-5 text-emerald-800" />
+              </div>
+              <div className="grid gap-2">
                 {visao.proximasEvolucoes.slice(0, 3).map((atalho) => (
-                  <CardAtalhoNutri key={atalho.codigo} atalho={atalho} onClick={() => acionarAtalho(atalho)} />
+                  <CardAtalhoNutri key={atalho.codigo} atalho={atalho} onClick={() => acionarAtalho(atalho)} desabilitado={!onNavegar} />
                 ))}
               </div>
-            </div>
+            </section>
           </div>
         </section>
 
@@ -469,37 +551,280 @@ function TelaInicioNutriPro({
           <section className="rounded-lg border border-sky-100 bg-sky-50/50 p-4 shadow-sm">
             <div className="mb-3 flex items-start justify-between gap-3 border-b border-sky-100 pb-3">
               <div>
-                <p className="text-sm font-semibold text-card-foreground">Agenda resumida</p>
-                <p className="text-xs text-muted-foreground">Hoje e próximos compromissos.</p>
+                <p className="text-sm font-semibold text-card-foreground">Prioridade recomendada</p>
+                <p className="text-xs text-muted-foreground">Sinais que merecem sua atenção antes da próxima consulta.</p>
               </div>
-              <CalendarDays className="h-5 w-5 text-sky-800" />
+              <Target className="h-5 w-5 text-sky-800" />
             </div>
-            <ListaAgendaNutri agenda={agenda.slice(0, 4)} carregando={agendaCarregando} vazio="Nenhum atendimento nutricional no período." compacta />
+            <div className="grid gap-2">
+              {acoesExecutivas.map((acao) => (
+                <button
+                  key={acao.titulo}
+                  type="button"
+                  onClick={() => onNavegar?.(acao.secao)}
+                  disabled={!onNavegar}
+                  className="rounded-md border bg-white p-3 text-left transition-colors hover:border-sky-300 disabled:cursor-not-allowed disabled:opacity-70"
+                >
+                  <span className="block text-sm font-semibold text-card-foreground">{acao.titulo}</span>
+                  <span className="mt-1 block text-xs leading-5 text-muted-foreground">{acao.descricao}</span>
+                </button>
+              ))}
+            </div>
           </section>
 
           <section className="rounded-lg border bg-white p-4 shadow-sm">
             <div className="mb-3 flex items-start justify-between gap-3 border-b pb-3">
               <div>
-                <p className="text-sm font-semibold text-card-foreground">Pacientes recentes</p>
-                <p className="text-xs text-muted-foreground">Selecione para manter o contexto do paciente.</p>
+                <p className="text-sm font-semibold text-card-foreground">Agenda em foco</p>
+                <p className="text-xs text-muted-foreground">Compromissos próximos para preparar o atendimento sem improviso.</p>
+              </div>
+              <CalendarDays className="h-5 w-5 text-sky-800" />
+            </div>
+            {agendaComErro ? (
+              <EstadoListaNutri texto="A agenda não carregou agora. Recarregue a página ou tente novamente em instantes." />
+            ) : (
+              <ListaAgendaNutri agenda={agenda.slice(0, 4)} carregando={agendaCarregando} vazio="Sua agenda Nutri está livre neste período." compacta />
+            )}
+          </section>
+
+          <section className="rounded-lg border bg-white p-4 shadow-sm">
+            <div className="mb-3 flex items-start justify-between gap-3 border-b pb-3">
+              <div>
+                <p className="text-sm font-semibold text-card-foreground">Pacientes em acompanhamento</p>
+                <p className="text-xs text-muted-foreground">Acesse rapidamente quem teve atividade recente na carteira.</p>
               </div>
               <Users className="h-5 w-5 text-emerald-800" />
             </div>
-            <div className="grid gap-2">
-              {pacientes.slice(0, 4).map((paciente) => (
-                <LinhaPacienteNutri
-                  key={paciente.id}
-                  paciente={paciente}
-                  selecionado={paciente.id === pacienteSelecionadoId}
-                  onSelecionar={() => onSelecionarPaciente(paciente.id)}
-                />
-              ))}
-            </div>
+            {pacientesComErro ? (
+              <EstadoListaNutri texto="Não foi possível carregar a carteira de pacientes agora." />
+            ) : pacientesCarregando ? (
+              <EstadoCarregandoNutri texto="Carregando pacientes" />
+            ) : pacientes.length ? (
+              <div className="grid gap-2">
+                {pacientes.slice(0, 4).map((paciente) => (
+                  <LinhaPacienteNutri
+                    key={paciente.id}
+                    paciente={paciente}
+                    selecionado={paciente.id === pacienteSelecionadoId}
+                    onSelecionar={() => onSelecionarPaciente(paciente.id)}
+                  />
+                ))}
+              </div>
+            ) : (
+              <EstadoListaNutri texto="Nenhum paciente recente encontrado. Cadastre ou atualize um paciente para movimentar a carteira." />
+            )}
           </section>
+
+          <PainelPulsoComercialNutri comercial={comercial} carregando={comercialCarregando} comErro={comercialComErro} />
         </aside>
       </div>
     </section>
   );
+}
+
+type MetricaExecutivaNutri = {
+  codigo: string;
+  titulo: string;
+  valor: string;
+  descricao: string;
+  status: string;
+  icon: Icone;
+};
+
+type DadoAgendaDashboardNutri = {
+  dia: string;
+  data: string;
+  atendimentos: number;
+  retornos: number;
+};
+
+type DadoGraficoDashboardNutri = {
+  nome: string;
+  valor: number;
+};
+
+type AcaoExecutivaNutri = {
+  titulo: string;
+  descricao: string;
+  secao: FocoWorkspaceNutriPro;
+};
+
+function CardMetricaExecutivaNutri({ metrica }: { metrica: MetricaExecutivaNutri }) {
+  const Icon = metrica.icon;
+
+  return (
+    <article className={cn("rounded-lg border p-4 shadow-sm", classeStatusDashboardNutri(metrica.status))}>
+      <div className="flex items-start justify-between gap-3">
+        <span className="flex h-10 w-10 items-center justify-center rounded-md bg-white text-emerald-800">
+          <Icon className="h-5 w-5" />
+        </span>
+        <span className="rounded-md border bg-white px-2 py-1 text-xs font-semibold text-muted-foreground">{rotuloStatus(metrica.status)}</span>
+      </div>
+      <p className="mt-4 text-sm font-medium text-muted-foreground">{metrica.titulo}</p>
+      <p className="mt-1 text-2xl font-semibold text-card-foreground">{metrica.valor}</p>
+      <p className="mt-2 text-xs leading-5 text-muted-foreground">{metrica.descricao}</p>
+    </article>
+  );
+}
+
+function PainelAgendaSemanaNutri({
+  dados,
+  carregando,
+  comErro
+}: {
+  dados: DadoAgendaDashboardNutri[];
+  carregando: boolean;
+  comErro: boolean;
+}) {
+  const total = dados.reduce((soma, item) => soma + item.atendimentos + item.retornos, 0);
+
+  return (
+    <section className="rounded-lg border bg-white p-4 shadow-sm">
+      <div className="mb-3 flex flex-col gap-2 border-b pb-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <p className="text-sm font-semibold text-card-foreground">Ritmo da agenda nos próximos 7 dias</p>
+          <p className="text-xs text-muted-foreground">Antecipe dias cheios, retornos e janelas livres para organizar melhor a semana.</p>
+        </div>
+        <span className="w-fit rounded-md border bg-background px-2 py-1 text-xs font-semibold text-muted-foreground">{formatarNumero(total)} eventos</span>
+      </div>
+      {carregando ? (
+        <EstadoCarregandoNutri texto="Carregando agenda" />
+      ) : comErro ? (
+        <EstadoListaNutri texto="A agenda não carregou dados suficientes para montar este gráfico." />
+      ) : total === 0 ? (
+        <EstadoListaNutri texto="Sem compromissos nos próximos dias. Boa hora para reativar retornos ou abrir horários estratégicos." />
+      ) : (
+        <ResponsiveContainer width="100%" height={230}>
+          <AreaChart data={dados} margin={{ left: -18, right: 10, top: 8, bottom: 0 }}>
+            <CartesianGrid strokeDasharray="3 3" vertical={false} />
+            <XAxis dataKey="dia" tick={{ fontSize: 11 }} interval={0} />
+            <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
+            <Tooltip
+              formatter={(value, name) => [formatarNumero(Number(value)), rotuloGraficoAgendaNutri(String(name))]}
+              labelFormatter={(label) => `Dia ${label}`}
+            />
+            <Area type="monotone" dataKey="atendimentos" stroke="#0f766e" fill="#ccfbf1" strokeWidth={2} />
+            <Area type="monotone" dataKey="retornos" stroke="#0284c7" fill="#dbeafe" strokeWidth={2} />
+          </AreaChart>
+        </ResponsiveContainer>
+      )}
+    </section>
+  );
+}
+
+function PainelCarteiraNutri({
+  dados,
+  carregando,
+  comErro
+}: {
+  dados: DadoGraficoDashboardNutri[];
+  carregando: boolean;
+  comErro: boolean;
+}) {
+  return (
+    <section className="rounded-lg border bg-white p-4 shadow-sm">
+      <div className="mb-3 flex flex-col gap-2 border-b pb-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <p className="text-sm font-semibold text-card-foreground">Carteira e continuidade</p>
+          <p className="text-xs text-muted-foreground">Entenda quem já está em acompanhamento e onde ainda existe espaço para evoluir adesão.</p>
+        </div>
+        <span className="w-fit rounded-md border bg-background px-2 py-1 text-xs font-semibold text-muted-foreground">Gestão</span>
+      </div>
+      {carregando ? (
+        <EstadoCarregandoNutri texto="Carregando carteira" />
+      ) : comErro && !dados.length ? (
+        <EstadoListaNutri texto="O relatório gerencial não carregou agora. Os demais indicadores continuam disponíveis." />
+      ) : !dados.length ? (
+        <EstadoListaNutri texto="Ainda não há histórico suficiente para medir continuidade da carteira." />
+      ) : (
+        <ResponsiveContainer width="100%" height={230}>
+          <RechartsBarChart data={dados} margin={{ left: -18, right: 8, top: 8, bottom: 0 }}>
+            <CartesianGrid strokeDasharray="3 3" vertical={false} />
+            <XAxis dataKey="nome" tick={{ fontSize: 11 }} interval={0} />
+            <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
+            <Tooltip formatter={(value) => [formatarNumero(Number(value)), "Total"]} />
+            <Bar dataKey="valor" fill="#0f766e" radius={[4, 4, 0, 0]} />
+          </RechartsBarChart>
+        </ResponsiveContainer>
+      )}
+    </section>
+  );
+}
+
+function PainelProducaoNutri({ dados }: { dados: DadoGraficoDashboardNutri[] }) {
+  return (
+    <section className="rounded-lg border bg-white p-4 shadow-sm">
+      <div className="mb-3 flex flex-col gap-2 border-b pb-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <p className="text-sm font-semibold text-card-foreground">Produção registrada</p>
+          <p className="text-xs text-muted-foreground">Acompanhe entregas que comprovam valor: planos, avaliações, exames, documentos e preços.</p>
+        </div>
+        <span className="w-fit rounded-md border bg-background px-2 py-1 text-xs font-semibold text-muted-foreground">Operação</span>
+      </div>
+      {!dados.length ? (
+        <EstadoListaNutri texto="Registre planos, avaliações ou documentos para visualizar a produção da operação Nutri." />
+      ) : (
+        <ResponsiveContainer width="100%" height={230}>
+          <RechartsBarChart data={dados} margin={{ left: -18, right: 8, top: 8, bottom: 0 }}>
+            <CartesianGrid strokeDasharray="3 3" vertical={false} />
+            <XAxis dataKey="nome" tick={{ fontSize: 11 }} interval={0} />
+            <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
+            <Tooltip formatter={(value) => [formatarNumero(Number(value)), "Total"]} />
+            <Bar dataKey="valor" fill="#d97706" radius={[4, 4, 0, 0]} />
+          </RechartsBarChart>
+        </ResponsiveContainer>
+      )}
+    </section>
+  );
+}
+
+function PainelPulsoComercialNutri({
+  comercial,
+  carregando,
+  comErro
+}: {
+  comercial?: VisaoComercialNutriPro;
+  carregando: boolean;
+  comErro: boolean;
+}) {
+  return (
+    <section className="rounded-lg border bg-white p-4 shadow-sm">
+      <div className="mb-3 flex items-start justify-between gap-3 border-b pb-3">
+        <div>
+          <p className="text-sm font-semibold text-card-foreground">Pulso comercial da carteira</p>
+          <p className="text-xs text-muted-foreground">Veja oportunidades de retorno, renovação e receita sem perder o controle humano.</p>
+        </div>
+        <BadgeDollarSign className="h-5 w-5 text-emerald-800" />
+      </div>
+      {carregando ? (
+        <EstadoCarregandoNutri texto="Carregando comercial" />
+      ) : comErro || !comercial ? (
+        <EstadoListaNutri texto="A visão comercial não carregou agora. Você ainda pode operar agenda, pacientes e planos normalmente." />
+      ) : (
+        <div className="grid gap-2">
+          {comercial.indicadores.slice(0, 4).map((indicador) => {
+            const Icon = iconesIndicadoresComerciais[indicador.codigo] ?? Sparkles;
+            return (
+              <div key={indicador.codigo} className={cn("rounded-md border p-3", classeStatusComercialNutri(indicador.status))}>
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold text-card-foreground">{indicador.titulo}</p>
+                    <p className="mt-1 text-xs leading-5 text-muted-foreground">{indicador.descricao}</p>
+                  </div>
+                  <Icon className="h-4 w-4 shrink-0 text-emerald-800" />
+                </div>
+                <p className="mt-2 text-lg font-semibold text-card-foreground">{formatarValorComercialNutri(indicador.valor, indicador.unidade)}</p>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </section>
+  );
+}
+
+function EstadoListaNutri({ texto }: { texto: string }) {
+  return <div className="rounded-md border bg-background p-4 text-sm leading-6 text-muted-foreground">{texto}</div>;
 }
 
 function TelaComercialNutriPro({ empresaId }: { empresaId: string }) {
@@ -3190,23 +3515,27 @@ function GrupoNutri({ titulo, itens }: { titulo: string; itens: IndicadorNutriPr
 function CardAtalhoNutri({
   atalho,
   principal = false,
-  onClick
+  onClick,
+  desabilitado = false
 }: {
   atalho: AtalhoNutriPro;
   principal?: boolean;
   onClick?: () => void;
+  desabilitado?: boolean;
 }) {
   const Icon = iconesAtalhos[atalho.codigo] ?? Sparkles;
+  const texto = textoAtalhoDashboardNutri(atalho);
 
   return (
     <button
       type="button"
       onClick={onClick}
+      disabled={desabilitado}
       className={cn(
-        "group min-h-24 rounded-lg border bg-background p-4 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        "group min-h-24 rounded-lg border bg-background p-4 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-70",
         principal ? "border-emerald-300 bg-emerald-50/70 hover:border-emerald-500" : "hover:border-primary/45"
       )}
-      aria-label={`${atalho.titulo}: ${rotuloStatusAtalho(atalho.status)}`}
+      aria-label={`${texto.titulo}: ${rotuloStatusAtalho(atalho.status)}`}
     >
       <span className="flex items-start justify-between gap-3">
         <span className="flex h-10 w-10 items-center justify-center rounded-md bg-white text-emerald-800">
@@ -3214,8 +3543,8 @@ function CardAtalhoNutri({
         </span>
         <ChevronRight className="h-4 w-4 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
       </span>
-      <span className="mt-3 block text-sm font-semibold text-card-foreground">{atalho.titulo}</span>
-      <span className="mt-2 block text-xs leading-5 text-muted-foreground">{atalho.descricao}</span>
+      <span className="mt-3 block text-sm font-semibold text-card-foreground">{texto.titulo}</span>
+      <span className="mt-2 block text-xs leading-5 text-muted-foreground">{texto.descricao}</span>
       <span className="mt-3 inline-flex rounded-md border bg-white px-2 py-1 text-xs font-semibold text-emerald-800">{rotuloStatusAtalho(atalho.status)}</span>
     </button>
   );
@@ -3960,6 +4289,214 @@ function resolverSecaoAtalhoNutri(codigo: string): FocoWorkspaceNutriPro {
   return atalhos[codigo] ?? "nutri-prontuario";
 }
 
+function montarMetricasExecutivasNutri(indicadores: IndicadorNutriPro[], comercial?: VisaoComercialNutriPro): MetricaExecutivaNutri[] {
+  const pacientes = obterIndicadorNutri(indicadores, "pacientes");
+  const agendaHoje = obterIndicadorNutri(indicadores, "agendaHoje");
+  const agenda7Dias = obterIndicadorNutri(indicadores, "agenda7Dias");
+  const planos = obterIndicadorNutri(indicadores, "planos");
+  const alertas = obterIndicadorNutri(indicadores, "alertas");
+  const semRetorno = obterIndicadorComercialNutri(comercial, "semRetorno");
+  const receitaPrevista = obterIndicadorComercialNutri(comercial, "receitaPrevista");
+  const comPlanoAtivo = obterIndicadorComercialNutri(comercial, "comPlanoAtivo");
+
+  return [
+    criarMetricaIndicadorNutri("carteira", "Carteira ativa", pacientes, Users, "Pacientes ativos sob acompanhamento da clínica Nutri."),
+    criarMetricaIndicadorNutri("agenda-hoje", "Agenda de hoje", agendaHoje, CalendarDays, "Volume do dia para preparar consultas, retornos e registros."),
+    criarMetricaIndicadorNutri("agenda-semana", "Semana à frente", agenda7Dias, CalendarDays, "Compromissos dos próximos dias para organizar capacidade e follow-up."),
+    criarMetricaIndicadorNutri("planos-ativos", "Planos em acompanhamento", planos, Apple, "Planos alimentares ativos que sustentam continuidade e valor percebido."),
+    criarMetricaComercialNutri("sem-retorno", "Retornos a recuperar", semRetorno, Target, "Pacientes sem retorno futuro que podem esfriar na jornada."),
+    criarMetricaComercialNutri("receita-prevista", "Receita em oportunidade", receitaPrevista, BadgeDollarSign, "Potencial administrativo ligado a retornos e renovações em aberto."),
+    criarMetricaComercialNutri("com-plano-ativo", "Pacientes com plano", comPlanoAtivo, ClipboardList, "Cobertura da carteira com plano alimentar ativo."),
+    criarMetricaIndicadorNutri("alertas-preco", "Preços em atenção", alertas, AlertTriangle, "Simulações que merecem revisão antes de virar proposta.")
+  ];
+}
+
+function criarMetricaIndicadorNutri(codigo: string, titulo: string, indicador: IndicadorNutriPro | undefined, icon: Icone, descricao: string): MetricaExecutivaNutri {
+  return {
+    codigo,
+    titulo,
+    valor: formatarNumero(indicador?.valor ?? 0),
+    descricao,
+    status: indicador?.status ?? "PLANEJADO",
+    icon
+  };
+}
+
+function criarMetricaComercialNutri(codigo: string, titulo: string, indicador: IndicadorComercialNutriPro | undefined, icon: Icone, descricao: string): MetricaExecutivaNutri {
+  return {
+    codigo,
+    titulo,
+    valor: indicador ? formatarValorComercialNutri(indicador.valor, indicador.unidade) : "0",
+    descricao,
+    status: indicador?.status ?? "PLANEJADO",
+    icon
+  };
+}
+
+function montarDadosAgendaSemanaNutri(agenda: CompromissoAgendaNutriPro[]): DadoAgendaDashboardNutri[] {
+  const hoje = new Date();
+  hoje.setHours(0, 0, 0, 0);
+
+  return Array.from({ length: 7 }, (_, indice) => {
+    const data = new Date(hoje);
+    data.setDate(hoje.getDate() + indice);
+    const compromissosDia = agenda.filter((compromisso) => ehMesmoDia(new Date(compromisso.inicio), data));
+    return {
+      dia: new Intl.DateTimeFormat("pt-BR", { weekday: "short" }).format(data).replace(".", ""),
+      data: formatarDataCurta(data),
+      atendimentos: compromissosDia.length,
+      retornos: compromissosDia.filter((compromisso) => compromisso.tipo === "RETORNO").length
+    };
+  });
+}
+
+function montarDadosProducaoNutri(indicadores: IndicadorNutriPro[]): DadoGraficoDashboardNutri[] {
+  const codigos = ["planos", "avaliacoes", "exames", "documentos", "precificacao", "alertas"];
+  return codigos
+    .map((codigo) => obterIndicadorNutri(indicadores, codigo))
+    .filter((indicador): indicador is IndicadorNutriPro => Boolean(indicador))
+    .map((indicador) => ({
+      nome: abreviarRotuloGraficoNutri(indicador.titulo),
+      valor: indicador.valor
+    }));
+}
+
+function montarDadosCarteiraNutri(relatorio: RelatorioGerencialNutriPro | undefined, comercial: VisaoComercialNutriPro | undefined, indicadores: IndicadorNutriPro[]): DadoGraficoDashboardNutri[] {
+  if (relatorio?.perfilCarteira.length) {
+    return relatorio.perfilCarteira.slice(0, 4).map((item) => ({
+      nome: abreviarRotuloGraficoNutri(item.segmento),
+      valor: item.total
+    }));
+  }
+
+  const pacientes = obterIndicadorNutri(indicadores, "pacientes")?.valor ?? 0;
+  const comPlano = obterIndicadorComercialNutri(comercial, "comPlanoAtivo")?.valor ?? 0;
+  const semRetorno = obterIndicadorComercialNutri(comercial, "semRetorno")?.valor ?? 0;
+
+  return [
+    { nome: "Ativos", valor: pacientes },
+    { nome: "Com plano", valor: comPlano },
+    { nome: "Sem retorno", valor: semRetorno }
+  ].filter((item) => item.valor > 0);
+}
+
+function montarAcoesExecutivasNutri(indicadores: IndicadorNutriPro[], comercial?: VisaoComercialNutriPro): AcaoExecutivaNutri[] {
+  const semRetorno = obterIndicadorComercialNutri(comercial, "semRetorno")?.valor ?? 0;
+  const alertas = obterIndicadorNutri(indicadores, "alertas")?.valor ?? 0;
+  const agendaHoje = obterIndicadorNutri(indicadores, "agendaHoje")?.valor ?? 0;
+
+  const acoes: AcaoExecutivaNutri[] = [];
+
+  if (semRetorno > 0) {
+    acoes.push({
+      titulo: "Agendar retornos antes que esfriem",
+      descricao: `${formatarNumero(semRetorno)} paciente(s) sem retorno futuro para recuperar vínculo.`,
+      secao: "nutri-comercial"
+    });
+  }
+
+  if (alertas > 0) {
+    acoes.push({
+      titulo: "Proteger margem antes da proposta",
+      descricao: `${formatarNumero(alertas)} simulação(ões) pedem revisão de preço ou custo.`,
+      secao: "nutri-comercial"
+    });
+  }
+
+  if (agendaHoje > 0) {
+    acoes.push({
+      titulo: "Preparar os atendimentos do dia",
+      descricao: `${formatarNumero(agendaHoje)} compromisso(s) para revisar antes da consulta.`,
+      secao: "nutri-agenda"
+    });
+  }
+
+  acoes.push({
+    titulo: "Avançar o plano do paciente",
+    descricao: "Use o paciente selecionado para atualizar plano, registros e próximos passos.",
+    secao: "nutri-plano"
+  });
+
+  return acoes.slice(0, 3);
+}
+
+function obterIndicadorNutri(indicadores: IndicadorNutriPro[], codigo: string) {
+  return indicadores.find((indicador) => indicador.codigo === codigo);
+}
+
+function obterIndicadorComercialNutri(comercial: VisaoComercialNutriPro | undefined, codigo: string) {
+  return comercial?.indicadores.find((indicador) => indicador.codigo === codigo);
+}
+
+function abreviarRotuloGraficoNutri(rotulo: string) {
+  const rotulos: Record<string, string> = {
+    "Planos alimentares": "Planos",
+    "Avaliações": "Avaliações",
+    "Exames solicitados": "Exames",
+    "Documentos": "Docs",
+    "Precificação": "Preços",
+    "Alertas de preço": "Alertas",
+    "Com plano ativo": "Com plano",
+    "Com diário nos últimos 30 dias": "Diário 30d",
+    "Com retorno agendado": "Retorno",
+    "Sem plano ativo": "Sem plano"
+  };
+  return rotulos[rotulo] ?? (rotulo.length > 14 ? `${rotulo.slice(0, 14)}...` : rotulo);
+}
+
+function rotuloGraficoAgendaNutri(nome: string) {
+  const rotulos: Record<string, string> = {
+    atendimentos: "Atendimentos",
+    retornos: "Retornos"
+  };
+  return rotulos[nome] ?? nome;
+}
+
+function textoAtalhoDashboardNutri(atalho: AtalhoNutriPro) {
+  const textos: Record<string, { titulo: string; descricao: string }> = {
+    "gasto-energetico": {
+      titulo: "Calcular gasto energético",
+      descricao: "Registre avaliação e estime TMB, GEB e GET com clareza para orientar o plano."
+    },
+    "exames-laboratoriais": {
+      titulo: "Solicitar exames com contexto",
+      descricao: "Organize exames e histórico em documento profissional para acompanhar evolução."
+    },
+    "plano-alimentar": {
+      titulo: "Criar plano alimentar",
+      descricao: "Monte refeições, alimentos, suplementos e macros iniciais com registro estruturado."
+    },
+    prescricoes: {
+      titulo: "Registrar orientação profissional",
+      descricao: "Documente orientações e prescrições administrativas com rastreabilidade."
+    },
+    prontuario: {
+      titulo: "Abrir prontuário nutricional",
+      descricao: "Veja dados essenciais, histórico e próximos passos do paciente selecionado."
+    },
+    avaliacao: {
+      titulo: "Atualizar avaliação",
+      descricao: "Inclua novas medidas e mantenha a evolução do paciente sempre comparável."
+    },
+    documentos: {
+      titulo: "Emitir documento Nutri",
+      descricao: "Crie solicitações, relatórios e documentos profissionais com padrão da clínica."
+    }
+  };
+
+  return textos[atalho.codigo] ?? { titulo: atalho.titulo, descricao: atalho.descricao };
+}
+
+function classeStatusDashboardNutri(status: string) {
+  if (status === "ALERTA") {
+    return "border-amber-300 bg-amber-50";
+  }
+  if (status === "SAUDAVEL" || status === "OPERACIONAL") {
+    return "border-emerald-200 bg-emerald-50";
+  }
+  return "border-sky-200 bg-sky-50";
+}
+
 function criarFormularioPacienteNutri(): FormularioPacienteNutri {
   return {
     nome: "",
@@ -4282,6 +4819,12 @@ function formatarValorComercialNutri(valor: number, unidade: string) {
   }
   if (unidade === "%") {
     return formatarPercentualNutri(valor);
+  }
+  if (unidade === "pacientes") {
+    return `${formatarNumero(valor)} ${valor === 1 ? "paciente" : "pacientes"}`;
+  }
+  if (unidade === "pacotes") {
+    return `${formatarNumero(valor)} ${valor === 1 ? "pacote" : "pacotes"}`;
   }
   return `${formatarNumero(valor)} ${unidade}`;
 }

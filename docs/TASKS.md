@@ -516,6 +516,18 @@ Cada TASK é uma AI Work Order oficial. O agente só pode executar tasks listada
 | TASK-R46-008 | Documentar validacao operacional | Registrar evidencia de produto, producao e criterios de teste da R46. | CONCLUIDA |
 | TASK-R46-009 | Validar e encerrar R46 | Rodar validacoes, atualizar governanca, criar commit local e deixar proxima etapa como A_DEFINIR. | CONCLUIDA |
 
+## R47 — Dashboard Profissional Nutri Pro
+
+| Task | Nome | Escopo | Status |
+| --- | --- | --- | --- |
+| TASK-R47-001 | Formalizar R47 e backlog oficial | Cadastrar release para transformar o Inicio Nutri em dashboard profissional premium. | CONCLUIDA |
+| TASK-R47-002 | Auditar dados disponiveis e contrato UX | Mapear visao Nutri, agenda, pacientes e comercial Nutri para graficos e KPIs. | CONCLUIDA |
+| TASK-R47-003 | Implementar dashboard profissional com graficos | Redesenhar Inicio Nutri com KPIs, graficos Recharts, acoes e lateral de decisao. | CONCLUIDA |
+| TASK-R47-004 | Integrar estados, acessibilidade e responsividade | Validar estados vazios, loading, contraste, textos e layout mobile/desktop. | CONCLUIDA |
+| TASK-R47-005 | Documentar validacao operacional | Registrar contrato funcional, limites nao clinicos, criterios de teste e evidencias. | CONCLUIDA |
+| TASK-R47-006 | Validar e encerrar R47 | Rodar validacoes, atualizar governanca, criar commit local e deixar proxima etapa como A_DEFINIR. | CONCLUIDA |
+| TASK-R47-007 | Copywriting profissional e microcopy da pagina | Reescrever textos do Inicio Nutri com clareza, apelo comercial, orientacao por tarefa e usabilidade. | CONCLUIDA |
+
 ## Design Pre-R40
 
 | Task | Nome | Descricao | Status |

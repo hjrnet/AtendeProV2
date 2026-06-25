@@ -1,7 +1,7 @@
 ﻿project: AtendePro
 strategy: professional_complete
-current_release: R46
-last_completed_task: TASK-R46-009
+current_release: R47
+last_completed_task: TASK-R47-007
 next_task: A_DEFINIR
 releases:
   R0:
@@ -474,3 +474,14 @@ releases:
       TASK-R46-007: CONCLUIDA
       TASK-R46-008: CONCLUIDA
       TASK-R46-009: CONCLUIDA
+  R47:
+    name: "R47 — Dashboard Profissional Nutri Pro"
+    status: CONCLUIDA
+    tasks:
+      TASK-R47-001: CONCLUIDA
+      TASK-R47-002: CONCLUIDA
+      TASK-R47-003: CONCLUIDA
+      TASK-R47-004: CONCLUIDA
+      TASK-R47-005: CONCLUIDA
+      TASK-R47-006: CONCLUIDA
+      TASK-R47-007: CONCLUIDA

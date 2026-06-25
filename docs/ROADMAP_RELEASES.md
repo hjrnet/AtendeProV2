@@ -764,4 +764,33 @@ Tasks:
 
 ## Roadmap futuro candidato pos-R46
 
+R47 foi oficializada para transformar o Inicio Nutri em dashboard profissional de gestao, com graficos, KPIs e UX premium.
+
+## R47 — Dashboard Profissional Nutri Pro
+
+Status: CONCLUIDA em 2026-06-25.
+
+Objetivo: transformar a pagina inicial do Nutri Pro em painel de comando profissional para a nutricionista, consolidando carteira, agenda, producao operacional, adesao administrativa, precificacao e oportunidades comerciais em uma experiencia premium e navegavel.
+
+Entregas planejadas:
+
+- governanca oficial da R47;
+- auditoria dos dados disponiveis para dashboard;
+- KPIs executivos com prioridade operacional e comercial;
+- graficos Recharts derivados de visao Nutri, agenda e comercial Nutri;
+- reorganizacao de acoes prioritarias, agenda resumida e pacientes recentes;
+- validacao responsiva, acessivel e sem escopo clinico automatizado.
+
+Tasks:
+
+- TASK-R47-001: Formalizar R47 e backlog oficial — CONCLUIDA.
+- TASK-R47-002: Auditar dados disponiveis e contrato UX — CONCLUIDA.
+- TASK-R47-003: Implementar dashboard profissional com graficos — CONCLUIDA.
+- TASK-R47-004: Integrar estados, acessibilidade e responsividade — CONCLUIDA.
+- TASK-R47-005: Documentar validacao operacional — CONCLUIDA.
+- TASK-R47-006: Validar e encerrar R47 — CONCLUIDA.
+- TASK-R47-007: Copywriting profissional e microcopy da pagina — CONCLUIDA.
+
+## Roadmap futuro candidato pos-R47
+
 A proxima release permanece A_DEFINIR ate nova decisao de produto e cadastro oficial em `docs/RELEASE_STATUS.yaml`.
