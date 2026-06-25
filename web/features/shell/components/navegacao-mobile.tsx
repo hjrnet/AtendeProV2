@@ -1,6 +1,7 @@
 "use client";
 
 import { cn } from "@/lib/utils";
+import { resolverTomMenuPrincipal } from "@/features/shell/lib/resolver-tom-menu-principal";
 import type { SecaoPrincipal, SecaoPrincipalConfig } from "@/features/shell/types";
 
 type NavegacaoMobileProps = {
@@ -19,21 +20,32 @@ export function NavegacaoMobile({ secoes, secaoAtiva, definirSecaoAtiva }: Naveg
         {secoes.map((secao) => {
           const ativo = secao.id === secaoAtiva;
           const Icon = secao.icon;
+          const tom = resolverTomMenuPrincipal(secao.id);
 
           return (
             <button
               key={secao.id}
               type="button"
+              data-atp-menu-item="mobile"
+              data-atp-menu-tone={tom}
               aria-current={ativo ? "page" : undefined}
               aria-label={secao.label}
-            onClick={() => definirSecaoAtiva(secao.id)}
-            className={cn(
-                "flex min-h-12 min-w-16 flex-1 flex-col items-center justify-center gap-1 rounded-md px-2 text-[10px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                ativo ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground"
+              onClick={() => definirSecaoAtiva(secao.id)}
+              className={cn(
+                "group relative flex min-h-12 min-w-16 flex-1 flex-col items-center justify-center gap-1 overflow-hidden rounded-md px-2 text-[10px] font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                ativo ? "bg-primary text-primary-foreground shadow-[0_10px_22px_rgba(15,118,110,0.18)]" : "text-muted-foreground hover:bg-muted/80 hover:text-foreground"
               )}
             >
-              <Icon className="h-4 w-4" />
-              <span className="max-w-full truncate">{secao.labelCurto}</span>
+              <span
+                data-atp-menu-icon="mobile"
+                className="relative z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-md"
+                aria-hidden="true"
+              >
+                <Icon className="h-4 w-4" />
+              </span>
+              <span data-atp-menu-label="mobile" className="relative z-10 max-w-full truncate">
+                {secao.labelCurto}
+              </span>
             </button>
           );
         })}

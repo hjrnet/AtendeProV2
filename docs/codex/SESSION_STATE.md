@@ -7,7 +7,7 @@ AtendePro — SaaS profissional completo.
 R48 — UX Premium e Copywriting dos Modulos Nutri (concluida).
 
 ## Última task concluída
-TASK-R48-006 — Extremium visual no modo claro.
+TASK-R48-007 — Hover 3D premium no menu principal.
 
 ## Próxima task recomendada
 A_DEFINIR — candidata: UX Premium e Copywriting dos modulos Beauty/Admin SaaS.
@@ -1365,3 +1365,14 @@ autopilot release para concluir tasks pendentes de uma release com limite contro
 - Evidencia local: `.codex-run/visual-audits/R48-light-mode-premium/01-after-light-premium-icons.png`.
 - Testes executados: `npm.cmd run test:r48:theme-mode-toggle`, `npm.cmd run test:r48:nutri-premium-modules`, `npm.cmd run test:r47:nutri-dashboard`, `npm.cmd run typecheck` e `npm.cmd run build`.
 - Proxima release recomendada: A_DEFINIR, com candidata para Beauty/Admin SaaS e demais modulos fora do Nutri Pro.
+
+## Atualizacao R48 menu principal premium - 2026-06-25
+
+- TASK-R48-007 concluida para refinar os icones do menu principal com hover 3D elegante e leve.
+- `MenuPrincipal` e `NavegacaoMobile` passaram a marcar itens, icones e labels com contratos `data-atp-menu-*`.
+- Foi criado o resolver `resolverTomMenuPrincipal` para aplicar tons semanticos clinico, operacional, atencao e executivo por secao.
+- `globals.css` ganhou regras dedicadas para o menu, com tile proprio, glow controlado, pseudo-superficie no hover, elevacao `translateZ` e micro-rotacao no icone.
+- Chrome headless com Chrome local confirmou hover real em modo escuro e claro: 12 itens, 12 icones, tons distintos e `matrix3d` no item Agenda.
+- Evidencias locais: `.codex-run/visual-audits/R48-menu-icons-premium/01-menu-hover-dark.png` e `.codex-run/visual-audits/R48-menu-icons-premium/02-menu-hover-light.png`.
+- Testes executados: `npm.cmd run test:r48:theme-mode-toggle`, `npm.cmd run test:r48:nutri-premium-modules`, `npm.cmd run test:r47:nutri-dashboard`, `npm.cmd run typecheck` e `npm.cmd run build`.
+- Proxima release recomendada: A_DEFINIR, com candidata para UX Premium e Copywriting dos modulos Beauty/Admin SaaS.

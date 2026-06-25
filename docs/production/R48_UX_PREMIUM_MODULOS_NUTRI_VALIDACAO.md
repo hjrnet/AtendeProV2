@@ -29,6 +29,8 @@ Status: CONCLUIDA em 2026-06-25.
 - TASK-R48-005: Evidencia local gerada em `.codex-run/visual-audits/R48-dark-mode-cards/04-after-dark-premium-icons-refined.png`.
 - TASK-R48-006: Chrome headless autenticado validou modo claro com 38 tiles de icone premium, 6 cores de icone, 7 cores distintas de texto e sombra premium ativa.
 - TASK-R48-006: Evidencia local gerada em `.codex-run/visual-audits/R48-light-mode-premium/01-after-light-premium-icons.png`.
+- TASK-R48-007: Chrome headless com Chrome local validou hover real do menu principal em modo escuro e claro, com 12 itens, 12 icones, tons semanticos distintos, `:hover` ativo e transformacao `matrix3d` no item Agenda.
+- TASK-R48-007: Evidencias locais geradas em `.codex-run/visual-audits/R48-menu-icons-premium/01-menu-hover-dark.png` e `.codex-run/visual-audits/R48-menu-icons-premium/02-menu-hover-light.png`.
 
 ## Go/no-go
 

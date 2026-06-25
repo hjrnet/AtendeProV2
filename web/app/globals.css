@@ -678,6 +678,127 @@ html:not(.dark) :where([class*="text-indigo-"], [class*="text-violet-"], [class*
   color: hsl(var(--accent-executive)) !important;
 }
 
+[data-atp-menu-item] {
+  --atp-menu-accent: hsl(var(--accent-clinical));
+  --atp-menu-wash: hsl(var(--accent-clinical) / 0.1);
+  --atp-menu-ring: hsl(var(--accent-clinical) / 0.18);
+  --atp-menu-glow: hsl(var(--accent-clinical) / 0.22);
+  transform-style: preserve-3d;
+}
+
+[data-atp-menu-tone="operational"] {
+  --atp-menu-accent: hsl(var(--accent-operational));
+  --atp-menu-wash: hsl(var(--accent-operational) / 0.1);
+  --atp-menu-ring: hsl(var(--accent-operational) / 0.18);
+  --atp-menu-glow: hsl(var(--accent-operational) / 0.22);
+}
+
+[data-atp-menu-tone="warning"] {
+  --atp-menu-accent: hsl(var(--accent-warning));
+  --atp-menu-wash: hsl(var(--accent-warning) / 0.1);
+  --atp-menu-ring: hsl(var(--accent-warning) / 0.18);
+  --atp-menu-glow: hsl(var(--accent-warning) / 0.22);
+}
+
+[data-atp-menu-tone="executive"] {
+  --atp-menu-accent: hsl(var(--accent-executive));
+  --atp-menu-wash: hsl(var(--accent-executive) / 0.1);
+  --atp-menu-ring: hsl(var(--accent-executive) / 0.18);
+  --atp-menu-glow: hsl(var(--accent-executive) / 0.22);
+}
+
+[data-atp-menu-item]::before {
+  content: "";
+  position: absolute;
+  inset: 0.25rem;
+  z-index: 0;
+  border-radius: 0.45rem;
+  background:
+    radial-gradient(circle at 16% 50%, var(--atp-menu-wash), transparent 42%),
+    linear-gradient(90deg, var(--atp-menu-wash), transparent 62%);
+  opacity: 0;
+  transform: translateX(-0.35rem) scaleX(0.96);
+  transition:
+    opacity 190ms ease,
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-atp-menu-item]:hover::before,
+[data-atp-menu-item][aria-current="page"]::before {
+  opacity: 1;
+  transform: translateX(0) scaleX(1);
+}
+
+[data-atp-menu-icon] {
+  background:
+    radial-gradient(circle at 28% 20%, hsl(0 0% 100% / 0.9), transparent 35%),
+    linear-gradient(145deg, hsl(var(--card)) 0%, var(--atp-menu-wash) 58%, hsl(var(--background)) 100%) !important;
+  border: 1px solid var(--atp-menu-ring) !important;
+  box-shadow:
+    inset 0 1px 0 hsl(0 0% 100% / 0.68),
+    inset 0 -10px 18px hsl(var(--foreground) / 0.04),
+    0 8px 18px hsl(var(--foreground) / 0.1),
+    0 0 0 1px var(--atp-menu-ring) !important;
+  color: var(--atp-menu-accent) !important;
+  transform: translateZ(0);
+  transition:
+    background 220ms ease,
+    border-color 220ms ease,
+    box-shadow 220ms ease,
+    color 180ms ease,
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-atp-menu-icon] > svg.lucide {
+  filter: drop-shadow(0 7px 12px var(--atp-menu-glow));
+  transition:
+    filter 220ms ease,
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-atp-menu-item]:hover [data-atp-menu-icon] {
+  border-color: var(--atp-menu-accent) !important;
+  box-shadow:
+    inset 0 1px 0 hsl(0 0% 100% / 0.8),
+    inset 0 -12px 22px hsl(var(--foreground) / 0.05),
+    0 14px 30px hsl(var(--foreground) / 0.14),
+    0 0 22px var(--atp-menu-glow) !important;
+  transform: translateY(-3px) translateZ(16px) scale(1.08);
+}
+
+[data-atp-menu-item]:hover [data-atp-menu-icon] > svg.lucide {
+  filter: drop-shadow(0 10px 16px var(--atp-menu-glow));
+  transform: rotate(-3deg) scale(1.08);
+}
+
+[data-atp-menu-item][aria-current="page"] [data-atp-menu-icon] {
+  border-color: hsl(var(--primary-foreground) / 0.34) !important;
+  box-shadow:
+    inset 0 1px 0 hsl(0 0% 100% / 0.3),
+    inset 0 -12px 22px hsl(var(--foreground) / 0.1),
+    0 12px 26px hsl(var(--foreground) / 0.16),
+    0 0 18px hsl(var(--primary-foreground) / 0.2) !important;
+}
+
+.dark [data-atp-menu-icon] {
+  background:
+    radial-gradient(circle at 28% 20%, hsl(var(--foreground) / 0.16), transparent 35%),
+    linear-gradient(145deg, hsl(var(--card)) 0%, var(--atp-menu-wash) 58%, hsl(var(--background)) 100%) !important;
+  box-shadow:
+    inset 0 1px 0 hsl(var(--foreground) / 0.12),
+    inset 0 -10px 18px rgb(0 0 0 / 0.2),
+    0 10px 24px rgb(0 0 0 / 0.32),
+    0 0 0 1px var(--atp-menu-ring) !important;
+}
+
+.dark [data-atp-menu-item]:hover [data-atp-menu-icon] {
+  box-shadow:
+    inset 0 1px 0 hsl(var(--foreground) / 0.16),
+    inset 0 -12px 22px rgb(0 0 0 / 0.22),
+    0 16px 34px rgb(0 0 0 / 0.42),
+    0 0 24px var(--atp-menu-glow) !important;
+}
+
 button,
 input,
 select,

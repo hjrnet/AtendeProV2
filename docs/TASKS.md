@@ -538,6 +538,7 @@ Cada TASK é uma AI Work Order oficial. O agente só pode executar tasks listada
 | TASK-R48-004 | Modo escuro real para cards e superficies | Corrigir cards, paineis, badges, formularios, gradientes e graficos para fundo escuro e texto claro quando o modo noturno estiver ativo. | CONCLUIDA |
 | TASK-R48-005 | Extremium visual no modo escuro | Adicionar acentos cromaticos elegantes, icones com profundidade tridimensional e hover animado premium no modo noturno. | CONCLUIDA |
 | TASK-R48-006 | Extremium visual no modo claro | Adicionar acentos cromaticos elegantes, icones com profundidade tridimensional leve e hover animado premium no modo claro. | CONCLUIDA |
+| TASK-R48-007 | Hover 3D premium no menu principal | Refinar os icones do menu principal desktop/mobile com tons semanticos, profundidade leve, glow controlado e hover com elevacao tridimensional. | CONCLUIDA |
 
 ## Design Pre-R40
 

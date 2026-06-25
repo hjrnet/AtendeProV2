@@ -812,6 +812,7 @@ Entregas planejadas:
 - modo escuro real para cards, superficies, badges, formularios, gradientes e graficos;
 - acabamento extremium no modo escuro com acentos cromaticos elegantes, icones 3D e hover animado;
 - acabamento extremium no modo claro com acentos cromaticos elegantes, icones 3D leves e hover animado;
+- hover 3D premium nos icones do menu principal desktop/mobile, com tons semanticos e glow controlado;
 - teste de contrato para proteger os textos e estruturas principais.
 
 Tasks:
@@ -822,6 +823,7 @@ Tasks:
 - TASK-R48-004: Modo escuro real para cards e superficies — CONCLUIDA.
 - TASK-R48-005: Extremium visual no modo escuro — CONCLUIDA.
 - TASK-R48-006: Extremium visual no modo claro — CONCLUIDA.
+- TASK-R48-007: Hover 3D premium no menu principal — CONCLUIDA.
 
 ## Roadmap futuro candidato pos-R48
 
