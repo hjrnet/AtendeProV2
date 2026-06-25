@@ -810,6 +810,7 @@ Entregas planejadas:
 - sombra premium nos cards do dashboard Nutri para reforcar profundidade visual;
 - icones de modo claro e escuro na barra superior com persistencia local;
 - modo escuro real para cards, superficies, badges, formularios, gradientes e graficos;
+- acabamento extremium no modo escuro com acentos cromaticos elegantes, icones 3D e hover animado;
 - teste de contrato para proteger os textos e estruturas principais.
 
 Tasks:
@@ -818,6 +819,7 @@ Tasks:
 - TASK-R48-002: Sombra premium nos cards do dashboard Nutri — CONCLUIDA.
 - TASK-R48-003: Icones de modo claro e escuro no header — CONCLUIDA.
 - TASK-R48-004: Modo escuro real para cards e superficies — CONCLUIDA.
+- TASK-R48-005: Extremium visual no modo escuro — CONCLUIDA.
 
 ## Roadmap futuro candidato pos-R48
 

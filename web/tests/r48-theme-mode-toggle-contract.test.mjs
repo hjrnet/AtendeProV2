@@ -41,7 +41,16 @@ const requiredCssContracts = [
   ["dark gradient override", "--tw-gradient-from: hsl(var(--card))"],
   ["dark input override", ".dark :where(input, select, textarea)"],
   ["dark chart text override", ".recharts-cartesian-axis-tick-value"],
-  ["dark chart tooltip override", ".recharts-default-tooltip"]
+  ["dark chart tooltip override", ".recharts-default-tooltip"],
+  ["dark premium clinical accent", "--accent-clinical"],
+  ["dark premium operational accent", "--accent-operational"],
+  ["dark premium warning accent", "--accent-warning"],
+  ["dark premium executive accent", "--accent-executive"],
+  ["dark premium icon tiles", ":has(> svg.lucide)"],
+  ["dark premium icon accent variable", "--atp-icon-accent"],
+  ["dark premium icon hover lift", "transform: translateY(-3px) scale(1.045)"],
+  ["dark premium title shadow", "text-shadow: 0 0 28px"],
+  ["dark premium icon glow", "drop-shadow(0 10px 18px"]
 ];
 
 for (const [name, expected] of requiredCssContracts) {

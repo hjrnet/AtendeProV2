@@ -7,7 +7,7 @@ AtendePro — SaaS profissional completo.
 R48 — UX Premium e Copywriting dos Modulos Nutri (concluida).
 
 ## Última task concluída
-TASK-R48-004 — Modo escuro real para cards e superficies.
+TASK-R48-005 — Extremium visual no modo escuro.
 
 ## Próxima task recomendada
 A_DEFINIR — candidata: UX Premium e Copywriting dos modulos Beauty/Admin SaaS.
@@ -1340,5 +1340,17 @@ autopilot release para concluir tasks pendentes de uma release com limite contro
 - `globals.css` passou a aplicar overrides escuros para cards, paineis, badges, formularios, bordas, sombras, gradientes claros e elementos Recharts.
 - Validacao visual headless autenticada confirmou reducao de 32 para 0 superficies claras grandes no modo escuro.
 - Evidencias locais: `.codex-run/visual-audits/R48-dark-mode-cards/01-before-dark-cards.png` e `.codex-run/visual-audits/R48-dark-mode-cards/02-after-dark-cards.png`.
+- Testes executados: `npm.cmd run test:r48:theme-mode-toggle`, `npm.cmd run test:r48:nutri-premium-modules`, `npm.cmd run test:r47:nutri-dashboard`, `npm.cmd run typecheck` e `npm.cmd run build`.
+- Proxima release recomendada: A_DEFINIR, com candidata para Beauty/Admin SaaS e demais modulos fora do Nutri Pro.
+
+## Atualizacao R48 extremium modo escuro - 2026-06-25
+
+- TASK-R48-005 concluida para reduzir o aspecto monocromatico do modo noturno e adicionar acabamento premium aos icones.
+- `globals.css` ganhou tokens de acento `--accent-clinical`, `--accent-operational`, `--accent-warning`, `--accent-critical` e `--accent-executive`.
+- Textos coloridos em modo escuro passaram a preservar familias cromaticas harmonizadas em vez de serem todos forçados para branco.
+- Tiles de icones com Lucide ganharam profundidade tridimensional, brilho radial, sombra em camadas, transicao, hover com elevacao, escala e micro-rotacao.
+- Auditoria visual headless autenticada confirmou 38 tiles de icone premium, 6 cores de icone e 8 cores distintas de texto no Inicio Nutri.
+- Browser embutido em `http://127.0.0.1:3000/app` confirmou `.dark`, 38 tiles, 6 cores de icone e sombra premium ativa.
+- Evidencia local: `.codex-run/visual-audits/R48-dark-mode-cards/04-after-dark-premium-icons-refined.png`.
 - Testes executados: `npm.cmd run test:r48:theme-mode-toggle`, `npm.cmd run test:r48:nutri-premium-modules`, `npm.cmd run test:r47:nutri-dashboard`, `npm.cmd run typecheck` e `npm.cmd run build`.
 - Proxima release recomendada: A_DEFINIR, com candidata para Beauty/Admin SaaS e demais modulos fora do Nutri Pro.

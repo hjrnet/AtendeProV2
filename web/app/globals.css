@@ -23,6 +23,11 @@
   --foreground: 180 18% 97%;
   --card: 222 30% 7%;
   --card-foreground: 180 18% 97%;
+  --accent-clinical: 158 74% 60%;
+  --accent-operational: 199 88% 68%;
+  --accent-warning: 42 94% 64%;
+  --accent-critical: 350 88% 76%;
+  --accent-executive: 258 88% 78%;
   --primary: 174 67% 36%;
   --primary-foreground: 180 28% 96%;
   --secondary: 38 84% 58%;
@@ -189,6 +194,57 @@ body {
   color: hsl(var(--muted-foreground)) !important;
 }
 
+.dark :where(
+  [class*="text-emerald-"],
+  [class*="text-green-"],
+  [class*="text-teal-"]
+) {
+  color: hsl(var(--accent-clinical)) !important;
+}
+
+.dark :where(
+  [class*="text-cyan-"],
+  [class*="text-sky-"],
+  [class*="text-blue-"]
+) {
+  color: hsl(var(--accent-operational)) !important;
+}
+
+.dark :where(
+  [class*="text-amber-"],
+  [class*="text-yellow-"],
+  [class*="text-orange-"]
+) {
+  color: hsl(var(--accent-warning)) !important;
+}
+
+.dark :where(
+  [class*="text-rose-"],
+  [class*="text-red-"],
+  [class*="text-pink-"]
+) {
+  color: hsl(var(--accent-critical)) !important;
+}
+
+.dark :where(
+  [class*="text-indigo-"],
+  [class*="text-violet-"],
+  [class*="text-purple-"],
+  [class*="text-fuchsia-"]
+) {
+  color: hsl(var(--accent-executive)) !important;
+}
+
+.dark :where(
+  [class*="text-slate-"],
+  [class*="text-gray-"],
+  [class*="text-zinc-"],
+  [class*="text-neutral-"],
+  [class*="text-stone-"]
+) {
+  color: hsl(var(--muted-foreground)) !important;
+}
+
 .dark .placeholder\:text-muted-foreground::placeholder {
   color: hsl(var(--muted-foreground)) !important;
 }
@@ -254,6 +310,166 @@ body {
   background-color: hsl(var(--card)) !important;
   border-color: hsl(var(--border)) !important;
   color: hsl(var(--foreground)) !important;
+}
+
+.dark :where(main h1, main h2, main h3, main h4) {
+  text-shadow: 0 0 28px hsl(var(--primary) / 0.16);
+}
+
+.dark :where(main article, main section, main aside, main [class*="rounded-lg"]) :where(p.font-semibold, span.font-semibold, strong) {
+  text-shadow: 0 0 18px hsl(var(--primary) / 0.12);
+}
+
+.dark :where(main article:nth-of-type(4n + 1), main section:nth-of-type(4n + 1)) :where(p.font-semibold, span.font-semibold) {
+  color: hsl(var(--accent-clinical)) !important;
+}
+
+.dark :where(main article:nth-of-type(4n + 2), main section:nth-of-type(4n + 2)) :where(p.font-semibold, span.font-semibold) {
+  color: hsl(var(--accent-operational)) !important;
+}
+
+.dark :where(main article:nth-of-type(4n + 3), main section:nth-of-type(4n + 3)) :where(p.font-semibold, span.font-semibold) {
+  color: hsl(var(--accent-warning)) !important;
+}
+
+.dark :where(main article:nth-of-type(4n), main section:nth-of-type(4n)) :where(p.font-semibold, span.font-semibold) {
+  color: hsl(var(--accent-executive)) !important;
+}
+
+.dark :where(svg.lucide) {
+  filter: drop-shadow(0 8px 14px rgb(0 0 0 / 0.38));
+  transition:
+    color 180ms ease,
+    filter 220ms ease,
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dark :where(
+  [class*="h-8"][class*="w-8"],
+  [class*="h-9"][class*="w-9"],
+  [class*="h-10"][class*="w-10"],
+  [class*="h-11"][class*="w-11"],
+  [class*="h-12"][class*="w-12"]
+):has(> svg.lucide) {
+  --atp-icon-accent: hsl(var(--accent-clinical));
+  --atp-icon-glow: hsl(var(--accent-clinical) / 0.18);
+  --atp-icon-ring: hsl(var(--accent-clinical) / 0.12);
+  --atp-icon-hover-ring: hsl(var(--accent-clinical) / 0.34);
+  background:
+    radial-gradient(circle at 28% 22%, hsl(var(--foreground) / 0.16), transparent 30%),
+    linear-gradient(145deg, hsl(var(--card)) 0%, var(--atp-icon-glow) 56%, hsl(var(--background)) 100%) !important;
+  border-color: hsl(var(--border)) !important;
+  box-shadow:
+    inset 0 1px 0 hsl(var(--foreground) / 0.12),
+    inset 0 -10px 18px rgb(0 0 0 / 0.18),
+    0 12px 28px rgb(0 0 0 / 0.38),
+    0 0 0 1px var(--atp-icon-ring) !important;
+  color: var(--atp-icon-accent) !important;
+  transform: translateZ(0);
+  transition:
+    background 220ms ease,
+    border-color 220ms ease,
+    box-shadow 220ms ease,
+    color 180ms ease,
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dark :where(
+  [class*="h-8"][class*="w-8"],
+  [class*="h-9"][class*="w-9"],
+  [class*="h-10"][class*="w-10"],
+  [class*="h-11"][class*="w-11"],
+  [class*="h-12"][class*="w-12"]
+):has(> svg.lucide):hover {
+  border-color: var(--atp-icon-accent) !important;
+  box-shadow:
+    inset 0 1px 0 hsl(var(--foreground) / 0.16),
+    inset 0 -12px 22px rgb(0 0 0 / 0.18),
+    0 18px 38px rgb(0 0 0 / 0.5),
+    0 0 26px var(--atp-icon-hover-ring) !important;
+  transform: translateY(-3px) scale(1.045);
+}
+
+.dark :where(
+  [class*="h-8"][class*="w-8"],
+  [class*="h-9"][class*="w-9"],
+  [class*="h-10"][class*="w-10"],
+  [class*="h-11"][class*="w-11"],
+  [class*="h-12"][class*="w-12"]
+):has(> svg.lucide):hover > svg.lucide {
+  filter: drop-shadow(0 10px 18px var(--atp-icon-hover-ring));
+  transform: rotate(-3deg) scale(1.08);
+}
+
+.dark :where(main article:nth-of-type(4n + 2), main section:nth-of-type(4n + 2)) :where(
+  [class*="h-8"][class*="w-8"],
+  [class*="h-9"][class*="w-9"],
+  [class*="h-10"][class*="w-10"],
+  [class*="h-11"][class*="w-11"],
+  [class*="h-12"][class*="w-12"]
+):has(> svg.lucide) {
+  --atp-icon-accent: hsl(var(--accent-operational));
+  --atp-icon-glow: hsl(var(--accent-operational) / 0.18);
+  --atp-icon-ring: hsl(var(--accent-operational) / 0.12);
+  --atp-icon-hover-ring: hsl(var(--accent-operational) / 0.32);
+}
+
+.dark :where(main article:nth-of-type(4n + 3), main section:nth-of-type(4n + 3)) :where(
+  [class*="h-8"][class*="w-8"],
+  [class*="h-9"][class*="w-9"],
+  [class*="h-10"][class*="w-10"],
+  [class*="h-11"][class*="w-11"],
+  [class*="h-12"][class*="w-12"]
+):has(> svg.lucide) {
+  --atp-icon-accent: hsl(var(--accent-warning));
+  --atp-icon-glow: hsl(var(--accent-warning) / 0.16);
+  --atp-icon-ring: hsl(var(--accent-warning) / 0.12);
+  --atp-icon-hover-ring: hsl(var(--accent-warning) / 0.3);
+}
+
+.dark :where(main article:nth-of-type(4n), main section:nth-of-type(4n)) :where(
+  [class*="h-8"][class*="w-8"],
+  [class*="h-9"][class*="w-9"],
+  [class*="h-10"][class*="w-10"],
+  [class*="h-11"][class*="w-11"],
+  [class*="h-12"][class*="w-12"]
+):has(> svg.lucide) {
+  --atp-icon-accent: hsl(var(--accent-executive));
+  --atp-icon-glow: hsl(var(--accent-executive) / 0.18);
+  --atp-icon-ring: hsl(var(--accent-executive) / 0.12);
+  --atp-icon-hover-ring: hsl(var(--accent-executive) / 0.32);
+}
+
+.dark :where([class*="text-sky-"], [class*="text-blue-"], [class*="text-cyan-"]):has(> svg.lucide) {
+  --atp-icon-accent: hsl(var(--accent-operational));
+  --atp-icon-glow: hsl(var(--accent-operational) / 0.18);
+  --atp-icon-ring: hsl(var(--accent-operational) / 0.12);
+  --atp-icon-hover-ring: hsl(var(--accent-operational) / 0.32);
+  color: hsl(var(--accent-operational)) !important;
+}
+
+.dark :where([class*="text-amber-"], [class*="text-yellow-"], [class*="text-orange-"]):has(> svg.lucide) {
+  --atp-icon-accent: hsl(var(--accent-warning));
+  --atp-icon-glow: hsl(var(--accent-warning) / 0.16);
+  --atp-icon-ring: hsl(var(--accent-warning) / 0.12);
+  --atp-icon-hover-ring: hsl(var(--accent-warning) / 0.3);
+  color: hsl(var(--accent-warning)) !important;
+}
+
+.dark :where([class*="text-rose-"], [class*="text-red-"], [class*="text-pink-"]):has(> svg.lucide) {
+  --atp-icon-accent: hsl(var(--accent-critical));
+  --atp-icon-glow: hsl(var(--accent-critical) / 0.18);
+  --atp-icon-ring: hsl(var(--accent-critical) / 0.12);
+  --atp-icon-hover-ring: hsl(var(--accent-critical) / 0.32);
+  color: hsl(var(--accent-critical)) !important;
+}
+
+.dark :where([class*="text-indigo-"], [class*="text-violet-"], [class*="text-purple-"], [class*="text-fuchsia-"]):has(> svg.lucide) {
+  --atp-icon-accent: hsl(var(--accent-executive));
+  --atp-icon-glow: hsl(var(--accent-executive) / 0.18);
+  --atp-icon-ring: hsl(var(--accent-executive) / 0.12);
+  --atp-icon-hover-ring: hsl(var(--accent-executive) / 0.32);
+  color: hsl(var(--accent-executive)) !important;
 }
 
 button,
