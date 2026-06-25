@@ -18,6 +18,22 @@
   --ring: 174 67% 26%;
 }
 
+.dark {
+  --background: 222 34% 8%;
+  --foreground: 180 20% 94%;
+  --card: 222 28% 12%;
+  --card-foreground: 180 20% 94%;
+  --primary: 174 67% 36%;
+  --primary-foreground: 180 28% 96%;
+  --secondary: 38 84% 58%;
+  --secondary-foreground: 222 34% 8%;
+  --muted: 222 22% 18%;
+  --muted-foreground: 180 10% 72%;
+  --border: 220 18% 26%;
+  --input: 220 18% 26%;
+  --ring: 174 67% 38%;
+}
+
 html {
   scroll-behavior: auto;
 }
@@ -29,8 +45,8 @@ html {
 body {
   min-height: 100vh;
   background:
-    radial-gradient(circle at top left, hsl(174 63% 90% / 0.72), transparent 32rem),
-    linear-gradient(135deg, hsl(var(--background)), hsl(202 38% 96%));
+    radial-gradient(circle at top left, hsl(var(--primary) / 0.22), transparent 32rem),
+    linear-gradient(135deg, hsl(var(--background)), hsl(var(--muted)));
   color: hsl(var(--foreground));
 }
 

@@ -1,12 +1,14 @@
 "use client";
 
-import { Building2, LogOut, ShieldCheck } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Building2, LogOut, Moon, ShieldCheck, Sun } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import type { SessaoAutenticada } from "@/features/auth/lib/auth-storage";
 import { CentralNotificacoesInternas } from "@/features/notificacoes/components/central-notificacoes-internas";
 import type { EmpresaResumo } from "@/features/operacional/api/operacional-client";
 import type { SecaoPrincipalConfig } from "@/features/shell/types";
+import { cn } from "@/lib/utils";
 
 type BarraSuperiorContextualProps = {
   sessao: SessaoAutenticada;
@@ -20,6 +22,10 @@ type BarraSuperiorContextualProps = {
   onSair: () => void;
 };
 
+type ModoTemaAtendePro = "light" | "dark";
+
+const CHAVE_MODO_TEMA_ATENDEPRO = "atendepro.ui.color-mode.v1";
+
 export function BarraSuperiorContextual({
   sessao,
   secao,
@@ -32,6 +38,26 @@ export function BarraSuperiorContextual({
   onSair
 }: BarraSuperiorContextualProps) {
   const Icon = secao.icon;
+  const [modoTema, definirModoTema] = useState<ModoTemaAtendePro>("light");
+  const [temaCarregado, definirTemaCarregado] = useState(false);
+
+  useEffect(() => {
+    const modoSalvo = lerModoTemaAtendePro();
+    const modoInicial = modoSalvo ?? (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+
+    definirModoTema(modoInicial);
+    aplicarModoTemaAtendePro(modoInicial);
+    definirTemaCarregado(true);
+  }, []);
+
+  useEffect(() => {
+    if (!temaCarregado) {
+      return;
+    }
+
+    aplicarModoTemaAtendePro(modoTema);
+    persistirModoTemaAtendePro(modoTema);
+  }, [modoTema, temaCarregado]);
 
   return (
     <header className="sticky top-0 z-20 border-b bg-background/90 px-4 py-4 backdrop-blur sm:px-6 lg:px-8">
@@ -78,6 +104,7 @@ export function BarraSuperiorContextual({
           ) : null}
 
           <div className="grid grid-cols-[1fr_auto] gap-2 sm:flex sm:items-center">
+            <SeletorModoTemaAtendePro modo={modoTema} onSelecionar={definirModoTema} />
             <CentralNotificacoesInternas />
             <div className="min-w-0 rounded-md border bg-card px-3 py-2 text-sm">
               <p className="truncate font-semibold text-card-foreground">{sessao.usuario.nome}</p>
@@ -92,4 +119,65 @@ export function BarraSuperiorContextual({
       </div>
     </header>
   );
+}
+
+function SeletorModoTemaAtendePro({
+  modo,
+  onSelecionar
+}: {
+  modo: ModoTemaAtendePro;
+  onSelecionar: (modo: ModoTemaAtendePro) => void;
+}) {
+  return (
+    <div className="inline-flex h-10 w-fit items-center rounded-md border bg-card p-1 shadow-sm" role="group" aria-label="Modo de visualizacao do sistema">
+      <button
+        type="button"
+        aria-label="Modo claro"
+        aria-pressed={modo === "light"}
+        title="Modo claro"
+        onClick={() => onSelecionar("light")}
+        className={cn(
+          "inline-flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+          modo === "light" ? "bg-primary text-primary-foreground shadow-sm" : "hover:bg-muted hover:text-foreground"
+        )}
+      >
+        <Sun className="h-4 w-4" />
+      </button>
+      <button
+        type="button"
+        aria-label="Modo escuro"
+        aria-pressed={modo === "dark"}
+        title="Modo escuro"
+        onClick={() => onSelecionar("dark")}
+        className={cn(
+          "inline-flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+          modo === "dark" ? "bg-primary text-primary-foreground shadow-sm" : "hover:bg-muted hover:text-foreground"
+        )}
+      >
+        <Moon className="h-4 w-4" />
+      </button>
+    </div>
+  );
+}
+
+function lerModoTemaAtendePro(): ModoTemaAtendePro | null {
+  try {
+    const valor = window.localStorage.getItem(CHAVE_MODO_TEMA_ATENDEPRO);
+    return valor === "light" || valor === "dark" ? valor : null;
+  } catch {
+    return null;
+  }
+}
+
+function persistirModoTemaAtendePro(modo: ModoTemaAtendePro) {
+  try {
+    window.localStorage.setItem(CHAVE_MODO_TEMA_ATENDEPRO, modo);
+  } catch {
+    // Preferencia visual continua funcionando na sessao atual mesmo sem storage.
+  }
+}
+
+function aplicarModoTemaAtendePro(modo: ModoTemaAtendePro) {
+  document.documentElement.classList.toggle("dark", modo === "dark");
+  document.documentElement.dataset.atendeproColorMode = modo;
 }

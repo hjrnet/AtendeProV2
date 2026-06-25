@@ -9,7 +9,8 @@
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
     "test:r47:nutri-dashboard": "node ./tests/r47-nutri-dashboard-contract.test.mjs",
-    "test:r48:nutri-premium-modules": "node ./tests/r48-nutri-premium-modules-contract.test.mjs"
+    "test:r48:nutri-premium-modules": "node ./tests/r48-nutri-premium-modules-contract.test.mjs",
+    "test:r48:theme-mode-toggle": "node ./tests/r48-theme-mode-toggle-contract.test.mjs"
   },
   "dependencies": {
     "@radix-ui/react-slot": "1.1.1",

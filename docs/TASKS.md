@@ -534,6 +534,7 @@ Cada TASK é uma AI Work Order oficial. O agente só pode executar tasks listada
 | --- | --- | --- | --- |
 | TASK-R48-001 | UX Premium e copywriting profissional nos modulos Nutri | Aplicar cabecalho premium, microcopy comercial/operacional e estados vazios acionaveis em Agenda, Pacientes, Prontuario, Plano, Avaliacoes, Documentos e Nutri Comercial. | CONCLUIDA |
 | TASK-R48-002 | Sombra premium nos cards do dashboard Nutri | Reforcar profundidade visual dos cards do Inicio Nutri com sombras premium, destaque nos KPIs, paineis e atalhos, mantendo responsividade e legibilidade. | CONCLUIDA |
+| TASK-R48-003 | Icones de modo claro e escuro no header | Criar seletor visual com icones de sol e lua na barra superior, persistindo a preferencia local e aplicando a classe global de tema. | CONCLUIDA |
 
 ## Design Pre-R40
 

@@ -13,6 +13,7 @@ Status: CONCLUIDA em 2026-06-25.
 
 - `corepack pnpm --dir web test:r48:nutri-premium-modules`: passou.
 - `corepack pnpm --dir web test:r47:nutri-dashboard`: passou.
+- `corepack pnpm --dir web test:r48:theme-mode-toggle`: passou.
 - `corepack pnpm --dir web typecheck`: passou.
 - `corepack pnpm --dir web lint`: passou.
 - `corepack pnpm --dir web build`: passou.
@@ -20,6 +21,7 @@ Status: CONCLUIDA em 2026-06-25.
 - Browser em `http://127.0.0.1:3000/app`: passou nos modulos Agenda, Pacientes, Prontuario, Plano alimentar, Avaliacoes, Exames e documentos e Comercial Nutri.
 - Responsividade validada em 1440x900 e 390x844, sem overflow horizontal de pagina nos modulos navegados.
 - TASK-R48-002: Browser validou 39 cards/elementos do dashboard Nutri com sombra CSS computada em 1440x900 e 390x844, sem overflow horizontal.
+- TASK-R48-003: Browser validou icones de modo claro e escuro na barra superior, persistencia local e classe global `dark`.
 
 ## Go/no-go
 

@@ -7,7 +7,7 @@ AtendePro — SaaS profissional completo.
 R48 — UX Premium e Copywriting dos Modulos Nutri (concluida).
 
 ## Última task concluída
-TASK-R48-002 — Sombra premium nos cards do dashboard Nutri.
+TASK-R48-003 — Icones de modo claro e escuro no header.
 
 ## Próxima task recomendada
 A_DEFINIR — candidata: UX Premium e Copywriting dos modulos Beauty/Admin SaaS.
@@ -1321,4 +1321,14 @@ autopilot release para concluir tasks pendentes de uma release com limite contro
 - Cards executivos, graficos, acoes prioritarias, proximas evolucoes, prioridade recomendada, agenda, pacientes e pulso comercial passaram a ter sombra mais destacada.
 - Cards clicaveis ganharam elevacao suave no hover, mantendo a estrutura do dashboard.
 - Teste de contrato `pnpm --dir web test:r47:nutri-dashboard` passou a proteger os tokens de sombra premium.
+- Proxima release recomendada: A_DEFINIR, com candidata para Beauty/Admin SaaS e demais modulos fora do Nutri Pro.
+
+## Atualizacao R48 tema claro/escuro - 2026-06-25
+
+- TASK-R48-003 concluida para adicionar icones de modo claro e escuro na barra superior do sistema.
+- Header autenticado recebeu seletor visual compacto com icones `Sun` e `Moon`.
+- Preferencia visual passa a ser persistida localmente em `atendepro.ui.color-mode.v1`.
+- O sistema aplica a classe global `dark` no `documentElement` e expõe `data-atendepro-color-mode`.
+- `globals.css` ganhou tokens globais para modo escuro usando a infraestrutura `darkMode: class` ja existente no Tailwind.
+- Foi adicionado teste de contrato `pnpm --dir web test:r48:theme-mode-toggle`.
 - Proxima release recomendada: A_DEFINIR, com candidata para Beauty/Admin SaaS e demais modulos fora do Nutri Pro.
