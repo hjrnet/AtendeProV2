@@ -7,7 +7,7 @@ AtendePro — SaaS profissional completo.
 R48 — UX Premium e Copywriting dos Modulos Nutri (concluida).
 
 ## Última task concluída
-TASK-R48-001 — UX Premium e copywriting profissional nos modulos Nutri.
+TASK-R48-002 — Sombra premium nos cards do dashboard Nutri.
 
 ## Próxima task recomendada
 A_DEFINIR — candidata: UX Premium e Copywriting dos modulos Beauty/Admin SaaS.
@@ -1312,4 +1312,13 @@ autopilot release para concluir tasks pendentes de uma release com limite contro
   - `docs/releases/R48.md`
   - `docs/production/R48_UX_PREMIUM_MODULOS_NUTRI_VALIDACAO.md`
   - `docs/codex/tasks/TASK-R48-001.md`
+- Proxima release recomendada: A_DEFINIR, com candidata para Beauty/Admin SaaS e demais modulos fora do Nutri Pro.
+
+## Atualizacao R48 refinamento visual - 2026-06-25
+
+- TASK-R48-002 concluida para aplicar sombra premium nos cards do dashboard Nutri.
+- Inicio Nutri ganhou tokens locais de profundidade visual para cards, KPIs e paineis.
+- Cards executivos, graficos, acoes prioritarias, proximas evolucoes, prioridade recomendada, agenda, pacientes e pulso comercial passaram a ter sombra mais destacada.
+- Cards clicaveis ganharam elevacao suave no hover, mantendo a estrutura do dashboard.
+- Teste de contrato `pnpm --dir web test:r47:nutri-dashboard` passou a proteger os tokens de sombra premium.
 - Proxima release recomendada: A_DEFINIR, com candidata para Beauty/Admin SaaS e demais modulos fora do Nutri Pro.

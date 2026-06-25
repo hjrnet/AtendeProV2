@@ -19,6 +19,7 @@ Status: CONCLUIDA em 2026-06-25.
 - `scripts/release-documentation-audit.ps1 -Strict`: passou.
 - Browser em `http://127.0.0.1:3000/app`: passou nos modulos Agenda, Pacientes, Prontuario, Plano alimentar, Avaliacoes, Exames e documentos e Comercial Nutri.
 - Responsividade validada em 1440x900 e 390x844, sem overflow horizontal de pagina nos modulos navegados.
+- TASK-R48-002: Browser validou 39 cards/elementos do dashboard Nutri com sombra CSS computada em 1440x900 e 390x844, sem overflow horizontal.
 
 ## Go/no-go
 

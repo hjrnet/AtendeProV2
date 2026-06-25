@@ -477,7 +477,7 @@ function TelaInicioNutriPro({
 
   return (
     <section className="grid min-w-0 gap-4">
-      <div className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
+      <div className={cn("rounded-lg border border-slate-200 bg-white p-4", classeCardDashboardNutriPremium)}>
         <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_340px]">
           <div className="min-w-0">
             <p className="text-sm font-semibold text-emerald-800">Dashboard Nutri Pro</p>
@@ -514,7 +514,7 @@ function TelaInicioNutriPro({
 
           <div className="grid gap-4 2xl:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
             <PainelProducaoNutri dados={dadosProducao} />
-            <section className="rounded-lg border bg-white p-4 shadow-sm">
+            <section className={cn("rounded-lg border bg-white p-4", classeCardDashboardNutriPremium)}>
               <div className="flex flex-col gap-2 border-b pb-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                   <p className="text-sm font-semibold text-card-foreground">Ações prioritárias</p>
@@ -532,7 +532,7 @@ function TelaInicioNutriPro({
 
           <div className="grid gap-3 xl:grid-cols-2">
             <GrupoNutri titulo="Indicadores de apoio" itens={indicadoresApoio} />
-            <section className="rounded-lg border bg-white p-4 shadow-sm">
+            <section className={cn("rounded-lg border bg-white p-4", classeCardDashboardNutriPremium)}>
               <div className="mb-3 flex items-start justify-between gap-3 border-b pb-3">
                 <div>
                   <p className="text-sm font-semibold text-card-foreground">Próximas evoluções</p>
@@ -550,7 +550,7 @@ function TelaInicioNutriPro({
         </section>
 
         <aside className="grid gap-4">
-          <section className="rounded-lg border border-sky-100 bg-sky-50/50 p-4 shadow-sm">
+          <section className={cn("rounded-lg border border-sky-100 bg-sky-50/50 p-4", classeCardDashboardNutriPremium)}>
             <div className="mb-3 flex items-start justify-between gap-3 border-b border-sky-100 pb-3">
               <div>
                 <p className="text-sm font-semibold text-card-foreground">Prioridade recomendada</p>
@@ -565,7 +565,7 @@ function TelaInicioNutriPro({
                   type="button"
                   onClick={() => onNavegar?.(acao.secao)}
                   disabled={!onNavegar}
-                  className="rounded-md border bg-white p-3 text-left transition-colors hover:border-sky-300 disabled:cursor-not-allowed disabled:opacity-70"
+                  className={cn("rounded-md border bg-white p-3 text-left shadow-[0_10px_24px_rgba(15,23,42,0.08)] disabled:cursor-not-allowed disabled:opacity-70", classeCardDashboardNutriInterativoSuave, "hover:border-sky-300")}
                 >
                   <span className="block text-sm font-semibold text-card-foreground">{acao.titulo}</span>
                   <span className="mt-1 block text-xs leading-5 text-muted-foreground">{acao.descricao}</span>
@@ -574,7 +574,7 @@ function TelaInicioNutriPro({
             </div>
           </section>
 
-          <section className="rounded-lg border bg-white p-4 shadow-sm">
+          <section className={cn("rounded-lg border bg-white p-4", classeCardDashboardNutriPremium)}>
             <div className="mb-3 flex items-start justify-between gap-3 border-b pb-3">
               <div>
                 <p className="text-sm font-semibold text-card-foreground">Agenda em foco</p>
@@ -589,7 +589,7 @@ function TelaInicioNutriPro({
             )}
           </section>
 
-          <section className="rounded-lg border bg-white p-4 shadow-sm">
+          <section className={cn("rounded-lg border bg-white p-4", classeCardDashboardNutriPremium)}>
             <div className="mb-3 flex items-start justify-between gap-3 border-b pb-3">
               <div>
                 <p className="text-sm font-semibold text-card-foreground">Pacientes em acompanhamento</p>
@@ -651,16 +651,21 @@ type AcaoExecutivaNutri = {
   secao: FocoWorkspaceNutriPro;
 };
 
+const classeCardDashboardNutriPremium = "border-slate-200/80 shadow-[0_18px_44px_rgba(15,23,42,0.12)] ring-1 ring-slate-950/[0.04]";
+const classeCardDashboardNutriDestaque = "shadow-[0_20px_52px_rgba(15,118,110,0.16)] ring-1 ring-emerald-950/[0.05]";
+const classeCardDashboardNutriInterativo = "transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_26px_70px_rgba(15,23,42,0.18)]";
+const classeCardDashboardNutriInterativoSuave = "transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_18px_40px_rgba(15,23,42,0.14)]";
+
 function CardMetricaExecutivaNutri({ metrica }: { metrica: MetricaExecutivaNutri }) {
   const Icon = metrica.icon;
 
   return (
-    <article className={cn("rounded-lg border p-4 shadow-sm", classeStatusDashboardNutri(metrica.status))}>
+    <article className={cn("rounded-lg border p-4", classeCardDashboardNutriDestaque, classeCardDashboardNutriInterativo, classeStatusDashboardNutri(metrica.status))}>
       <div className="flex items-start justify-between gap-3">
-        <span className="flex h-10 w-10 items-center justify-center rounded-md bg-white text-emerald-800">
+        <span className="flex h-10 w-10 items-center justify-center rounded-md bg-white text-emerald-800 shadow-[0_10px_24px_rgba(15,118,110,0.16)]">
           <Icon className="h-5 w-5" />
         </span>
-        <span className="rounded-md border bg-white px-2 py-1 text-xs font-semibold text-muted-foreground">{rotuloStatus(metrica.status)}</span>
+        <span className="rounded-md border bg-white px-2 py-1 text-xs font-semibold text-muted-foreground shadow-[0_8px_18px_rgba(15,23,42,0.08)]">{rotuloStatus(metrica.status)}</span>
       </div>
       <p className="mt-4 text-sm font-medium text-muted-foreground">{metrica.titulo}</p>
       <p className="mt-1 text-2xl font-semibold text-card-foreground">{metrica.valor}</p>
@@ -681,7 +686,7 @@ function PainelAgendaSemanaNutri({
   const total = dados.reduce((soma, item) => soma + item.atendimentos + item.retornos, 0);
 
   return (
-    <section className="rounded-lg border bg-white p-4 shadow-sm">
+    <section className={cn("rounded-lg border bg-white p-4", classeCardDashboardNutriPremium)}>
       <div className="mb-3 flex flex-col gap-2 border-b pb-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <p className="text-sm font-semibold text-card-foreground">Ritmo da agenda nos próximos 7 dias</p>
@@ -724,7 +729,7 @@ function PainelCarteiraNutri({
   comErro: boolean;
 }) {
   return (
-    <section className="rounded-lg border bg-white p-4 shadow-sm">
+    <section className={cn("rounded-lg border bg-white p-4", classeCardDashboardNutriPremium)}>
       <div className="mb-3 flex flex-col gap-2 border-b pb-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <p className="text-sm font-semibold text-card-foreground">Carteira e continuidade</p>
@@ -755,7 +760,7 @@ function PainelCarteiraNutri({
 
 function PainelProducaoNutri({ dados }: { dados: DadoGraficoDashboardNutri[] }) {
   return (
-    <section className="rounded-lg border bg-white p-4 shadow-sm">
+    <section className={cn("rounded-lg border bg-white p-4", classeCardDashboardNutriPremium)}>
       <div className="mb-3 flex flex-col gap-2 border-b pb-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <p className="text-sm font-semibold text-card-foreground">Produção registrada</p>
@@ -790,7 +795,7 @@ function PainelPulsoComercialNutri({
   comErro: boolean;
 }) {
   return (
-    <section className="rounded-lg border bg-white p-4 shadow-sm">
+    <section className={cn("rounded-lg border bg-white p-4", classeCardDashboardNutriPremium)}>
       <div className="mb-3 flex items-start justify-between gap-3 border-b pb-3">
         <div>
           <p className="text-sm font-semibold text-card-foreground">Pulso comercial da carteira</p>
@@ -807,7 +812,7 @@ function PainelPulsoComercialNutri({
           {comercial.indicadores.slice(0, 4).map((indicador) => {
             const Icon = iconesIndicadoresComerciais[indicador.codigo] ?? Sparkles;
             return (
-              <div key={indicador.codigo} className={cn("rounded-md border p-3", classeStatusComercialNutri(indicador.status))}>
+              <div key={indicador.codigo} className={cn("rounded-md border p-3 shadow-[0_10px_24px_rgba(15,23,42,0.08)]", classeStatusComercialNutri(indicador.status))}>
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <p className="text-sm font-semibold text-card-foreground">{indicador.titulo}</p>
@@ -3570,13 +3575,13 @@ function CardIndicadorNutri({ indicador }: { indicador: IndicadorNutriPro }) {
 
 function GrupoNutri({ titulo, itens }: { titulo: string; itens: IndicadorNutriPro[] }) {
   return (
-    <div className="rounded-lg border bg-white p-4 shadow-sm">
+    <div className={cn("rounded-lg border bg-white p-4", classeCardDashboardNutriPremium)}>
       <p className="text-sm font-semibold text-card-foreground">{titulo}</p>
       <div className="mt-3 grid gap-2">
         {itens.map((indicador) => {
           const Icon = iconesIndicadores[indicador.codigo] ?? Sparkles;
           return (
-            <div key={indicador.codigo} className="flex items-start justify-between gap-3 rounded-md border bg-background p-3">
+            <div key={indicador.codigo} className="flex items-start justify-between gap-3 rounded-md border bg-background p-3 shadow-[0_10px_24px_rgba(15,23,42,0.07)]">
               <span className="flex min-w-0 items-start gap-3">
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary">
                   <Icon className="h-4 w-4" />
@@ -3615,13 +3620,14 @@ function CardAtalhoNutri({
       onClick={onClick}
       disabled={desabilitado}
       className={cn(
-        "group min-h-24 rounded-lg border bg-background p-4 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-70",
+        "group min-h-24 rounded-lg border bg-background p-4 text-left shadow-[0_12px_28px_rgba(15,23,42,0.09)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-70",
+        classeCardDashboardNutriInterativoSuave,
         principal ? "border-emerald-300 bg-emerald-50/70 hover:border-emerald-500" : "hover:border-primary/45"
       )}
       aria-label={`${texto.titulo}: ${rotuloStatusAtalho(atalho.status)}`}
     >
       <span className="flex items-start justify-between gap-3">
-        <span className="flex h-10 w-10 items-center justify-center rounded-md bg-white text-emerald-800">
+        <span className="flex h-10 w-10 items-center justify-center rounded-md bg-white text-emerald-800 shadow-[0_10px_24px_rgba(15,118,110,0.12)]">
           <Icon className="h-5 w-5" />
         </span>
         <ChevronRight className="h-4 w-4 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
